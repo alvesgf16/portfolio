@@ -3,6 +3,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   experienceFixture,
+  globexFixture,
+  initechFixture,
+  missingBulletTexts,
+  ongoingFixture,
+  renderedDatetimes,
   renderExperienceTimeline,
 } from "@/components/experience/experience-timeline.harness";
 
@@ -10,7 +15,7 @@ describe("ExperienceTimeline", () => {
   it("renders one timeline item per entry", () => {
     const container = renderExperienceTimeline([
       experienceFixture,
-      { ...experienceFixture, id: "globex", company: "Globex" },
+      globexFixture,
     ]);
 
     expect(container.querySelectorAll("ol > li")).toHaveLength(2);
@@ -65,25 +70,18 @@ describe("ExperienceTimeline", () => {
   it("renders the newest role first", () => {
     const container = renderExperienceTimeline([
       experienceFixture,
-      {
-        ...experienceFixture,
-        id: "initech",
-        company: "Initech",
-        start: "2025-06",
-        end: null,
-      },
+      initechFixture,
     ]);
-    const datetimes = [...container.querySelectorAll("time[datetime]")].map(
-      (time) => time.getAttribute("datetime"),
-    );
 
-    expect(datetimes).toEqual(["2025-06", "2024-01", "2024-12"]);
+    expect(renderedDatetimes(container)).toEqual([
+      "2025-06",
+      "2024-01",
+      "2024-12",
+    ]);
   });
 
   it("renders Present for an ongoing role", () => {
-    const container = renderExperienceTimeline([
-      { ...experienceFixture, end: null },
-    ]);
+    const container = renderExperienceTimeline([ongoingFixture]);
 
     expect(within(container).getByText(/Present/)).toBeInTheDocument();
     expect(container.querySelectorAll("time")).toHaveLength(1);
@@ -100,8 +98,6 @@ describe("ExperienceTimeline", () => {
   it("renders each visible bullet", () => {
     const container = renderExperienceTimeline();
 
-    for (const bullet of experienceFixture.visibleBullets) {
-      expect(within(container).getByText(bullet.text)).toBeInTheDocument();
-    }
+    expect(missingBulletTexts(container)).toEqual([]);
   });
 });
