@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
-import type { ResumeSectionId } from "@/content/page-ia";
+import type { ResumeSectionId } from "@/content/page-ia/page-ia";
 import {
   contactDestination,
   stickyNavAnchorsFor,
   visibleResumeSections,
-} from "@/content/page-ia";
+} from "@/content/page-ia/page-ia";
 import { resume } from "@/content/resume/resume";
 
 import { SiteFooter } from "@/components/contact/site-footer";
