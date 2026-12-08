@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 
 import { ProjectSpotlight } from "@/components/project/project-spotlight";
+import { visibleBulletTextsMissingFrom } from "@/components/shared/visible-bullet-texts-missing-from";
 
 import type { ProjectEntry } from "@/types/domain/project-entry";
 
@@ -24,4 +25,8 @@ export function renderProjectSpotlight(project: ProjectEntry = projectFixture) {
   const { container } = render(<ProjectSpotlight project={project} />);
 
   return container;
+}
+
+export function missingBulletTexts(container: HTMLElement): string[] {
+  return visibleBulletTextsMissingFrom(container, [projectFixture]);
 }

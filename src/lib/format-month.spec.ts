@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { formatMonth } from "@/lib/format-month";
+import { malformedMonths, monthsNotRejected } from "@/lib/format-month.harness";
 
 import type { YearMonth } from "@/types/domain/year-month";
 
@@ -22,18 +23,7 @@ describe("formatMonth", () => {
     });
   });
 
-  // Malformed values and years outside 2000-2199 sit outside the YearMonth type on purpose.
-  it.each([
-    "2026-00",
-    "2026-1",
-    "26-01",
-    "1-01",
-    "1999-01",
-    "2200-01",
-    "2026-01-15",
-    "",
-    "Jan",
-  ])("returns an invalid outcome for %j", (value) => {
-    expect(formatMonth(value)).toEqual({ status: "invalid", value });
+  it("returns an invalid outcome echoing every malformed value", () => {
+    expect(monthsNotRejected(malformedMonths)).toEqual([]);
   });
 });

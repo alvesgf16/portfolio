@@ -2,6 +2,7 @@ import { within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
+  missingBulletTexts,
   projectFixture,
   renderProjectSpotlight,
 } from "@/components/project/project-spotlight.harness";
@@ -61,9 +62,7 @@ describe("ProjectSpotlight", () => {
   it("renders each visible bullet", () => {
     const container = renderProjectSpotlight();
 
-    for (const bullet of projectFixture.visibleBullets) {
-      expect(within(container).getByText(bullet.text)).toBeInTheDocument();
-    }
+    expect(missingBulletTexts(container)).toEqual([]);
   });
 
   it("renders no interactive expand control", () => {
