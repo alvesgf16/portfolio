@@ -7,7 +7,7 @@ import simpleImportSort from "eslint-plugin-simple-import-sort";
 import unicorn from "eslint-plugin-unicorn";
 
 import { pathBoundaryZonesFrom } from "./eslint/config/boundary-zones.mjs";
-import noMixedJsxElements from "./eslint-rules/no-mixed-jsx-elements.mjs";
+import noMixedJsxElements from "./eslint/rules/no-mixed-jsx-elements.mjs";
 
 const testFileGlobs = ["src/**/*.{spec,test,harness}.{ts,tsx}"];
 
@@ -234,7 +234,7 @@ const eslintConfig = defineConfig([
 
   // Clean Code Ch.3/10/17: lint rule helpers follow the same metrics as .ts modules
   {
-    files: ["eslint-rules/**/*.mjs", "eslint/**/*.mjs"],
+    files: ["eslint/**/*.mjs"],
     ignores: ["eslint/**/*.spec.mjs"],
     plugins: {
       unicorn,

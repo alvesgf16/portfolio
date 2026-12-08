@@ -1,10 +1,13 @@
 // Clean Code Ch.6 / Ch.11: a component renders native HTML or composes custom
 // components, not both. Nested render callbacks (e.g. `.map(...)`) belong to
 // the enclosing component; nested named components get their own frame.
-
-import { componentNameOf, isComponentName } from "./component-name.mjs";
+// A component's name comes from its declaration, even when the function is
+// wrapped (memo, forwardRef) or exported anonymously.
 
 const INTRINSIC_NAME_PATTERN = /^[a-z]/;
+const COMPONENT_NAME_PATTERN = /^[A-Z]/;
+const DEFAULT_EXPORT_NAME = "default export";
+const WRAPPER_NAMES = new Set(["memo", "forwardRef"]);
 
 const noMixedJsxElements = {
   meta: {
@@ -93,13 +96,58 @@ function elementKindOf(nameNode) {
 }
 
 function isFragment(nameNode) {
-  if (nameNode.type === "JSXMemberExpression") {
-    return (
-      nameNode.object.name === "React" && nameNode.property.name === "Fragment"
-    );
+  return nameNode.type === "JSXMemberExpression"
+    ? nameNode.object.name === "React" && nameNode.property.name === "Fragment"
+    : nameNode.name === "Fragment";
+}
+
+function isComponentName(name) {
+  return name === undefined
+    ? false
+    : name === DEFAULT_EXPORT_NAME || COMPONENT_NAME_PATTERN.test(name);
+}
+
+function componentNameOf(node) {
+  if (node.type === "FunctionDeclaration") {
+    return node.parent?.type === "ExportDefaultDeclaration"
+      ? DEFAULT_EXPORT_NAME
+      : node.id?.name;
   }
 
-  return nameNode.name === "Fragment";
+  return declaredNameOf(wrappedFunctionRoot(node));
+}
+
+function wrappedFunctionRoot(node) {
+  const { parent } = node;
+
+  return isWrapperCall(parent) ? wrappedFunctionRoot(parent) : node;
+}
+
+function isWrapperCall(node) {
+  return (
+    node?.type === "CallExpression" &&
+    WRAPPER_NAMES.has(calleeNameOf(node.callee))
+  );
+}
+
+function calleeNameOf(callee) {
+  return callee.type === "Identifier" ? callee.name : callee.property?.name;
+}
+
+function declaredNameOf(node) {
+  return node.parent?.type === "ExportDefaultDeclaration"
+    ? DEFAULT_EXPORT_NAME
+    : variableNameOf(node);
+}
+
+function variableNameOf(node) {
+  const { parent } = node;
+
+  if (parent?.type !== "VariableDeclarator" || parent.init !== node) {
+    return undefined;
+  }
+
+  return parent.id.type === "Identifier" ? parent.id.name : undefined;
 }
 
 export default noMixedJsxElements;
