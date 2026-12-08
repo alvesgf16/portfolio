@@ -9,24 +9,22 @@ type ResumeMainProps<SectionId extends string> = {
   sectionContent: Readonly<Record<SectionId, ReactNode>>;
 };
 
+type PageMainProps = {
+  children: ReactNode;
+};
+
 export function ResumeMain<SectionId extends string>({
   sections,
   sectionContent,
 }: ResumeMainProps<SectionId>) {
-  return (
-    <PageMain>
-      {sections.map((section) => (
-        <SectionBlock key={section.id} id={section.id} title={section.title}>
-          {sectionContent[section.id]}
-        </SectionBlock>
-      ))}
-    </PageMain>
+  const toSectionBlock = (section: ResumeSection<SectionId>) => (
+    <SectionBlock key={section.id} id={section.id} title={section.title}>
+      {sectionContent[section.id]}
+    </SectionBlock>
   );
-}
 
-type PageMainProps = {
-  children: ReactNode;
-};
+  return <PageMain>{sections.map(toSectionBlock)}</PageMain>;
+}
 
 function PageMain({ children }: PageMainProps) {
   return <main>{children}</main>;

@@ -238,6 +238,15 @@ const eslintConfig = defineConfig([
     },
   },
 
+  // Clean Code Ch.5: type declarations follow the imports, before other code
+  {
+    files: ["**/*.{ts,tsx}"],
+    plugins: { local: localPlugin },
+    rules: {
+      "local/types-before-code": "error",
+    },
+  },
+
   // Clean Code Ch.3/17: lint rule helpers follow .ts metrics; Ch.10 max-lines
   // waived so cohesive rule modules aren't split only to satisfy the line cap
   {

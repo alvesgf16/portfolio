@@ -11,6 +11,22 @@ type ProjectSpotlightProps = {
   project: ProjectEntry;
 };
 
+type SpotlightPanelProps = {
+  children: ReactNode;
+};
+
+type ProjectHeadingProps = {
+  name: string;
+};
+
+type ProjectSummaryProps = {
+  summary: string;
+};
+
+type ProjectLinkProps = {
+  url: string;
+};
+
 export function ProjectSpotlight({ project }: ProjectSpotlightProps) {
   return (
     <SpotlightPanel>
@@ -28,10 +44,6 @@ export function ProjectSpotlight({ project }: ProjectSpotlightProps) {
   );
 }
 
-type SpotlightPanelProps = {
-  children: ReactNode;
-};
-
 function SpotlightPanel({ children }: SpotlightPanelProps) {
   return (
     <div className="bg-spotlight border-border rounded-none border p-4">
@@ -40,25 +52,13 @@ function SpotlightPanel({ children }: SpotlightPanelProps) {
   );
 }
 
-type ProjectHeadingProps = {
-  name: string;
-};
-
 function ProjectHeading({ name }: ProjectHeadingProps) {
   return <h3 className="text-lead font-semibold">{name}</h3>;
 }
 
-type ProjectSummaryProps = {
-  summary: string;
-};
-
 function ProjectSummary({ summary }: ProjectSummaryProps) {
   return <p className="text-body mt-2">{summary}</p>;
 }
-
-type ProjectLinkProps = {
-  url: string;
-};
 
 function ProjectLink({ url }: ProjectLinkProps) {
   return (

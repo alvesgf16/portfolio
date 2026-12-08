@@ -9,6 +9,10 @@ type ExperienceItemProps = {
   entry: ExperienceEntry;
 };
 
+type TimelineRowProps = {
+  children: ReactNode;
+};
+
 export function ExperienceItem({ entry }: ExperienceItemProps) {
   return (
     <TimelineRow>
@@ -17,10 +21,6 @@ export function ExperienceItem({ entry }: ExperienceItemProps) {
     </TimelineRow>
   );
 }
-
-type TimelineRowProps = {
-  children: ReactNode;
-};
 
 function TimelineRow({ children }: TimelineRowProps) {
   return (

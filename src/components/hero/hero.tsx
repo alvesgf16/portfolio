@@ -12,6 +12,10 @@ type HeroProps = {
   contact: ContactDetails;
 };
 
+type HeroFrameProps = {
+  children: ReactNode;
+};
+
 export function Hero({ intro, contact }: HeroProps) {
   return (
     <HeroFrame>
@@ -22,10 +26,6 @@ export function Hero({ intro, contact }: HeroProps) {
     </HeroFrame>
   );
 }
-
-type HeroFrameProps = {
-  children: ReactNode;
-};
 
 function HeroFrame({ children }: HeroFrameProps) {
   return <header className="pt-10 pb-6">{children}</header>;

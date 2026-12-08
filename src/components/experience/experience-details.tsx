@@ -10,6 +10,28 @@ type ExperienceDetailsProps = {
   entry: ExperienceEntry;
 };
 
+type DetailsColumnProps = {
+  children: ReactNode;
+};
+
+type RoleHeadingProps = {
+  role: string;
+};
+
+type CompanyLineProps = {
+  company: string;
+  url: string;
+  location: string;
+};
+
+type CompanyRowProps = {
+  children: ReactNode;
+};
+
+type CompanyLocationProps = {
+  location: string;
+};
+
 export function ExperienceDetails({ entry }: ExperienceDetailsProps) {
   return (
     <DetailsColumn>
@@ -25,27 +47,13 @@ export function ExperienceDetails({ entry }: ExperienceDetailsProps) {
   );
 }
 
-type DetailsColumnProps = {
-  children: ReactNode;
-};
-
 function DetailsColumn({ children }: DetailsColumnProps) {
   return <div>{children}</div>;
 }
 
-type RoleHeadingProps = {
-  role: string;
-};
-
 function RoleHeading({ role }: RoleHeadingProps) {
   return <h3 className="text-lead font-semibold">{role}</h3>;
 }
-
-type CompanyLineProps = {
-  company: string;
-  url: string;
-  location: string;
-};
 
 function CompanyLine({ company, url, location }: CompanyLineProps) {
   return (
@@ -59,17 +67,9 @@ function CompanyLine({ company, url, location }: CompanyLineProps) {
   );
 }
 
-type CompanyRowProps = {
-  children: ReactNode;
-};
-
 function CompanyRow({ children }: CompanyRowProps) {
   return <p className="text-body">{children}</p>;
 }
-
-type CompanyLocationProps = {
-  location: string;
-};
 
 function CompanyLocation({ location }: CompanyLocationProps) {
   return <span className="text-muted">{location}</span>;
