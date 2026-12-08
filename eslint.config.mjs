@@ -1,6 +1,3 @@
-import { readdirSync } from "node:fs";
-import path from "node:path";
-
 import vitest from "@vitest/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
@@ -9,69 +6,10 @@ import eslintConfigPrettier from "eslint-config-prettier";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 import unicorn from "eslint-plugin-unicorn";
 
+import { pathBoundaryZonesFrom } from "./eslint/config/boundary-zones.mjs";
 import noMixedJsxElements from "./eslint-rules/no-mixed-jsx-elements.mjs";
 
 const testFileGlobs = ["src/**/*.{spec,test,harness}.{ts,tsx}"];
-
-const componentFolders = readdirSync(
-  path.join(import.meta.dirname, "src/components"),
-  { withFileTypes: true },
-)
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name);
-
-const sharedComponentFolder = "shared";
-
-function peerFolderPaths(folder) {
-  return componentFolders
-    .filter((peer) => peer !== folder && peer !== sharedComponentFolder)
-    .map((peer) => `./src/components/${peer}`);
-}
-
-// Zones are checked against resolved file paths, so a relative import is
-// caught at any depth. `target` folders may not import `from` folders.
-function pathBoundaryZones() {
-  return [
-    {
-      target: "./src/content",
-      from: ["./src/components", "./src/app"],
-      message: "Content is a leaf data layer; do not import UI or app routes.",
-    },
-    {
-      target: "./src/lib",
-      from: [
-        "./src/content",
-        "./src/components",
-        "./src/app",
-        "./src/types/ui",
-      ],
-      message:
-        "Lib is a leaf helper layer; do not import content, UI, UI contracts, or app routes.",
-    },
-    {
-      target: "./src/types",
-      from: ["./src/lib", "./src/content", "./src/components", "./src/app"],
-      message:
-        "Types is the lowest leaf layer; do not import lib, content, UI, or app routes.",
-    },
-    {
-      target: "./src/types/domain",
-      from: ["./src/types/ui"],
-      message: "Domain types must not import UI contracts.",
-    },
-    {
-      target: "./src/components",
-      from: ["./src/content", "./src/app"],
-      message:
-        "Components must not import content or app; app composes and passes props.",
-    },
-    ...componentFolders.map((folder) => ({
-      target: `./src/components/${folder}`,
-      from: peerFolderPaths(folder),
-      message: `Components/${folder} must not import peer feature folders; move shared code to components/${sharedComponentFolder}.`,
-    })),
-  ];
-}
 
 const lintedLineCount = { skipBlankLines: true, skipComments: true };
 
@@ -247,7 +185,7 @@ const eslintConfig = defineConfig([
   },
   // Clean Code Ch.9: dual-standard size offs when specs appear
   {
-    files: ["**/*.{spec,test,harness}.{ts,tsx}"],
+    files: ["**/*.{spec,test,harness}.{ts,tsx}", "eslint/**/*.spec.mjs"],
     rules: {
       complexity: "off",
       "max-depth": "off",
@@ -274,7 +212,10 @@ const eslintConfig = defineConfig([
     rules: {
       "import/no-restricted-paths": [
         "error",
-        { basePath: import.meta.dirname, zones: pathBoundaryZones() },
+        {
+          basePath: import.meta.dirname,
+          zones: pathBoundaryZonesFrom(import.meta.dirname),
+        },
       ],
     },
   },
@@ -293,7 +234,8 @@ const eslintConfig = defineConfig([
 
   // Clean Code Ch.3/10/17: lint rule helpers follow the same metrics as .ts modules
   {
-    files: ["eslint-rules/**/*.mjs"],
+    files: ["eslint-rules/**/*.mjs", "eslint/**/*.mjs"],
+    ignores: ["eslint/**/*.spec.mjs"],
     plugins: {
       unicorn,
     },
