@@ -239,7 +239,7 @@ const eslintConfig = defineConfig([
     plugins: {
       unicorn,
     },
-    rules: { ...sharedCleanCodeRules, "max-lines": "off" },
+    rules: sharedCleanCodeRules,
   },
 
   // Clean Code Ch.5: Prettier wins style conflicts — keep last
