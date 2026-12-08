@@ -7,7 +7,7 @@ import simpleImportSort from "eslint-plugin-simple-import-sort";
 import unicorn from "eslint-plugin-unicorn";
 
 import { pathBoundaryZonesFrom } from "./eslint/config/boundary-zones.mjs";
-import noMixedJsxElements from "./eslint/rules/no-mixed-jsx-elements.mjs";
+import noMixedJsxElements from "./eslint/rules/no-mixed-jsx-elements/index.mjs";
 
 const testFileGlobs = ["src/**/*.{spec,test,harness}.{ts,tsx}"];
 
