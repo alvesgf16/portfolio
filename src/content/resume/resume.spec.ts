@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+
+import { resume } from "@/content/resume/resume";
+import {
+  entryIdsEndingBeforeStart,
+  entryIdsWithDuplicateBulletIds,
+  entryIdsWithoutHttpsUrl,
+  entryIdsWithoutVisibleBullets,
+  isHttpsUrlWithHost,
+  projectIds,
+  unformattableDates,
+} from "@/content/resume/resume.harness";
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+describe("resume content", () => {
+  it("keeps intro fields non-empty", () => {
+    expect(resume.intro.name.trim()).not.toBe("");
+    expect(resume.intro.title.trim()).not.toBe("");
+    expect(resume.intro.location.trim()).not.toBe("");
+  });
+
+  it("exposes usable contact links", () => {
+    expect(resume.contact.email).toMatch(emailPattern);
+    expect(isHttpsUrlWithHost(resume.contact.linkedin)).toBe(true);
+    expect(isHttpsUrlWithHost(resume.contact.github)).toBe(true);
+  });
+
+  it("formats every experience and project date as year-month", () => {
+    expect(unformattableDates()).toEqual([]);
+  });
+
+  it("ends every experience and project entry on or after its start", () => {
+    expect(entryIdsEndingBeforeStart()).toEqual([]);
+  });
+
+  it("provides a non-empty summary", () => {
+    expect(resume.summary.trim()).not.toBe("");
+  });
+
+  it("includes at least one experience entry", () => {
+    expect(resume.experience.length).toBeGreaterThan(0);
+  });
+
+  it("links every experience and project entry over https", () => {
+    expect(entryIdsWithoutHttpsUrl()).toEqual([]);
+  });
+
+  it("gives every experience and project entry a visible bullet", () => {
+    expect(entryIdsWithoutVisibleBullets()).toEqual([]);
+  });
+
+  it("gives every visible bullet an id unique within its entry", () => {
+    expect(entryIdsWithDuplicateBulletIds()).toEqual([]);
+  });
+
+  it("selects a project that exists in the projects list", () => {
+    expect(projectIds()).toContain(resume.selectedProjectId);
+  });
+
+  it("reserves empty section payloads for later content", () => {
+    expect(resume.skillGroups).toEqual([]);
+    expect(resume.education).toEqual([]);
+    expect(resume.additional).toEqual([]);
+  });
+});

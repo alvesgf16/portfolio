@@ -6,7 +6,7 @@ import {
   stickyNavAnchorsFor,
   visibleResumeSections,
 } from "@/content/page-ia";
-import { resume } from "@/content/resume";
+import { resume } from "@/content/resume/resume";
 
 describe("page IA", () => {
   it("includes every resume section in the sticky nav", () => {

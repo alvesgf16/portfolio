@@ -6,7 +6,7 @@ import {
   stickyNavAnchorsFor,
   visibleResumeSections,
 } from "@/content/page-ia";
-import { resume } from "@/content/resume";
+import { resume } from "@/content/resume/resume";
 
 import { SiteFooter } from "@/components/contact/site-footer";
 import { ExperienceTimeline } from "@/components/experience/experience-timeline";

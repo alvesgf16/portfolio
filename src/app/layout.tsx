@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
-import { resume } from "@/content/resume";
+import { resume } from "@/content/resume/resume";
 
 import { documentMetadataFromIntro } from "@/lib/document-metadata";
 

@@ -16,7 +16,7 @@ Prefer intention-revealing, searchable, pronounceable names. One word per concep
 - Resume content: `resume`, `intro`, `summary`, `contact`, `experience`, `projects`, `skillGroups`, `education`, `additional`
 - Evidence / IA: `evidenceIds`, `visibleBullets`, `expandedBullets`, section anchors
 - Presentation: hero, lede, timeline, spotlight, sticky nav, badge groups
-- Prefer content field names that match `src/content/resume.ts` over vague `data` / `items` / `info`
+- Prefer content field names that match `src/content/resume/resume.ts` over vague `data` / `items` / `info`
 
 ## Functions (Ch.3)
 
