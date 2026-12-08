@@ -8,6 +8,14 @@ import unicorn from "eslint-plugin-unicorn";
 
 import { pathBoundaryZonesFrom } from "./eslint/config/boundary-zones.mjs";
 import noMixedJsxElements from "./eslint/rules/no-mixed-jsx-elements/index.mjs";
+import typesBeforeCode from "./eslint/rules/types-before-code.mjs";
+
+const localPlugin = {
+  rules: {
+    "no-mixed-jsx-elements": noMixedJsxElements,
+    "types-before-code": typesBeforeCode,
+  },
+};
 
 const testFileGlobs = ["src/**/*.{spec,test,harness}.{ts,tsx}"];
 
@@ -224,9 +232,7 @@ const eslintConfig = defineConfig([
   {
     files: ["src/app/**/*.{js,jsx,tsx}", "src/components/**/*.{js,jsx,tsx}"],
     ignores: testFileGlobs,
-    plugins: {
-      local: { rules: { "no-mixed-jsx-elements": noMixedJsxElements } },
-    },
+    plugins: { local: localPlugin },
     rules: {
       "local/no-mixed-jsx-elements": "error",
     },
