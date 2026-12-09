@@ -9,6 +9,7 @@ const AstNodeType = Object.freeze({
   CallExpression: "CallExpression",
   ExportDefaultDeclaration: "ExportDefaultDeclaration",
   Identifier: "Identifier",
+  Literal: "Literal",
   MemberExpression: "MemberExpression",
   MethodDefinition: "MethodDefinition",
   PrivateIdentifier: "PrivateIdentifier",
@@ -110,9 +111,15 @@ function bindingNameOf(node) {
     return node.name;
   }
 
-  return node?.type === AstNodeType.PrivateIdentifier
-    ? `#${node.name}`
-    : undefined;
+  if (node?.type === AstNodeType.PrivateIdentifier) {
+    return `#${node.name}`;
+  }
+
+  return isStringLiteral(node) ? node.value : undefined;
+}
+
+function isStringLiteral(node) {
+  return node?.type === AstNodeType.Literal && typeof node.value === "string";
 }
 
 function isIdentifier(node) {
