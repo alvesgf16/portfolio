@@ -20,7 +20,13 @@ import {
 
 const DEFAULT_EXPORT_NAME = "default export";
 const MODULE_SCOPE_NAME = "module";
-const STARTS_WITH_UPPERCASE = /^[A-Z]/;
+
+const COMPONENT_WRAPPER_NAMES = new Set([
+  "forwardRef",
+  "memo",
+  "observer",
+  "withOptions",
+]);
 
 const TYPE_WRAPPER_TYPES = new Set([
   "TSAsExpression",
@@ -92,22 +98,26 @@ function isArgumentOf(parent, node) {
 
 function isComponentWrapperCallee(callee) {
   return (
-    isIdentifier(callee) ||
+    isKnownWrapperIdentifier(callee) ||
     isNamespacedWrapperCallee(callee) ||
     isResultOfWrapperCall(callee)
   );
 }
 
+function isKnownWrapperIdentifier(callee) {
+  return isIdentifier(callee) && isKnownWrapperName(callee.name);
+}
+
 function isNamespacedWrapperCallee(callee) {
   return (
     isMemberExpression(callee) &&
-    isIdentifier(callee.object) &&
-    startsWithUppercase(callee.object.name)
+    isIdentifier(callee.property) &&
+    isKnownWrapperName(callee.property.name)
   );
 }
 
-function startsWithUppercase(name) {
-  return STARTS_WITH_UPPERCASE.test(name);
+function isKnownWrapperName(name) {
+  return COMPONENT_WRAPPER_NAMES.has(name);
 }
 
 // withOptions()(fn): the callee is the value returned by calling withOptions.
