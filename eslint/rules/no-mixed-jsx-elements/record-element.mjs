@@ -1,13 +1,14 @@
 // Record each JSX opening element on the current scope as native HTML or a
 // custom component. Fragments are ignored; namespaced tags count as native.
 
-const STARTS_WITH_LOWERCASE = /^[a-z]/;
+import {
+  isJsxIdentifier,
+  isJsxMemberExpression,
+  isJsxNamespacedName,
+} from "../../lib/ast-node-type.mjs";
+import { topScopeOf } from "../../lib/top-scope-of.mjs";
 
-const AstNodeType = Object.freeze({
-  JSXIdentifier: "JSXIdentifier",
-  JSXMemberExpression: "JSXMemberExpression",
-  JSXNamespacedName: "JSXNamespacedName",
-});
+const STARTS_WITH_LOWERCASE = /^[a-z]/;
 
 const ElementKind = Object.freeze({
   custom: "custom",
@@ -21,10 +22,6 @@ export function recordElement(context, scopeStack, node) {
   if (canRecordElement(scope, kind)) {
     addElementTo(scope, kind, elementNameOf(context, node));
   }
-}
-
-function topScopeOf(scopeStack) {
-  return scopeStack.at(-1);
 }
 
 function elementKindOf(nameNode) {
@@ -54,10 +51,6 @@ function isFragment(nameNode) {
   );
 }
 
-function isJsxMemberExpression(nameNode) {
-  return nameNode?.type === AstNodeType.JSXMemberExpression;
-}
-
 function isReactFragment(nameNode) {
   return (
     nameNode.object.name === "React" && nameNode.property.name === "Fragment"
@@ -68,14 +61,6 @@ function isFragmentName(nameNode) {
   // Bare <Fragment> is React.Fragment by design; a custom component with that
   // name is out of scope for this rule.
   return nameNode.name === "Fragment";
-}
-
-function isJsxNamespacedName(nameNode) {
-  return nameNode?.type === AstNodeType.JSXNamespacedName;
-}
-
-function isJsxIdentifier(nameNode) {
-  return nameNode?.type === AstNodeType.JSXIdentifier;
 }
 
 function kindOfElementName(name) {

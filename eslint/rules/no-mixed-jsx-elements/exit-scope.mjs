@@ -1,6 +1,8 @@
 // Pop the current scope and report when it mixed native HTML with custom
 // components.
 
+import { topScopeOf } from "../../lib/top-scope-of.mjs";
+
 export function exitScope(context, scopeStack, node) {
   if (isTopScope(scopeStack, node)) {
     reportMixedElementsIfNeeded(context, scopeStack.pop(), node);
@@ -9,10 +11,6 @@ export function exitScope(context, scopeStack, node) {
 
 function isTopScope(scopeStack, node) {
   return topScopeOf(scopeStack)?.node === node;
-}
-
-function topScopeOf(scopeStack) {
-  return scopeStack.at(-1);
 }
 
 function reportMixedElementsIfNeeded(context, component, node) {
