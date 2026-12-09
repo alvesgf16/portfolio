@@ -1,18 +1,18 @@
-// Pop the component and report when it mixed native HTML with custom
+// Pop the current scope and report when it mixed native HTML with custom
 // components.
 
-export function exitComponent(context, componentStack, node) {
-  if (isTopComponent(componentStack, node)) {
-    reportMixedElementsIfNeeded(context, componentStack.pop(), node);
+export function exitScope(context, scopeStack, node) {
+  if (isTopScope(scopeStack, node)) {
+    reportMixedElementsIfNeeded(context, scopeStack.pop(), node);
   }
 }
 
-function isTopComponent(componentStack, node) {
-  return topComponentOf(componentStack)?.node === node;
+function isTopScope(scopeStack, node) {
+  return topScopeOf(scopeStack)?.node === node;
 }
 
-function topComponentOf(componentStack) {
-  return componentStack.at(-1);
+function topScopeOf(scopeStack) {
+  return scopeStack.at(-1);
 }
 
 function reportMixedElementsIfNeeded(context, component, node) {

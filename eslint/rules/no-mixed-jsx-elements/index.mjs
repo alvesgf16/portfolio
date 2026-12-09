@@ -1,8 +1,9 @@
-// Clean Code Ch.6 / Ch.11: a component renders native HTML or composes custom
-// components, not both.
+// Clean Code Ch.6 / Ch.11: a scope renders native HTML or composes custom
+// components, not both. Module-level JSX (e.g. section maps) uses the same
+// rule so custom-only trees stay legal and mixes still report.
 
-import { enterComponent } from "./enter-component.mjs";
-import { exitComponent } from "./exit-component.mjs";
+import { enterFunction, enterModule } from "./enter-scope.mjs";
+import { exitScope } from "./exit-scope.mjs";
 import { recordElement } from "./record-element.mjs";
 
 const noMixedJsxElements = {
@@ -10,28 +11,29 @@ const noMixedJsxElements = {
     type: "problem",
     docs: {
       description:
-        "Disallow a component from rendering native HTML elements and custom components together.",
+        "Disallow mixing native HTML elements and custom components in the same JSX scope.",
     },
     schema: [],
     messages: {
       mixed:
-        'Component "{{name}}" mixes native elements ({{intrinsic}}) with custom components ({{custom}}). Extract one group into its own component.',
+        '"{{name}}" mixes native elements ({{intrinsic}}) with custom components ({{custom}}). Extract one group into its own component.',
     },
   },
   create(context) {
-    const componentStack = [];
+    const scopeStack = [];
 
     return {
-      FunctionDeclaration: (node) => enterComponent(componentStack, node),
-      FunctionExpression: (node) => enterComponent(componentStack, node),
-      ArrowFunctionExpression: (node) => enterComponent(componentStack, node),
+      Program: (node) => enterModule(scopeStack, node),
+      "Program:exit": (node) => exitScope(context, scopeStack, node),
+      FunctionDeclaration: (node) => enterFunction(scopeStack, node),
       "FunctionDeclaration:exit": (node) =>
-        exitComponent(context, componentStack, node),
-      "FunctionExpression:exit": (node) =>
-        exitComponent(context, componentStack, node),
+        exitScope(context, scopeStack, node),
+      FunctionExpression: (node) => enterFunction(scopeStack, node),
+      "FunctionExpression:exit": (node) => exitScope(context, scopeStack, node),
+      ArrowFunctionExpression: (node) => enterFunction(scopeStack, node),
       "ArrowFunctionExpression:exit": (node) =>
-        exitComponent(context, componentStack, node),
-      JSXOpeningElement: (node) => recordElement(context, componentStack, node),
+        exitScope(context, scopeStack, node),
+      JSXOpeningElement: (node) => recordElement(context, scopeStack, node),
     };
   },
 };

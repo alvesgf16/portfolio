@@ -1,31 +1,34 @@
-// Push a component when a named component function opens. Nested render
-// callbacks (e.g. .map) stay with the parent; nested named components get
-// their own scope. Names still come from the declaration when wrapped with
-// memo or forwardRef, or when the component is a default export.
+// Push a scope when a named function opens. Nested render callbacks (e.g.
+// .map) stay with the parent because they have no declarator name; nested
+// named functions get their own scope. Names come from the declaration even
+// when wrapped in a call or used as an object property.
 
-const STARTS_WITH_UPPERCASE = /^[A-Z]/;
 const DEFAULT_EXPORT_NAME = "default export";
-const COMPONENT_WRAPPER_NAMES = new Set(["memo", "forwardRef"]);
+const MODULE_SCOPE_NAME = "module";
 
 const AstNodeType = Object.freeze({
   CallExpression: "CallExpression",
   ExportDefaultDeclaration: "ExportDefaultDeclaration",
   FunctionDeclaration: "FunctionDeclaration",
   Identifier: "Identifier",
+  Property: "Property",
   VariableDeclarator: "VariableDeclarator",
 });
 
-export function enterComponent(componentStack, node) {
+export function enterModule(scopeStack, node) {
+  scopeStack.push(emptyScope(node, MODULE_SCOPE_NAME));
+}
+
+export function enterFunction(scopeStack, node) {
   const name = functionNameOf(node);
 
-  if (isComponentName(name)) {
-    componentStack.push({
-      node,
-      name,
-      intrinsic: new Set(),
-      custom: new Set(),
-    });
+  if (name !== undefined) {
+    scopeStack.push(emptyScope(node, name));
   }
+}
+
+function emptyScope(node, name) {
+  return { node, name, intrinsic: new Set(), custom: new Set() };
 }
 
 function functionNameOf(node) {
@@ -55,33 +58,17 @@ function isExportDefaultDeclaration(node) {
 function outermostWrapperOf(node) {
   const { parent } = node;
 
-  return isComponentWrapperExpression(parent)
-    ? outermostWrapperOf(parent)
-    : node;
-}
-
-function isComponentWrapperExpression(node) {
-  return isCallExpression(node) && isComponentWrapperCall(node);
+  return isCallExpression(parent) ? outermostWrapperOf(parent) : node;
 }
 
 function isCallExpression(node) {
   return node?.type === AstNodeType.CallExpression;
 }
 
-function isComponentWrapperCall(node) {
-  return COMPONENT_WRAPPER_NAMES.has(calleeNameOf(node.callee));
-}
-
-function calleeNameOf(node) {
-  return isIdentifier(node) ? node.name : node?.property?.name;
-}
-
-function isIdentifier(node) {
-  return node?.type === AstNodeType.Identifier;
-}
-
 function inferredFunctionNameOf(node) {
-  return variableNameOf(node) ?? defaultExportNameOf(node);
+  return (
+    variableNameOf(node) ?? propertyNameOf(node) ?? defaultExportNameOf(node)
+  );
 }
 
 function variableNameOf(node) {
@@ -108,17 +95,22 @@ function identifierNameOf(node) {
   return isIdentifier(node) ? node.name : undefined;
 }
 
-function isComponentName(name) {
-  return (
-    name !== undefined &&
-    (isDefaultExportName(name) || startsWithUppercase(name))
-  );
+function isIdentifier(node) {
+  return node?.type === AstNodeType.Identifier;
 }
 
-function isDefaultExportName(name) {
-  return name === DEFAULT_EXPORT_NAME;
+function propertyNameOf(node) {
+  const { parent } = node;
+
+  return isPropertyValue(node) ? identifierNameOf(parent.key) : undefined;
 }
 
-function startsWithUppercase(name) {
-  return STARTS_WITH_UPPERCASE.test(name);
+function isPropertyValue(node) {
+  const { parent } = node;
+
+  return isProperty(parent) && parent.value === node;
+}
+
+function isProperty(node) {
+  return node?.type === AstNodeType.Property;
 }

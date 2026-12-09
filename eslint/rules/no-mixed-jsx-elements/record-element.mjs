@@ -1,11 +1,12 @@
-// Record each JSX opening element on the current component as native HTML or a
-// custom component. Fragments are ignored.
+// Record each JSX opening element on the current scope as native HTML or a
+// custom component. Fragments are ignored; namespaced tags count as native.
 
 const STARTS_WITH_LOWERCASE = /^[a-z]/;
 
 const AstNodeType = Object.freeze({
   JSXIdentifier: "JSXIdentifier",
   JSXMemberExpression: "JSXMemberExpression",
+  JSXNamespacedName: "JSXNamespacedName",
 });
 
 const ElementKind = Object.freeze({
@@ -13,17 +14,17 @@ const ElementKind = Object.freeze({
   intrinsic: "intrinsic",
 });
 
-export function recordElement(context, componentStack, node) {
-  const component = topComponentOf(componentStack);
+export function recordElement(context, scopeStack, node) {
+  const scope = topScopeOf(scopeStack);
   const kind = elementKindOf(node.name);
 
-  if (canRecordElement(component, kind)) {
-    addElementTo(component, kind, elementNameOf(context, node));
+  if (canRecordElement(scope, kind)) {
+    addElementTo(scope, kind, elementNameOf(context, node));
   }
 }
 
-function topComponentOf(componentStack) {
-  return componentStack.at(-1);
+function topScopeOf(scopeStack) {
+  return scopeStack.at(-1);
 }
 
 function elementKindOf(nameNode) {
@@ -33,6 +34,10 @@ function elementKindOf(nameNode) {
 
   if (isJsxMemberExpression(nameNode)) {
     return ElementKind.custom;
+  }
+
+  if (isJsxNamespacedName(nameNode)) {
+    return ElementKind.intrinsic;
   }
 
   if (isJsxIdentifier(nameNode)) {
@@ -63,6 +68,10 @@ function isFragmentName(nameNode) {
   return nameNode.name === "Fragment";
 }
 
+function isJsxNamespacedName(nameNode) {
+  return nameNode?.type === AstNodeType.JSXNamespacedName;
+}
+
 function isJsxIdentifier(nameNode) {
   return nameNode?.type === AstNodeType.JSXIdentifier;
 }
@@ -75,12 +84,12 @@ function startsWithLowercase(name) {
   return STARTS_WITH_LOWERCASE.test(name);
 }
 
-function canRecordElement(component, kind) {
-  return component !== undefined && kind !== null;
+function canRecordElement(scope, kind) {
+  return scope !== undefined && kind !== null;
 }
 
-function addElementTo(component, kind, elementName) {
-  component[kind].add(`<${elementName}>`);
+function addElementTo(scope, kind, elementName) {
+  scope[kind].add(`<${elementName}>`);
 }
 
 function elementNameOf(context, node) {
