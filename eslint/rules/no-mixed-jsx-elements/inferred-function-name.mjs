@@ -20,6 +20,7 @@ const AstNodeType = Object.freeze({
 
 const TYPE_WRAPPER_TYPES = new Set([
   "TSAsExpression",
+  "TSNonNullExpression",
   "TSSatisfiesExpression",
   "TSTypeAssertion",
 ]);
