@@ -1,10 +1,11 @@
 // Push a scope when a named function opens. Nested render callbacks (e.g.
 // .map) stay with the parent because they have no declarator name; nested
-// named functions get their own scope. Names come from the declaration even
-// when wrapped in a component HOC (including withOptions()(fn)) or used as an
-// object / class property.
+// named functions get their own scope. Names come from the declaration,
+// assignment target, or property even when wrapped in a component HOC
+// (including withOptions()(fn)).
 
 import {
+  isAssignmentExpression,
   isCallExpression,
   isExportDefaultDeclaration,
   isIdentifier,
@@ -63,6 +64,7 @@ function inferredFunctionNameOf(node) {
 
   return (
     variableNameOf(wrapped) ??
+    assignmentNameOf(wrapped) ??
     propertyNameOf(wrapped) ??
     defaultExportNameOf(wrapped)
   );
@@ -123,6 +125,28 @@ function variableNameOf(node) {
   return isVariableDeclarator(parent) && parent.init === node
     ? staticNameOf(parent.id)
     : undefined;
+}
+
+function assignmentNameOf(node) {
+  const { parent } = node;
+
+  return isAssignmentRightHandSide(node)
+    ? staticNameOfAssignmentTarget(parent.left)
+    : undefined;
+}
+
+function isAssignmentRightHandSide(node) {
+  const { parent } = node;
+
+  return isAssignmentExpression(parent) && parent.right === node;
+}
+
+function staticNameOfAssignmentTarget(node) {
+  return staticNameOf(node) ?? memberPropertyNameOf(node);
+}
+
+function memberPropertyNameOf(node) {
+  return isMemberExpression(node) ? staticNameOf(node.property) : undefined;
 }
 
 function propertyNameOf(node) {

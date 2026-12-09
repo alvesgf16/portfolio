@@ -1,6 +1,7 @@
 // Shared ESTree / JSX / TS node-type predicates for local ESLint rules.
 
 const AstNodeType = Object.freeze({
+  AssignmentExpression: "AssignmentExpression",
   CallExpression: "CallExpression",
   ExportDefaultDeclaration: "ExportDefaultDeclaration",
   Identifier: "Identifier",
@@ -15,6 +16,10 @@ const AstNodeType = Object.freeze({
   PropertyDefinition: "PropertyDefinition",
   VariableDeclarator: "VariableDeclarator",
 });
+
+export function isAssignmentExpression(node) {
+  return node?.type === AstNodeType.AssignmentExpression;
+}
 
 export function isCallExpression(node) {
   return node?.type === AstNodeType.CallExpression;
