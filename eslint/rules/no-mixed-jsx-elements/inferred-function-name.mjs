@@ -1,5 +1,6 @@
 // Infer a name from variable, object/class property, or component-wrapper
-// (memo/forwardRef) binding. Collection callbacks such as .map are not wrappers.
+// (memo/forwardRef) binding. Also unwraps TS as/satisfies. Collection
+// callbacks such as .map are not wrappers.
 
 const DEFAULT_EXPORT_NAME = "default export";
 const STARTS_WITH_UPPERCASE = /^[A-Z]/;
@@ -10,10 +11,17 @@ const AstNodeType = Object.freeze({
   Identifier: "Identifier",
   MemberExpression: "MemberExpression",
   MethodDefinition: "MethodDefinition",
+  PrivateIdentifier: "PrivateIdentifier",
   Property: "Property",
   PropertyDefinition: "PropertyDefinition",
   VariableDeclarator: "VariableDeclarator",
 });
+
+const TYPE_WRAPPER_TYPES = new Set([
+  "TSAsExpression",
+  "TSSatisfiesExpression",
+  "TSTypeAssertion",
+]);
 
 const NAMED_PROPERTY_PARENT_TYPES = new Set([
   AstNodeType.Property,
@@ -34,21 +42,23 @@ export function inferredFunctionNameOf(node) {
 function outermostWrapperOf(node) {
   const { parent } = node;
 
-  return isComponentWrapperCall(parent, node)
-    ? outermostWrapperOf(parent)
-    : node;
+  if (isComponentWrapperCall(parent, node) || isTypeWrapper(parent, node)) {
+    return outermostWrapperOf(parent);
+  }
+
+  return node;
 }
 
 function isComponentWrapperCall(parent, node) {
   return (
-    isCallExpression(parent) &&
+    parent?.type === AstNodeType.CallExpression &&
     parent.arguments.includes(node) &&
     isComponentWrapperCallee(parent.callee)
   );
 }
 
-function isCallExpression(node) {
-  return node?.type === AstNodeType.CallExpression;
+function isTypeWrapper(parent, node) {
+  return TYPE_WRAPPER_TYPES.has(parent?.type) && parent.expression === node;
 }
 
 function isComponentWrapperCallee(callee) {
@@ -57,20 +67,16 @@ function isComponentWrapperCallee(callee) {
 
 function isNamespacedWrapperCallee(callee) {
   return (
-    isMemberExpression(callee) &&
+    callee?.type === AstNodeType.MemberExpression &&
     isIdentifier(callee.object) &&
     STARTS_WITH_UPPERCASE.test(callee.object.name)
   );
 }
 
-function isMemberExpression(node) {
-  return node?.type === AstNodeType.MemberExpression;
-}
-
 function variableNameOf(node) {
   const { parent } = node;
 
-  return isVariableInitializer(node) ? identifierNameOf(parent.id) : undefined;
+  return isVariableInitializer(node) ? bindingNameOf(parent.id) : undefined;
 }
 
 function isVariableInitializer(node) {
@@ -84,17 +90,13 @@ function isVariableInitializer(node) {
 function propertyNameOf(node) {
   const { parent } = node;
 
-  return isPropertyValue(node) ? identifierNameOf(parent.key) : undefined;
+  return isPropertyValue(node) ? bindingNameOf(parent.key) : undefined;
 }
 
 function isPropertyValue(node) {
   const { parent } = node;
 
-  return isNamedPropertyParent(parent) && parent.value === node;
-}
-
-function isNamedPropertyParent(node) {
-  return NAMED_PROPERTY_PARENT_TYPES.has(node?.type);
+  return NAMED_PROPERTY_PARENT_TYPES.has(parent?.type) && parent.value === node;
 }
 
 function defaultExportNameOf(node) {
@@ -103,8 +105,14 @@ function defaultExportNameOf(node) {
     : undefined;
 }
 
-function identifierNameOf(node) {
-  return isIdentifier(node) ? node.name : undefined;
+function bindingNameOf(node) {
+  if (isIdentifier(node)) {
+    return node.name;
+  }
+
+  return node?.type === AstNodeType.PrivateIdentifier
+    ? `#${node.name}`
+    : undefined;
 }
 
 function isIdentifier(node) {
