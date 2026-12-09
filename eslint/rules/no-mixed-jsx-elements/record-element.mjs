@@ -65,6 +65,8 @@ function isReactFragment(nameNode) {
 }
 
 function isFragmentName(nameNode) {
+  // Bare <Fragment> is React.Fragment by design; a custom component with that
+  // name is out of scope for this rule.
   return nameNode.name === "Fragment";
 }
 
