@@ -1,7 +1,7 @@
 import { Linter } from "eslint";
 import { expect } from "vitest";
 
-import noMixedJsxElements from "./no-mixed-jsx-elements.mjs";
+import noMixedJsxElements from "./no-mixed-jsx-elements/index.mjs";
 
 export function lint(code) {
   return new Linter().verify(code, {
@@ -30,7 +30,7 @@ export function expectMixed(code, expected) {
   expect(messages.map(({ message }) => message)).toEqual(
     expected.map(
       ({ name, intrinsic, custom }) =>
-        `Component "${name}" mixes native elements (${intrinsic}) with custom components (${custom}). Extract one group into its own component.`,
+        `"${name}" mixes native elements (${intrinsic}) with custom components (${custom}). Extract one group into its own component.`,
     ),
   );
 }
