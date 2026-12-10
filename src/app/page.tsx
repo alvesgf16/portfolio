@@ -18,6 +18,10 @@ import { SummaryLede } from "@/components/summary/summary-lede";
 
 type ResumeSectionId = (typeof resumeSections)[number]["id"];
 
+type PageFrameProps = {
+  children: ReactNode;
+};
+
 const selectedProject = resume.projects.find(
   (project) => project.id === resume.selectedProjectId,
 );
@@ -44,10 +48,6 @@ export default function Home() {
     </PageFrame>
   );
 }
-
-type PageFrameProps = {
-  children: ReactNode;
-};
 
 function PageFrame({ children }: PageFrameProps) {
   return (

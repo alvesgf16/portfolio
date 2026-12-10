@@ -9,6 +9,10 @@ type ResumeMainProps<SectionId extends string> = {
   sectionContent: Readonly<Record<SectionId, ReactNode>>;
 };
 
+type PageMainProps = {
+  children: ReactNode;
+};
+
 export function ResumeMain<SectionId extends string>({
   sections,
   sectionContent,
@@ -23,10 +27,6 @@ export function ResumeMain<SectionId extends string>({
     </PageMain>
   );
 }
-
-type PageMainProps = {
-  children: ReactNode;
-};
 
 function PageMain({ children }: PageMainProps) {
   return <main>{children}</main>;

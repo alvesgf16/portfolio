@@ -9,6 +9,10 @@ type ExperienceDateRailProps = {
   end: YearMonth | null;
 };
 
+type RailFrameProps = {
+  children: ReactNode;
+};
+
 export function ExperienceDateRail({ start, end }: ExperienceDateRailProps) {
   return (
     <RailFrame>
@@ -16,10 +20,6 @@ export function ExperienceDateRail({ start, end }: ExperienceDateRailProps) {
     </RailFrame>
   );
 }
-
-type RailFrameProps = {
-  children: ReactNode;
-};
 
 function RailFrame({ children }: RailFrameProps) {
   return (

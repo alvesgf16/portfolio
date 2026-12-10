@@ -2,6 +2,8 @@ import type { ProjectEntry } from "@/types/domain/project-entry";
 import type { ResumeSection } from "@/types/ui/resume-section";
 import type { StickyNavAnchor } from "@/types/ui/sticky-nav-anchor";
 
+type ResumeSectionId = (typeof resumeSections)[number]["id"];
+
 export const resumeSections = [
   { id: "summary", title: "Summary", navLabel: "Summary" },
   { id: "experience", title: "Experience", navLabel: "Experience" },
@@ -10,8 +12,6 @@ export const resumeSections = [
   { id: "education", title: "Education", navLabel: "Education" },
   { id: "additional", title: "Additional", navLabel: "Additional" },
 ] as const satisfies readonly ResumeSection[];
-
-type ResumeSectionId = (typeof resumeSections)[number]["id"];
 
 export const contactDestination = {
   id: "contact",

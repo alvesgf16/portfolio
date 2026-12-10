@@ -8,6 +8,10 @@ type ExperienceTimelineProps = {
   entries: readonly ExperienceEntry[];
 };
 
+type TimelineListProps = {
+  children: ReactNode;
+};
+
 export function ExperienceTimeline({ entries }: ExperienceTimelineProps) {
   return (
     <TimelineList>
@@ -23,10 +27,6 @@ function newestFirst(entries: readonly ExperienceEntry[]) {
     later.start.localeCompare(earlier.start),
   );
 }
-
-type TimelineListProps = {
-  children: ReactNode;
-};
 
 function TimelineList({ children }: TimelineListProps) {
   return <ol>{children}</ol>;
