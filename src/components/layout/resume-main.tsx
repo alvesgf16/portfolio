@@ -17,15 +17,13 @@ export function ResumeMain<SectionId extends string>({
   sections,
   sectionContent,
 }: ResumeMainProps<SectionId>) {
-  return (
-    <PageMain>
-      {sections.map((section) => (
-        <SectionBlock key={section.id} id={section.id} title={section.title}>
-          {sectionContent[section.id]}
-        </SectionBlock>
-      ))}
-    </PageMain>
+  const toSectionBlock = (section: ResumeSection<SectionId>) => (
+    <SectionBlock key={section.id} id={section.id} title={section.title}>
+      {sectionContent[section.id]}
+    </SectionBlock>
   );
+
+  return <PageMain>{sections.map(toSectionBlock)}</PageMain>;
 }
 
 function PageMain({ children }: PageMainProps) {

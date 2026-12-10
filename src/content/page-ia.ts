@@ -1,9 +1,7 @@
 import type { ProjectEntry } from "@/types/domain/project-entry";
 import type { ResumeSection } from "@/types/ui/resume-section";
 import type { StickyNavAnchor } from "@/types/ui/sticky-nav-anchor";
-
-type ResumeSectionId = (typeof resumeSections)[number]["id"];
-
+export type ResumeSectionId = (typeof resumeSections)[number]["id"];
 export const resumeSections = [
   { id: "summary", title: "Summary", navLabel: "Summary" },
   { id: "experience", title: "Experience", navLabel: "Experience" },
@@ -12,33 +10,28 @@ export const resumeSections = [
   { id: "education", title: "Education", navLabel: "Education" },
   { id: "additional", title: "Additional", navLabel: "Additional" },
 ] as const satisfies readonly ResumeSection[];
-
 export const contactDestination = {
   id: "contact",
   navLabel: "Contact",
 } as const;
-
 export function visibleResumeSections(
   selectedProject: ProjectEntry | undefined,
 ): readonly ResumeSection<ResumeSectionId>[] {
   if (selectedProject === undefined) {
-    return resumeSections.filter((section) => section.id !== "project");
+    const isNotProject = (section: ResumeSection) => section.id !== "project";
+    return resumeSections.filter(isNotProject);
   }
-
   return resumeSections;
 }
-
 export function stickyNavAnchorsFor(
   sections: readonly ResumeSection<ResumeSectionId>[],
 ): readonly StickyNavAnchor[] {
+  const toAnchor = (section: ResumeSection) => ({
+    href: `#${section.id}`,
+    label: section.navLabel,
+  });
   return [
-    ...sections.map((section) => ({
-      href: `#${section.id}`,
-      label: section.navLabel,
-    })),
-    {
-      href: `#${contactDestination.id}`,
-      label: contactDestination.navLabel,
-    },
+    ...sections.map(toAnchor),
+    { href: `#${contactDestination.id}`, label: contactDestination.navLabel },
   ];
 }

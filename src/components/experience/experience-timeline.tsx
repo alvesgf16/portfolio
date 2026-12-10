@@ -13,19 +13,23 @@ type TimelineListProps = {
 };
 
 export function ExperienceTimeline({ entries }: ExperienceTimelineProps) {
+  const toExperienceItem = (entry: ExperienceEntry) => (
+    <ExperienceItem key={entry.id} entry={entry} />
+  );
   return (
     <TimelineList>
-      {newestFirst(entries).map((entry) => (
-        <ExperienceItem key={entry.id} entry={entry} />
-      ))}
+      {sortByMostRecentStart(entries).map(toExperienceItem)}
     </TimelineList>
   );
 }
 
-function newestFirst(entries: readonly ExperienceEntry[]) {
-  return [...entries].sort((earlier, later) =>
-    later.start.localeCompare(earlier.start),
-  );
+function sortByMostRecentStart(entries: readonly ExperienceEntry[]) {
+  const byMostRecentStart = (
+    earlier: ExperienceEntry,
+    later: ExperienceEntry,
+  ): number => later.start.localeCompare(earlier.start);
+
+  return [...entries].sort(byMostRecentStart);
 }
 
 function TimelineList({ children }: TimelineListProps) {

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
+import type { ResumeSectionId } from "@/content/page-ia";
 import {
   contactDestination,
-  resumeSections,
   stickyNavAnchorsFor,
   visibleResumeSections,
 } from "@/content/page-ia";
@@ -16,15 +16,15 @@ import { StickyNav } from "@/components/layout/sticky-nav";
 import { ProjectSpotlight } from "@/components/project/project-spotlight";
 import { SummaryLede } from "@/components/summary/summary-lede";
 
-type ResumeSectionId = (typeof resumeSections)[number]["id"];
+import { ProjectEntry } from "@/types/domain/project-entry";
 
 type PageFrameProps = {
   children: ReactNode;
 };
 
-const selectedProject = resume.projects.find(
-  (project) => project.id === resume.selectedProjectId,
-);
+const isSelectedProject = (project: ProjectEntry) =>
+  project.id === resume.selectedProjectId;
+const selectedProject = resume.projects.find(isSelectedProject);
 const sections = visibleResumeSections(selectedProject);
 const anchors = stickyNavAnchorsFor(sections);
 
