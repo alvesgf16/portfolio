@@ -1,8 +1,8 @@
 // Push a scope when a named function opens. Nested render callbacks (e.g.
 // .map) stay with the parent because they have no declarator name; nested
 // named functions get their own scope. Names come from the declaration,
-// assignment target, or property even when wrapped in a component HOC
-// (including withOptions()(fn)).
+// assignment target, or property even when the function is passed through
+// call wrappers (memo, forwardRef, withOptions()(fn), or unknown helpers).
 
 import {
   isAssignmentExpression,
@@ -20,13 +20,6 @@ import {
 
 const DEFAULT_EXPORT_NAME = "default export";
 const MODULE_SCOPE_NAME = "module";
-
-const COMPONENT_WRAPPER_NAMES = new Set([
-  "forwardRef",
-  "memo",
-  "observer",
-  "withOptions",
-]);
 
 const TYPE_WRAPPER_TYPES = new Set([
   "TSAsExpression",
@@ -79,50 +72,13 @@ function inferredFunctionNameOf(node) {
 function outermostWrapperOf(node) {
   const { parent } = node;
 
-  return isComponentWrapperCall(parent, node) || isTypeWrapper(parent, node)
+  return isCallArgument(parent, node) || isTypeWrapper(parent, node)
     ? outermostWrapperOf(parent)
     : node;
 }
 
-function isComponentWrapperCall(parent, node) {
-  return (
-    isCallExpression(parent) &&
-    isArgumentOf(parent, node) &&
-    isComponentWrapperCallee(parent.callee)
-  );
-}
-
-function isArgumentOf(parent, node) {
-  return parent.arguments.includes(node);
-}
-
-function isComponentWrapperCallee(callee) {
-  return (
-    isKnownWrapperIdentifier(callee) ||
-    isNamespacedWrapperCallee(callee) ||
-    isResultOfWrapperCall(callee)
-  );
-}
-
-function isKnownWrapperIdentifier(callee) {
-  return isIdentifier(callee) && isKnownWrapperName(callee.name);
-}
-
-function isNamespacedWrapperCallee(callee) {
-  return (
-    isMemberExpression(callee) &&
-    isIdentifier(callee.property) &&
-    isKnownWrapperName(callee.property.name)
-  );
-}
-
-function isKnownWrapperName(name) {
-  return COMPONENT_WRAPPER_NAMES.has(name);
-}
-
-// withOptions()(fn): the callee is the value returned by calling withOptions.
-function isResultOfWrapperCall(callee) {
-  return isCallExpression(callee) && isComponentWrapperCallee(callee.callee);
+function isCallArgument(parent, node) {
+  return isCallExpression(parent) && parent.arguments.includes(node);
 }
 
 function isTypeWrapper(parent, node) {
