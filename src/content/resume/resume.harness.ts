@@ -12,6 +12,10 @@ type DatedEntry = ExperienceEntry | ProjectEntry;
 const datedEntries = [...resume.experience, ...resume.projects];
 
 export function isHttpsUrlWithHost(value: string): boolean {
+  if (!URL.canParse(value)) {
+    return false;
+  }
+
   const url = new URL(value);
 
   return url.protocol === "https:" && url.hostname !== "";

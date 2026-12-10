@@ -26,6 +26,10 @@ describe("resume content", () => {
     expect(isHttpsUrlWithHost(resume.contact.github)).toBe(true);
   });
 
+  it("rejects malformed urls without throwing", () => {
+    expect(isHttpsUrlWithHost("not-a-url")).toBe(false);
+  });
+
   it("formats every experience and project date as year-month", () => {
     expect(unformattableDates()).toEqual([]);
   });
