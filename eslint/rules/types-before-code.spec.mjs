@@ -29,6 +29,30 @@ const validPlacements = [
     "'use client';\ntype A = {};\nconst b = 1;",
   ],
   ["exported types before code", "export type A = {};\nexport const b = 1;"],
+  [
+    "default-exported interface before code",
+    "export default interface A {}\nconst b = 1;",
+  ],
+  [
+    "import-equals before types",
+    "import A = Require.A;\ntype B = {};\nconst c = 1;",
+  ],
+  [
+    "type-only named re-export before types",
+    "export type { A } from 'a';\ntype B = {};\nconst c = 1;",
+  ],
+  [
+    "type-only star re-export before types",
+    "export type * from 'a';\ntype B = {};\nconst c = 1;",
+  ],
+  [
+    "ambient binding before types",
+    "declare const a: number;\ninterface B {}\nconst c = 1;",
+  ],
+  [
+    "module augmentation before code",
+    "declare global { interface A {} }\nconst b = 1;",
+  ],
   ["no types", "const a = 1;\nfunction b() {}"],
 ];
 
@@ -38,6 +62,16 @@ const misplacedTypes = [
   [
     "exported type after a function",
     "export function f() {}\nexport type T = {};",
+    [2],
+  ],
+  [
+    "default-exported interface after code",
+    "const a = 1;\nexport default interface B {}",
+    [2],
+  ],
+  [
+    "module augmentation after code",
+    "const a = 1;\ndeclare global { interface B {} }",
     [2],
   ],
   [

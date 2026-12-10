@@ -1,11 +1,20 @@
 // Clean Code Ch.5: type declarations live together right after the imports,
-// before any constants or functions. Imports and directives such as
-// "use client" are neutral and may appear wherever they already are.
+// before any constants or functions. Imports, directives, type-only re-exports,
+// and ambient `declare` bindings are neutral. Module augmentations count as
+// types. Declaration files (`.d.ts`) are out of scope for this rule.
 
-const TYPE_DECLARATION_TYPES = new Set([
-  "TSTypeAliasDeclaration",
-  "TSInterfaceDeclaration",
-]);
+import {
+  isExportAllDeclaration,
+  isExportDefaultDeclaration,
+  isExportNamedDeclaration,
+  isExpressionStatement,
+  isImportDeclaration,
+  isLiteralString,
+  isTsImportEqualsDeclaration,
+  isTsInterfaceDeclaration,
+  isTsModuleDeclaration,
+  isTsTypeAliasDeclaration,
+} from "../lib/ast-node-type.mjs";
 
 const typesBeforeCode = {
   meta: {
@@ -26,8 +35,6 @@ const typesBeforeCode = {
     };
   },
 };
-
-export default typesBeforeCode;
 
 function reportMisplacedTypes(context, program) {
   const isNonNeutral = (statement) => !isNeutral(statement);
@@ -56,27 +63,68 @@ function reportMisplacedTypes(context, program) {
 
 function isNeutral(statement) {
   return (
-    statement.type === "ImportDeclaration" ||
-    (statement.type === "ExpressionStatement" &&
-      statement.directive !== undefined)
+    isImport(statement) ||
+    isTypeOnlyReexport(statement) ||
+    isAmbientBinding(statement) ||
+    isDirective(statement)
   );
 }
 
-function typeDeclarationOf(statement) {
-  const declaration =
-    statement.type === "ExportNamedDeclaration"
-      ? statement.declaration
-      : statement;
+function isImport(statement) {
+  return (
+    isImportDeclaration(statement) || isTsImportEqualsDeclaration(statement)
+  );
+}
 
-  return TYPE_DECLARATION_TYPES.has(declaration?.type)
-    ? declaration
-    : undefined;
+function isTypeOnlyReexport(statement) {
+  return isExportAllDeclaration(statement)
+    ? statement.exportKind === "type"
+    : isExportNamedDeclaration(statement) &&
+        statement.exportKind === "type" &&
+        statement.declaration == null;
+}
+
+function isAmbientBinding(statement) {
+  return statement.declare === true && !isTsModuleDeclaration(statement);
+}
+
+function isDirective(statement) {
+  return isExpressionStatement(statement) && statement.directive !== undefined;
+}
+
+function typeDeclarationOf(statement) {
+  const declaration = unwrapExportedDeclaration(statement);
+
+  return isTypeDeclaration(declaration) ? declaration : undefined;
+}
+
+function unwrapExportedDeclaration(statement) {
+  return isExportNamedDeclaration(statement) ||
+    isExportDefaultDeclaration(statement)
+    ? (statement.declaration ?? undefined)
+    : statement;
+}
+
+function isTypeDeclaration(node) {
+  return (
+    isTsTypeAliasDeclaration(node) ||
+    isTsInterfaceDeclaration(node) ||
+    isTsModuleDeclaration(node)
+  );
 }
 
 function reportMisplaced(context, declaration) {
   context.report({
     node: declaration,
     messageId: "misplacedType",
-    data: { name: declaration.id.name },
+    data: { name: typeNameOf(declaration) },
   });
 }
+
+function typeNameOf(declaration) {
+  const { id } = declaration;
+
+  return isLiteralString(id) ? String(id.value) : (id?.name ?? "module");
+}
+
+export default typesBeforeCode;

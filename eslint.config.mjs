@@ -241,6 +241,7 @@ const eslintConfig = defineConfig([
   // Clean Code Ch.5: type declarations follow the imports, before other code
   {
     files: ["**/*.{ts,tsx}"],
+    ignores: ["**/*.d.ts"],
     plugins: { local: localPlugin },
     rules: {
       "local/types-before-code": "error",
