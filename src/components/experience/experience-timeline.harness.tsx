@@ -56,6 +56,9 @@ export function renderedDatetimes(container: HTMLElement) {
   return [...timeElements].map(toDatetime);
 }
 
-export function missingBulletTexts(container: HTMLElement): string[] {
-  return visibleBulletTextsMissingFrom(container, [experienceFixture]);
+export function missingBulletTexts(
+  container: HTMLElement,
+  entries: readonly ExperienceEntry[] = [experienceFixture],
+): string[] {
+  return visibleBulletTextsMissingFrom(container, entries);
 }

@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { resume } from "@/content/resume/resume";
 
 import {
-  matchingProjectsCount,
   missingExperienceBullets,
   missingProjectBullets,
+  renderedProjectNames,
   renderHome,
   selectedProject,
   unlinkedNavHrefs,
@@ -34,7 +34,9 @@ describe("home page composition", () => {
   });
 
   it("selects exactly one project", () => {
-    expect(matchingProjectsCount()).toBe(1);
+    const container = renderHome();
+
+    expect(renderedProjectNames(container)).toEqual([selectedProject().name]);
   });
 
   it("renders the selected project name", () => {

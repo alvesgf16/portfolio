@@ -17,13 +17,6 @@ export function renderHome() {
   return container;
 }
 
-export function matchingProjectsCount() {
-  const isSelected = (candidate: ProjectEntry) =>
-    candidate.id === resume.selectedProjectId;
-
-  return resume.projects.filter(isSelected).length;
-}
-
 export function selectedProject() {
   const isSelected = (candidate: ProjectEntry) =>
     candidate.id === resume.selectedProjectId;
@@ -36,6 +29,13 @@ export function selectedProject() {
   }
 
   return project;
+}
+
+export function renderedProjectNames(container: HTMLElement): string[] {
+  const projectSection = container.querySelector("#project");
+  const toName = (heading: Element) => heading.textContent ?? "";
+
+  return Array.from(projectSection?.querySelectorAll("h3") ?? []).map(toName);
 }
 
 export function unmountedSectionIds(container: HTMLElement): string[] {
@@ -61,8 +61,14 @@ export function missingProjectBullets(container: HTMLElement): string[] {
   return visibleBulletTextsMissingFrom(projectSection, [selectedProject()]);
 }
 
-export function unlinkedNavHrefs(container: HTMLElement): string[] {
-  const nav = within(container).getByRole("navigation", { name: "Page" });
+function expectedNavAnchors() {
+  return stickyNavAnchorsFor(resumeSections);
+}
+
+function brokenExpectedNavHrefs(
+  nav: HTMLElement,
+  container: HTMLElement,
+): string[] {
   const isBroken = (anchor: StickyNavAnchor) => {
     const link = within(nav).queryByRole("link", { name: anchor.label });
     const linkHref = link?.getAttribute("href");
@@ -72,5 +78,24 @@ export function unlinkedNavHrefs(container: HTMLElement): string[] {
   };
   const toHref = (anchor: StickyNavAnchor) => anchor.href;
 
-  return stickyNavAnchorsFor(resumeSections).filter(isBroken).map(toHref);
+  return expectedNavAnchors().filter(isBroken).map(toHref);
+}
+
+function unexpectedNavHrefs(nav: HTMLElement): string[] {
+  const expectedHrefs = new Set(
+    expectedNavAnchors().map((anchor) => anchor.href),
+  );
+  const toHref = (link: HTMLElement) => link.getAttribute("href") ?? "";
+  const isUnexpected = (href: string) => !expectedHrefs.has(href);
+
+  return within(nav).getAllByRole("link").map(toHref).filter(isUnexpected);
+}
+
+export function unlinkedNavHrefs(container: HTMLElement): string[] {
+  const nav = within(container).getByRole("navigation", { name: "Page" });
+
+  return [
+    ...brokenExpectedNavHrefs(nav, container),
+    ...unexpectedNavHrefs(nav),
+  ];
 }
