@@ -1,6 +1,10 @@
 import { render, within } from "@testing-library/react";
 
-import { resumeSections, stickyNavAnchorsFor } from "@/content/page-ia/page-ia";
+import {
+  contactDestination,
+  resumeSections,
+  stickyNavAnchorsFor,
+} from "@/content/page-ia/page-ia";
 import { resume } from "@/content/resume/resume";
 
 import { visibleBulletTextsMissingFrom } from "@/components/shared/visible-bullet-texts-missing-from";
@@ -40,7 +44,7 @@ export function renderedProjectNames(container: HTMLElement): string[] {
 
 export function unmountedSectionIds(container: HTMLElement): string[] {
   const isMissing = (section: ResumeSection) => {
-    const sectionElement = container.querySelector(`#${section.id}`);
+    const sectionElement = container.querySelector(`section#${section.id}`);
 
     return sectionElement === null;
   };
@@ -65,16 +69,38 @@ function expectedNavAnchors() {
   return stickyNavAnchorsFor(resumeSections);
 }
 
+function destinationForHref(href: string, container: HTMLElement) {
+  if (href === `#${contactDestination.id}`) {
+    return container.querySelector(`footer${href}`);
+  }
+
+  return container.querySelector(`section${href}`);
+}
+
+function navLinkKey(label: string, href: string) {
+  return `${label}|${href}`;
+}
+
+function linkKey(link: HTMLElement) {
+  const href = link.getAttribute("href") ?? "";
+  const label = (link.textContent ?? "").replace(/\s+/g, " ").trim();
+
+  return navLinkKey(label, href);
+}
+
 function brokenExpectedNavHrefs(
   nav: HTMLElement,
   container: HTMLElement,
 ): string[] {
+  const links = within(nav).getAllByRole("link");
   const isBroken = (anchor: StickyNavAnchor) => {
-    const link = within(nav).queryByRole("link", { name: anchor.label });
-    const linkHref = link?.getAttribute("href");
-    const anchorTarget = container.querySelector(anchor.href);
+    const key = navLinkKey(anchor.label, anchor.href);
+    const matches = links.filter((link) => linkKey(link) === key);
 
-    return linkHref !== anchor.href || anchorTarget === null;
+    return (
+      matches.length !== 1 ||
+      destinationForHref(anchor.href, container) === null
+    );
   };
   const toHref = (anchor: StickyNavAnchor) => anchor.href;
 
@@ -82,13 +108,23 @@ function brokenExpectedNavHrefs(
 }
 
 function unexpectedNavHrefs(nav: HTMLElement): string[] {
-  const expectedHrefs = new Set(
-    expectedNavAnchors().map((anchor) => anchor.href),
+  const expectedKeys = expectedNavAnchors().map((anchor) =>
+    navLinkKey(anchor.label, anchor.href),
   );
-  const toHref = (link: HTMLElement) => link.getAttribute("href") ?? "";
-  const isUnexpected = (href: string) => !expectedHrefs.has(href);
+  const seen = new Map<string, number>();
+  const isUnexpected = (link: HTMLElement) => {
+    const key = linkKey(link);
+    const count = (seen.get(key) ?? 0) + 1;
+    seen.set(key, count);
+    const expectedCount = expectedKeys.filter(
+      (expected) => expected === key,
+    ).length;
 
-  return within(nav).getAllByRole("link").map(toHref).filter(isUnexpected);
+    return count > expectedCount;
+  };
+  const toHref = (link: HTMLElement) => link.getAttribute("href") ?? "";
+
+  return within(nav).getAllByRole("link").filter(isUnexpected).map(toHref);
 }
 
 export function unlinkedNavHrefs(container: HTMLElement): string[] {
