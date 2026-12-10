@@ -60,9 +60,9 @@ describe("ProjectSpotlight", () => {
   });
 
   it("renders each visible bullet", () => {
-    const container = renderProjectSpotlight();
+    const container = renderProjectSpotlight(projectFixture);
 
-    expect(missingBulletTexts(container)).toEqual([]);
+    expect(missingBulletTexts(container, projectFixture)).toEqual([]);
   });
 
   it("renders no interactive expand control", () => {

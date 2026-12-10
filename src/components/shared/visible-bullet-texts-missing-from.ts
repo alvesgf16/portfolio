@@ -1,18 +1,29 @@
-import { ExperienceBullet } from "@/types/domain/experience-bullet";
+import type { ExperienceBullet } from "@/types/domain/experience-bullet";
 
 interface EntryWithVisibleBullets {
   visibleBullets: readonly ExperienceBullet[];
+}
+
+function normalizeWhitespace(text: string): string {
+  return text.replace(/\s+/g, " ").trim();
+}
+
+function renderedBulletTextsFrom(root: Element | null): string[] {
+  return Array.from(root?.querySelectorAll("ul li") ?? []).map((item) =>
+    normalizeWhitespace(item.textContent ?? ""),
+  );
+}
+
+function visibleTextsFrom(entry: EntryWithVisibleBullets): string[] {
+  return entry.visibleBullets.map((bullet) => normalizeWhitespace(bullet.text));
 }
 
 export function visibleBulletTextsMissingFrom(
   root: Element | null,
   entries: readonly EntryWithVisibleBullets[],
 ): string[] {
-  const normalizedContent = (root?.textContent ?? "").replace(/\s+/g, " ");
-  const toText = (bullet: ExperienceBullet) => bullet.text;
-  const toVisibleTexts = (entry: EntryWithVisibleBullets) =>
-    entry.visibleBullets.map(toText);
-  const isMissing = (text: string) => !normalizedContent.includes(text);
+  const renderedBulletTexts = renderedBulletTextsFrom(root);
+  const isMissing = (text: string) => !renderedBulletTexts.includes(text);
 
-  return entries.flatMap(toVisibleTexts).filter(isMissing);
+  return entries.flatMap(visibleTextsFrom).filter(isMissing);
 }

@@ -27,6 +27,9 @@ export function renderProjectSpotlight(project: ProjectEntry = projectFixture) {
   return container;
 }
 
-export function missingBulletTexts(container: HTMLElement): string[] {
-  return visibleBulletTextsMissingFrom(container, [projectFixture]);
+export function missingBulletTexts(
+  container: HTMLElement,
+  project: ProjectEntry = projectFixture,
+): string[] {
+  return visibleBulletTextsMissingFrom(container, [project]);
 }
