@@ -33,26 +33,20 @@ export function entryIdsEndingBeforeStart(): string[] {
   const hasEndBeforeStart = (entry: DatedEntry): boolean =>
     (entry.end ?? entry.start) < entry.start;
 
-  return IdsFor(datedEntries.filter(hasEndBeforeStart));
-}
-
-function IdsFor(entries: DatedEntry[]) {
-  const toId = (entry: DatedEntry) => entry.id;
-
-  return entries.map(toId);
+  return idsFor(datedEntries.filter(hasEndBeforeStart));
 }
 
 export function entryIdsWithoutHttpsUrl(): string[] {
   const hasInvalidUrl = (entry: DatedEntry) => !isHttpsUrlWithHost(entry.url);
 
-  return IdsFor(datedEntries.filter(hasInvalidUrl));
+  return idsFor(datedEntries.filter(hasInvalidUrl));
 }
 
 export function entryIdsWithoutVisibleBullets(): string[] {
   const hasNoVisibleBullets = (entry: DatedEntry) =>
     entry.visibleBullets.length === 0;
 
-  return IdsFor(datedEntries.filter(hasNoVisibleBullets));
+  return idsFor(datedEntries.filter(hasNoVisibleBullets));
 }
 
 export function entryIdsWithDuplicateBulletIds(): string[] {
@@ -63,9 +57,15 @@ export function entryIdsWithDuplicateBulletIds(): string[] {
     return new Set(bulletIds).size !== bulletIds.length;
   };
 
-  return IdsFor(datedEntries.filter(hasDuplicateBulletIds));
+  return idsFor(datedEntries.filter(hasDuplicateBulletIds));
 }
 
 export function projectIds(): string[] {
-  return IdsFor([...resume.projects]);
+  return idsFor([...resume.projects]);
+}
+
+function idsFor(entries: DatedEntry[]) {
+  const toId = (entry: DatedEntry) => entry.id;
+
+  return entries.map(toId);
 }
