@@ -17,12 +17,6 @@ export function navHrefs(sections: ResumeSectionList): string[] {
   return stickyNavAnchorsFor(sections).map(toHref);
 }
 
-export function sectionIds(sections: ResumeSectionList): string[] {
-  const toId = (section: ResumeSection) => section.id;
-
-  return sections.map(toId);
-}
-
 export function sectionHrefs(): string[] {
   const toHref = (section: ResumeSection) => `#${section.id}`;
 
@@ -45,6 +39,13 @@ export function projectSection(): ResumeSection | undefined {
   const isProjectSection = (section: ResumeSection) => section.id === "project";
 
   return resumeSections.find(isProjectSection);
+}
+
+export function projectNavAnchor(): StickyNavAnchor | undefined {
+  const isProjectAnchor = (anchor: StickyNavAnchor) =>
+    anchor.href === "#project";
+
+  return stickyNavAnchorsFor(resumeSections).find(isProjectAnchor);
 }
 
 export function firstProject(): ProjectEntry | undefined {

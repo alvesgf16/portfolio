@@ -10,9 +10,9 @@ import {
   lastNavAnchor,
   misalignedNavLabelSectionIds,
   navHrefs,
+  projectNavAnchor,
   projectSection,
   sectionHrefs,
-  sectionIds,
 } from "@/content/page-ia/page-ia.harness";
 
 describe("page IA", () => {
@@ -38,6 +38,10 @@ describe("page IA", () => {
       navLabel: "Project",
       title: "Selected project",
     });
+    expect(projectNavAnchor()).toEqual({
+      href: "#project",
+      label: "Project",
+    });
   });
 
   it("keeps every section when a project is selected", () => {
@@ -46,8 +50,14 @@ describe("page IA", () => {
 
   it("drops the project section and its nav link without a selected project", () => {
     const sections = visibleResumeSections(undefined);
+    const withoutProject = resumeSections.filter(
+      (section) => section.id !== "project",
+    );
 
-    expect(sectionIds(sections)).not.toContain("project");
-    expect(navHrefs(sections)).not.toContain("#project");
+    expect(sections).toEqual(withoutProject);
+    expect(navHrefs(sections)).toEqual([
+      ...withoutProject.map((section) => `#${section.id}`),
+      `#${contactDestination.id}`,
+    ]);
   });
 });
