@@ -58,7 +58,7 @@ export function renderedDatetimes(container: HTMLElement) {
 
 export function missingBulletTexts(
   container: HTMLElement,
-  entries: readonly ExperienceEntry[] = [experienceFixture],
+  entries: readonly ExperienceEntry[],
 ): string[] {
   return visibleBulletTextsMissingFrom(container, entries);
 }

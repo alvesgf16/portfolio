@@ -65,27 +65,13 @@ export function missingProjectBullets(container: HTMLElement): string[] {
   return visibleBulletTextsMissingFrom(projectSection, [selectedProject()]);
 }
 
-function expectedNavAnchors() {
-  return stickyNavAnchorsFor(resumeSections);
-}
+export function unlinkedNavHrefs(container: HTMLElement): string[] {
+  const nav = within(container).getByRole("navigation", { name: "Page" });
 
-function destinationForHref(href: string, container: HTMLElement) {
-  if (href === `#${contactDestination.id}`) {
-    return container.querySelector(`footer${href}`);
-  }
-
-  return container.querySelector(`section${href}`);
-}
-
-function navLinkKey(label: string, href: string) {
-  return `${label}|${href}`;
-}
-
-function linkKey(link: HTMLElement) {
-  const href = link.getAttribute("href") ?? "";
-  const label = (link.textContent ?? "").replace(/\s+/g, " ").trim();
-
-  return navLinkKey(label, href);
+  return [
+    ...brokenExpectedNavHrefs(nav, container),
+    ...unexpectedNavHrefs(nav),
+  ];
 }
 
 function brokenExpectedNavHrefs(
@@ -127,11 +113,25 @@ function unexpectedNavHrefs(nav: HTMLElement): string[] {
   return within(nav).getAllByRole("link").filter(isUnexpected).map(toHref);
 }
 
-export function unlinkedNavHrefs(container: HTMLElement): string[] {
-  const nav = within(container).getByRole("navigation", { name: "Page" });
+function expectedNavAnchors() {
+  return stickyNavAnchorsFor(resumeSections);
+}
 
-  return [
-    ...brokenExpectedNavHrefs(nav, container),
-    ...unexpectedNavHrefs(nav),
-  ];
+function destinationForHref(href: string, container: HTMLElement) {
+  if (href === `#${contactDestination.id}`) {
+    return container.querySelector(`footer${href}`);
+  }
+
+  return container.querySelector(`section${href}`);
+}
+
+function navLinkKey(label: string, href: string) {
+  return `${label}|${href}`;
+}
+
+function linkKey(link: HTMLElement) {
+  const href = link.getAttribute("href") ?? "";
+  const label = (link.textContent ?? "").replace(/\s+/g, " ").trim();
+
+  return navLinkKey(label, href);
 }

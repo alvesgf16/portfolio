@@ -96,8 +96,9 @@ describe("ExperienceTimeline", () => {
   });
 
   it("renders each visible bullet", () => {
-    const container = renderExperienceTimeline();
+    const entries = [experienceFixture];
+    const container = renderExperienceTimeline(entries);
 
-    expect(missingBulletTexts(container)).toEqual([]);
+    expect(missingBulletTexts(container, entries)).toEqual([]);
   });
 });
