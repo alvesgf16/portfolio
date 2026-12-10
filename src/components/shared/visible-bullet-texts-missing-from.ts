@@ -18,12 +18,42 @@ function visibleTextsFrom(entry: EntryWithVisibleBullets): string[] {
   return entry.visibleBullets.map((bullet) => normalizeWhitespace(bullet.text));
 }
 
+function countsOf(texts: readonly string[]): Map<string, number> {
+  const counts = new Map<string, number>();
+
+  for (const text of texts) {
+    counts.set(text, (counts.get(text) ?? 0) + 1);
+  }
+
+  return counts;
+}
+
+function surplusTexts(
+  from: Map<string, number>,
+  against: Map<string, number>,
+): string[] {
+  const surplus: string[] = [];
+
+  for (const [text, count] of from) {
+    const extra = count - (against.get(text) ?? 0);
+
+    for (let index = 0; index < extra; index += 1) {
+      surplus.push(text);
+    }
+  }
+
+  return surplus;
+}
+
 export function visibleBulletTextsMissingFrom(
   root: Element | null,
   entries: readonly EntryWithVisibleBullets[],
 ): string[] {
-  const renderedBulletTexts = renderedBulletTextsFrom(root);
-  const isMissing = (text: string) => !renderedBulletTexts.includes(text);
+  const expectedCounts = countsOf(entries.flatMap(visibleTextsFrom));
+  const renderedCounts = countsOf(renderedBulletTextsFrom(root));
 
-  return entries.flatMap(visibleTextsFrom).filter(isMissing);
+  return [
+    ...surplusTexts(expectedCounts, renderedCounts),
+    ...surplusTexts(renderedCounts, expectedCounts),
+  ];
 }
