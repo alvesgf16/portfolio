@@ -20,10 +20,10 @@ describe("AdditionalList", () => {
     expect(container.querySelectorAll("ul > li")).toHaveLength(2);
   });
 
-  it("renders no rows for an empty payload", () => {
+  it("renders nothing for an empty payload", () => {
     const container = renderAdditionalList([]);
 
-    expect(container.querySelectorAll("li")).toHaveLength(0);
+    expect(container.querySelector("ul")).toBeNull();
   });
 
   it("renders volunteer entries in content order", () => {
@@ -61,7 +61,7 @@ describe("AdditionalList", () => {
   it("leaves the languages entry to its own component", () => {
     const container = renderAdditionalList([languagesFixture]);
 
-    expect(container.querySelectorAll("li")).toHaveLength(0);
+    expect(container.querySelector("ul")).toBeNull();
   });
 
   it("renders no buttons or links", () => {
