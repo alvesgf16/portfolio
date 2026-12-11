@@ -2,6 +2,10 @@ import { resume } from "@/content/resume/resume";
 
 import { formatMonth } from "@/lib/format-month";
 
+import {
+  AdditionalEntry,
+  VolunteerEntry,
+} from "@/types/domain/additional-entry";
 import { EducationEntry } from "@/types/domain/education-entry";
 import { ExperienceBullet } from "@/types/domain/experience-bullet";
 import { ExperienceEntry } from "@/types/domain/experience-entry";
@@ -9,8 +13,14 @@ import { ProjectEntry } from "@/types/domain/project-entry";
 import { YearMonth } from "@/types/domain/year-month";
 
 type DatedEntry = ExperienceEntry | ProjectEntry;
-type DateSpan = Pick<DatedEntry | EducationEntry, "start" | "end">;
-type IdentifiedEntry = Pick<DatedEntry | EducationEntry, "id">;
+type DateSpan = Pick<
+  DatedEntry | EducationEntry | VolunteerEntry,
+  "start" | "end"
+>;
+type IdentifiedEntry = Pick<
+  DatedEntry | EducationEntry | AdditionalEntry,
+  "id"
+>;
 
 const datedEntries = [...resume.experience, ...resume.projects];
 
@@ -89,8 +99,24 @@ export function educationIdsEndingBeforeStart(): string[] {
 }
 
 export function duplicateEducationIds(): string[] {
-  const ids = idsFor(resume.education);
-  const isRepeat = (id: string, index: number) => ids.indexOf(id) !== index;
+  return repeatsIn(idsFor(resume.education));
+}
 
-  return ids.filter(isRepeat);
+function repeatsIn(values: readonly string[]): string[] {
+  const isRepeat = (value: string, index: number) =>
+    values.indexOf(value) !== index;
+
+  return values.filter(isRepeat);
+}
+
+export function duplicateAdditionalIds(): string[] {
+  return repeatsIn(idsFor(resume.additional));
+}
+
+export function volunteerIdsEndingBeforeStart(): string[] {
+  return idsFor(volunteerEntries().filter(endsBeforeStart));
+}
+
+function volunteerEntries(): readonly VolunteerEntry[] {
+  return resume.additional;
 }

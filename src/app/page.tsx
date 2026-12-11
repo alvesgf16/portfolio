@@ -8,6 +8,7 @@ import {
 } from "@/content/page-ia/page-ia";
 import { resume } from "@/content/resume/resume";
 
+import { AdditionalList } from "@/components/additional/additional-list";
 import { SiteFooter } from "@/components/contact/site-footer";
 import { EducationList } from "@/components/education/education-list";
 import { ExperienceTimeline } from "@/components/experience/experience-timeline";
@@ -36,7 +37,7 @@ const sectionContent = {
   project: selectedProject && <ProjectSpotlight project={selectedProject} />,
   skills: undefined,
   education: <EducationList entries={resume.education} />,
-  additional: undefined,
+  additional: <AdditionalList entries={resume.additional} />,
 } satisfies Record<ResumeSectionId, ReactNode>;
 
 export default function Home() {

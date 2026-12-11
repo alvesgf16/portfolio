@@ -6,6 +6,7 @@ import {
   contentEducationInstitutions,
   missingExperienceBullets,
   missingProjectBullets,
+  missingVolunteerTitles,
   renderedEducationInstitutions,
   renderedProjectNames,
   renderHome,
@@ -61,6 +62,13 @@ describe("home page composition", () => {
     expect(renderedEducationInstitutions(container)).toEqual(
       contentEducationInstitutions(),
     );
+  });
+
+  it("renders every volunteer entry", () => {
+    const container = renderHome();
+
+    expect(resume.additional.length).toBeGreaterThan(0);
+    expect(missingVolunteerTitles(container)).toEqual([]);
   });
 
   it("links every sticky nav item to its section", () => {
