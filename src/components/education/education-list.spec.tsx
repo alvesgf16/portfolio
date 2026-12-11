@@ -48,7 +48,7 @@ describe("EducationList", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders no interactive controls", () => {
+  it("renders no buttons or links", () => {
     const container = renderEducationList();
 
     expect(within(container).queryByRole("button")).toBeNull();
