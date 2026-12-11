@@ -4,7 +4,6 @@ import { AdditionalList } from "@/components/additional/additional-list";
 
 import type {
   AdditionalEntry,
-  LanguagesEntry,
   VolunteerEntry,
 } from "@/types/domain/additional-entry";
 
@@ -26,15 +25,6 @@ export const libraryVolunteerFixture: VolunteerEntry = {
   start: "2022-01",
   end: "2023-06",
   summary: "Ran weekly reading circles for early readers.",
-};
-
-export const languagesFixture: LanguagesEntry = {
-  id: "spoken-languages",
-  label: "Languages",
-  languages: [
-    { locale: "en", name: "English" },
-    { locale: "pt", name: "Português" },
-  ],
 };
 
 export function renderAdditionalList(

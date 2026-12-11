@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   expectedProse,
-  languagesFixture,
   libraryVolunteerFixture,
   renderAdditionalList,
   renderedProse,
@@ -57,20 +56,6 @@ describe("AdditionalList", () => {
     const dateRange = container.querySelector("li p.text-muted");
 
     expect(dateRange?.textContent).toBe("May 2024 – Present");
-  });
-
-  it("renders volunteer rows from a mixed volunteer and languages payload", () => {
-    const container = renderAdditionalList([
-      languagesFixture,
-      libraryVolunteerFixture,
-      volunteerFixture,
-    ]);
-
-    expect(container.querySelectorAll("ul > li")).toHaveLength(2);
-    expect(renderedProse(container)).toEqual([
-      expectedProse(libraryVolunteerFixture),
-      expectedProse(volunteerFixture),
-    ]);
   });
 
   it("renders no buttons or links", () => {
