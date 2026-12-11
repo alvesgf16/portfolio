@@ -16,7 +16,7 @@ Prefer intention-revealing, searchable, pronounceable names. One word per concep
 - Resume content: `resume`, `intro`, `summary`, `contact`, `experience`, `projects`, `skillGroups`, `education`, `additional`
 - Evidence / IA: `evidenceIds`, `visibleBullets`, `expandedBullets`, section anchors
 - Presentation: hero, lede, timeline, spotlight, sticky nav, badge groups
-- Prefer content field names that match `src/content/resume.ts` over vague `data` / `items` / `info`
+- Prefer content field names that match `src/content/resume/resume.ts` over vague `data` / `items` / `info`
 
 ## Functions (Ch.3)
 
@@ -28,7 +28,7 @@ Prefer rename/extract over narrative comments. Keep legal, intent, clarification
 
 ## Formatting (Ch.5)
 
-Team formatter (Prettier, when installed) is horizontal source of truth. Vertical: newspaper metaphor, single blank between concepts, density within a thought, dependents below callers, conceptual affinity.
+Team formatter (Prettier, when installed) is horizontal source of truth. Vertical: newspaper metaphor, single blank between concepts, density within a thought, dependents below callers, conceptual affinity. Type declarations (`type`, `interface`) live together right after the imports, before any constants or functions; never interleave them among functions or components.
 
 ## Objects and Data Structures (Ch.6)
 

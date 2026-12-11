@@ -10,6 +10,11 @@ type SiteFooterProps = {
   contact: ContactDetails;
 };
 
+type FooterFrameProps = {
+  id: string;
+  children: ReactNode;
+};
+
 export function SiteFooter({ id, contact }: SiteFooterProps) {
   return (
     <FooterFrame id={id}>
@@ -20,11 +25,6 @@ export function SiteFooter({ id, contact }: SiteFooterProps) {
     </FooterFrame>
   );
 }
-
-type FooterFrameProps = {
-  id: string;
-  children: ReactNode;
-};
 
 function FooterFrame({ id, children }: FooterFrameProps) {
   return (

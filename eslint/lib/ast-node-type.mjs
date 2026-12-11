@@ -3,8 +3,12 @@
 const AstNodeType = Object.freeze({
   AssignmentExpression: "AssignmentExpression",
   CallExpression: "CallExpression",
+  ExportAllDeclaration: "ExportAllDeclaration",
   ExportDefaultDeclaration: "ExportDefaultDeclaration",
+  ExportNamedDeclaration: "ExportNamedDeclaration",
+  ExpressionStatement: "ExpressionStatement",
   Identifier: "Identifier",
+  ImportDeclaration: "ImportDeclaration",
   JSXIdentifier: "JSXIdentifier",
   JSXMemberExpression: "JSXMemberExpression",
   JSXNamespacedName: "JSXNamespacedName",
@@ -14,6 +18,10 @@ const AstNodeType = Object.freeze({
   PrivateIdentifier: "PrivateIdentifier",
   Property: "Property",
   PropertyDefinition: "PropertyDefinition",
+  TSImportEqualsDeclaration: "TSImportEqualsDeclaration",
+  TSInterfaceDeclaration: "TSInterfaceDeclaration",
+  TSModuleDeclaration: "TSModuleDeclaration",
+  TSTypeAliasDeclaration: "TSTypeAliasDeclaration",
   VariableDeclarator: "VariableDeclarator",
 });
 
@@ -25,12 +33,28 @@ export function isCallExpression(node) {
   return node?.type === AstNodeType.CallExpression;
 }
 
+export function isExportAllDeclaration(node) {
+  return node?.type === AstNodeType.ExportAllDeclaration;
+}
+
 export function isExportDefaultDeclaration(node) {
   return node?.type === AstNodeType.ExportDefaultDeclaration;
 }
 
+export function isExportNamedDeclaration(node) {
+  return node?.type === AstNodeType.ExportNamedDeclaration;
+}
+
+export function isExpressionStatement(node) {
+  return node?.type === AstNodeType.ExpressionStatement;
+}
+
 export function isIdentifier(node) {
   return node?.type === AstNodeType.Identifier;
+}
+
+export function isImportDeclaration(node) {
+  return node?.type === AstNodeType.ImportDeclaration;
 }
 
 export function isJsxIdentifier(node) {
@@ -67,6 +91,22 @@ export function isProperty(node) {
 
 export function isPropertyDefinition(node) {
   return node?.type === AstNodeType.PropertyDefinition;
+}
+
+export function isTsImportEqualsDeclaration(node) {
+  return node?.type === AstNodeType.TSImportEqualsDeclaration;
+}
+
+export function isTsInterfaceDeclaration(node) {
+  return node?.type === AstNodeType.TSInterfaceDeclaration;
+}
+
+export function isTsModuleDeclaration(node) {
+  return node?.type === AstNodeType.TSModuleDeclaration;
+}
+
+export function isTsTypeAliasDeclaration(node) {
+  return node?.type === AstNodeType.TSTypeAliasDeclaration;
 }
 
 export function isVariableDeclarator(node) {

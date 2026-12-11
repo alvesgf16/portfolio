@@ -1,8 +1,8 @@
 import { render, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { resumeSections, stickyNavAnchorsFor } from "@/content/page-ia";
-import { resume } from "@/content/resume";
+import { resumeSections, stickyNavAnchorsFor } from "@/content/page-ia/page-ia";
+import { resume } from "@/content/resume/resume";
 
 import Home from "@/app/page";
 

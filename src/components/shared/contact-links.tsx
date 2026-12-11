@@ -2,14 +2,18 @@ import { ExternalLink } from "@/components/shared/external-link";
 
 import type { ContactDetails } from "@/types/domain/contact-details";
 
+type ContactLinksProps = {
+  contact: ContactDetails;
+};
+
+type EmailLinkProps = {
+  email: string;
+};
+
 const profileLinkLabels = {
   linkedin: "LinkedIn",
   github: "GitHub",
 } as const;
-
-type ContactLinksProps = {
-  contact: ContactDetails;
-};
 
 export function ContactLinks({ contact }: ContactLinksProps) {
   return (
@@ -24,10 +28,6 @@ export function ContactLinks({ contact }: ContactLinksProps) {
     </>
   );
 }
-
-type EmailLinkProps = {
-  email: string;
-};
 
 function EmailLink({ email }: EmailLinkProps) {
   return <a href={`mailto:${email}`}>{email}</a>;

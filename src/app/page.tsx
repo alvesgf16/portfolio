@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 
+import type { ResumeSectionId } from "@/content/page-ia/page-ia";
 import {
   contactDestination,
-  resumeSections,
   stickyNavAnchorsFor,
   visibleResumeSections,
-} from "@/content/page-ia";
-import { resume } from "@/content/resume";
+} from "@/content/page-ia/page-ia";
+import { resume } from "@/content/resume/resume";
 
 import { SiteFooter } from "@/components/contact/site-footer";
 import { ExperienceTimeline } from "@/components/experience/experience-timeline";
@@ -16,11 +16,15 @@ import { StickyNav } from "@/components/layout/sticky-nav";
 import { ProjectSpotlight } from "@/components/project/project-spotlight";
 import { SummaryLede } from "@/components/summary/summary-lede";
 
-type ResumeSectionId = (typeof resumeSections)[number]["id"];
+import { ProjectEntry } from "@/types/domain/project-entry";
 
-const selectedProject = resume.projects.find(
-  (project) => project.id === resume.selectedProjectId,
-);
+type PageFrameProps = {
+  children: ReactNode;
+};
+
+const isSelectedProject = (project: ProjectEntry) =>
+  project.id === resume.selectedProjectId;
+const selectedProject = resume.projects.find(isSelectedProject);
 const sections = visibleResumeSections(selectedProject);
 const anchors = stickyNavAnchorsFor(sections);
 
@@ -44,10 +48,6 @@ export default function Home() {
     </PageFrame>
   );
 }
-
-type PageFrameProps = {
-  children: ReactNode;
-};
 
 function PageFrame({ children }: PageFrameProps) {
   return (
