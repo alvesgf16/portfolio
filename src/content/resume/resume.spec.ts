@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { resume } from "@/content/resume/resume";
 import {
+  duplicateAdditionalIds,
   duplicateEducationIds,
   educationIdsEndingBeforeStart,
   educationIdsWithBlankNames,
@@ -12,6 +13,7 @@ import {
   isHttpsUrlWithHost,
   projectIds,
   unformattableDates,
+  volunteerIdsEndingBeforeStart,
 } from "@/content/resume/resume.harness";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -79,6 +81,14 @@ describe("resume content", () => {
 
   it("ends every education entry on or after its start", () => {
     expect(educationIdsEndingBeforeStart()).toEqual([]);
+  });
+
+  it("gives every additional entry a unique id", () => {
+    expect(duplicateAdditionalIds()).toEqual([]);
+  });
+
+  it("ends every volunteer entry on or after its start", () => {
+    expect(volunteerIdsEndingBeforeStart()).toEqual([]);
   });
 
   it("reserves empty section payloads for later content", () => {
