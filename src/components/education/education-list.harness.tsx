@@ -5,6 +5,7 @@ import { EducationList } from "@/components/education/education-list";
 import type { EducationEntry } from "@/types/domain/education-entry";
 
 export const educationFixture: EducationEntry = {
+  id: "springfield-poly",
   institution: "Springfield Polytechnic",
   credential: "Diploma, Software Development",
   start: "2023-09",
@@ -13,6 +14,7 @@ export const educationFixture: EducationEntry = {
 };
 
 export const bootcampFixture: EducationEntry = {
+  id: "shelbyville-code",
   institution: "Shelbyville Code Academy",
   credential: "Certificate, Web Development",
   start: "2021-09",

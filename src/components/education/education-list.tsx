@@ -14,10 +14,7 @@ type DenseListProps = {
 
 export function EducationList({ entries }: EducationListProps) {
   const toEducationItem = (entry: EducationEntry) => (
-    <EducationItem
-      key={`${entry.institution}|${entry.credential}`}
-      entry={entry}
-    />
+    <EducationItem key={entry.id} entry={entry} />
   );
 
   return <DenseList>{entries.map(toEducationItem)}</DenseList>;

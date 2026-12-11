@@ -1,6 +1,7 @@
 import type { YearMonth } from "@/types/domain/year-month";
 
 export type EducationEntry = {
+  id: string;
   institution: string;
   credential: string;
   start: YearMonth;
