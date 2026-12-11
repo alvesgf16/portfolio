@@ -45,7 +45,7 @@ function reportMisplacedTypes(context, program) {
 
   const firstCodeIndex = statements.findIndex(hasNoTypeDeclaration);
 
-  if (firstCodeIndex === -1) {
+  if (isNotFound(firstCodeIndex)) {
     return;
   }
 
@@ -65,7 +65,7 @@ function isNeutral(statement) {
   return (
     isImport(statement) ||
     isTypeOnlyReexport(statement) ||
-    isAmbientBinding(statement) ||
+    isAmbientDeclaration(statement) ||
     isDirective(statement)
   );
 }
@@ -77,19 +77,37 @@ function isImport(statement) {
 }
 
 function isTypeOnlyReexport(statement) {
-  return isExportAllDeclaration(statement)
-    ? statement.exportKind === "type"
-    : isExportNamedDeclaration(statement) &&
-        statement.exportKind === "type" &&
-        statement.declaration == null;
+  return (
+    isTypeOnlyStarReexport(statement) || isTypeOnlyNamedReexport(statement)
+  );
 }
 
-function isAmbientBinding(statement) {
+function isTypeOnlyStarReexport(statement) {
+  return isExportAllDeclaration(statement) && isTypeOnlyExport(statement);
+}
+
+function isTypeOnlyExport(statement) {
+  return statement.exportKind === "type";
+}
+
+function isTypeOnlyNamedReexport(statement) {
+  return (
+    isExportNamedDeclaration(statement) &&
+    isTypeOnlyExport(statement) &&
+    statement.declaration == null
+  );
+}
+
+function isAmbientDeclaration(statement) {
   return statement.declare === true && !isTsModuleDeclaration(statement);
 }
 
 function isDirective(statement) {
   return isExpressionStatement(statement) && statement.directive !== undefined;
+}
+
+function isNotFound(index) {
+  return index === -1;
 }
 
 function typeDeclarationOf(statement) {
@@ -99,10 +117,15 @@ function typeDeclarationOf(statement) {
 }
 
 function unwrapExportedDeclaration(statement) {
-  return isExportNamedDeclaration(statement) ||
-    isExportDefaultDeclaration(statement)
+  return isExportDeclaration(statement)
     ? (statement.declaration ?? undefined)
     : statement;
+}
+
+function isExportDeclaration(statement) {
+  return (
+    isExportNamedDeclaration(statement) || isExportDefaultDeclaration(statement)
+  );
 }
 
 function isTypeDeclaration(node) {
