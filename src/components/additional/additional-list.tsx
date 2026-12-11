@@ -17,15 +17,15 @@ type QuietListProps = {
 
 export function AdditionalList({ entries }: AdditionalListProps) {
   const volunteers = entries.filter(isVolunteerEntry);
+  if (volunteers.length === 0) {
+    return null;
+  }
+
   const toVolunteerRow = (entry: VolunteerEntry) => (
     <VolunteerRow key={entry.id} entry={entry} />
   );
 
-  return (
-    volunteers.length > 0 && (
-      <QuietList>{volunteers.map(toVolunteerRow)}</QuietList>
-    )
-  );
+  return <QuietList>{volunteers.map(toVolunteerRow)}</QuietList>;
 }
 
 function isVolunteerEntry(entry: AdditionalEntry): entry is VolunteerEntry {
