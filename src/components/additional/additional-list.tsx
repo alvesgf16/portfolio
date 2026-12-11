@@ -2,10 +2,7 @@ import type { ReactNode } from "react";
 
 import { VolunteerRow } from "@/components/additional/volunteer-row";
 
-import type {
-  AdditionalEntry,
-  VolunteerEntry,
-} from "@/types/domain/additional-entry";
+import type { AdditionalEntry } from "@/types/domain/additional-entry";
 
 type AdditionalListProps = {
   entries: readonly AdditionalEntry[];
@@ -16,20 +13,15 @@ type QuietListProps = {
 };
 
 export function AdditionalList({ entries }: AdditionalListProps) {
-  const volunteers = entries.filter(isVolunteerEntry);
-  if (volunteers.length === 0) {
+  if (entries.length === 0) {
     return null;
   }
 
-  const toVolunteerRow = (entry: VolunteerEntry) => (
+  const toVolunteerRow = (entry: AdditionalEntry) => (
     <VolunteerRow key={entry.id} entry={entry} />
   );
 
-  return <QuietList>{volunteers.map(toVolunteerRow)}</QuietList>;
-}
-
-function isVolunteerEntry(entry: AdditionalEntry): entry is VolunteerEntry {
-  return "organization" in entry;
+  return <QuietList>{entries.map(toVolunteerRow)}</QuietList>;
 }
 
 function QuietList({ children }: QuietListProps) {

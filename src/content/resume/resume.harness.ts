@@ -117,9 +117,6 @@ export function volunteerIdsEndingBeforeStart(): string[] {
   return idsFor(volunteerEntries().filter(endsBeforeStart));
 }
 
-function volunteerEntries(): VolunteerEntry[] {
-  const isVolunteer = (entry: AdditionalEntry): entry is VolunteerEntry =>
-    "organization" in entry;
-
-  return resume.additional.filter(isVolunteer);
+function volunteerEntries(): readonly VolunteerEntry[] {
+  return resume.additional;
 }
