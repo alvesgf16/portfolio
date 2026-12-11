@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   bootcampFixture,
   educationFixture,
+  gpaDetailFixture,
   renderedInstitutions,
   renderEducationList,
 } from "@/components/education/education-list.harness";
@@ -46,6 +47,18 @@ describe("EducationList", () => {
     expect(
       within(container).getByText(educationFixture.credential),
     ).toBeInTheDocument();
+  });
+
+  it("renders the detail line when an entry has one", () => {
+    const container = renderEducationList();
+
+    expect(within(container).getByText(gpaDetailFixture)).toBeInTheDocument();
+  });
+
+  it("omits the detail line when an entry has none", () => {
+    const container = renderEducationList([bootcampFixture]);
+
+    expect(container.querySelectorAll("li p")).toHaveLength(1);
   });
 
   it("renders no buttons or links", () => {

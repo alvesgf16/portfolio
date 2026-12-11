@@ -18,11 +18,16 @@ type CredentialLineProps = {
   credential: string;
 };
 
+type DetailLineProps = {
+  detail: string;
+};
+
 export function EducationItem({ entry }: EducationItemProps) {
   return (
     <EducationRow>
       <InstitutionHeading institution={entry.institution} />
       <CredentialLine credential={entry.credential} />
+      {entry.detail && <DetailLine detail={entry.detail} />}
     </EducationRow>
   );
 }
@@ -37,4 +42,8 @@ function InstitutionHeading({ institution }: InstitutionHeadingProps) {
 
 function CredentialLine({ credential }: CredentialLineProps) {
   return <p className="text-body">{credential}</p>;
+}
+
+function DetailLine({ detail }: DetailLineProps) {
+  return <p className="text-small text-muted">{detail}</p>;
 }

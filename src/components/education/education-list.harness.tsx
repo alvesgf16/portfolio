@@ -4,13 +4,15 @@ import { EducationList } from "@/components/education/education-list";
 
 import type { EducationEntry } from "@/types/domain/education-entry";
 
+export const gpaDetailFixture = "GPA 3.97";
+
 export const educationFixture: EducationEntry = {
   id: "springfield-poly",
   institution: "Springfield Polytechnic",
   credential: "Diploma, Software Development",
   start: "2023-09",
   end: "2025-04",
-  detail: "GPA 3.97",
+  detail: gpaDetailFixture,
 };
 
 export const bootcampFixture: EducationEntry = {
