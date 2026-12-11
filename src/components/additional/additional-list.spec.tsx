@@ -58,10 +58,24 @@ describe("AdditionalList", () => {
     expect(within(container).getByText(/Present/)).toBeInTheDocument();
   });
 
-  it("leaves the languages entry to its own component", () => {
+  it("renders nothing when the payload has no volunteer entries", () => {
     const container = renderAdditionalList([languagesFixture]);
 
     expect(container.querySelector("ul")).toBeNull();
+  });
+
+  it("renders volunteer rows from a mixed volunteer and languages payload", () => {
+    const container = renderAdditionalList([
+      languagesFixture,
+      libraryVolunteerFixture,
+      volunteerFixture,
+    ]);
+
+    expect(container.querySelectorAll("ul > li")).toHaveLength(2);
+    expect(renderedProse(container)).toEqual([
+      expectedProse(libraryVolunteerFixture),
+      expectedProse(volunteerFixture),
+    ]);
   });
 
   it("renders no buttons or links", () => {
