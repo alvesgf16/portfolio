@@ -18,7 +18,7 @@ type SpokenLanguage = {
   name: string;
 };
 
-export type LanguagesEntry = {
+type LanguagesEntry = {
   id: string;
   label: string;
   languages: readonly SpokenLanguage[];
