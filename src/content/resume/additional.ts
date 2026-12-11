@@ -11,13 +11,4 @@ export const additional: readonly AdditionalEntry[] = [
     summary:
       "Guest engagement and safe visitor operations supporting the zoo experience.",
   },
-  {
-    id: "spoken-languages",
-    label: "Languages",
-    languages: [
-      { locale: "en", name: "English" },
-      { locale: "pt", name: "Português" },
-      { locale: "fr", name: "Français" },
-    ],
-  },
 ];

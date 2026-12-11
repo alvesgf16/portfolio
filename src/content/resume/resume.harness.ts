@@ -4,7 +4,6 @@ import { formatMonth } from "@/lib/format-month";
 
 import {
   AdditionalEntry,
-  LanguagesEntry,
   VolunteerEntry,
 } from "@/types/domain/additional-entry";
 import { EducationEntry } from "@/types/domain/education-entry";
@@ -120,17 +119,4 @@ export function volunteerIdsEndingBeforeStart(): string[] {
 
 function volunteerEntries(): readonly VolunteerEntry[] {
   return resume.additional;
-}
-
-export function namedLanguageLocales(): string[] {
-  const isLanguages = (entry: AdditionalEntry): entry is LanguagesEntry =>
-    "languages" in entry;
-  const toLocales = (entry: LanguagesEntry) =>
-    entry.languages.filter(hasName).map((language) => language.locale);
-
-  return resume.additional.filter(isLanguages).flatMap(toLocales);
-}
-
-function hasName(language: LanguagesEntry["languages"][number]): boolean {
-  return language.name.trim() !== "";
 }

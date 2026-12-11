@@ -11,7 +11,6 @@ import {
   entryIdsWithoutHttpsUrl,
   entryIdsWithoutVisibleBullets,
   isHttpsUrlWithHost,
-  namedLanguageLocales,
   projectIds,
   unformattableDates,
   volunteerIdsEndingBeforeStart,
@@ -90,10 +89,6 @@ describe("resume content", () => {
 
   it("ends every volunteer entry on or after its start", () => {
     expect(volunteerIdsEndingBeforeStart()).toEqual([]);
-  });
-
-  it("names every spoken language under its locale", () => {
-    expect(namedLanguageLocales()).toEqual(["en", "pt", "fr"]);
   });
 
   it("reserves empty section payloads for later content", () => {
