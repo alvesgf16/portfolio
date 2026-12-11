@@ -80,12 +80,18 @@ export function missingVolunteerTitles(container: HTMLElement): string[] {
   const rowTexts = Array.from(container.querySelectorAll("#additional li")).map(
     (row) => row.textContent ?? "",
   );
-  const toTitle = (entry: AdditionalEntry) =>
-    "title" in entry ? [entry.title] : [];
-  const isMissing = (title: string) =>
-    title.trim() === "" || !rowTexts.some((text) => text.includes(title));
+  const missingTitleAt = (entry: AdditionalEntry, index: number) => {
+    if (!("title" in entry)) {
+      return [];
+    }
 
-  return resume.additional.flatMap(toTitle).filter(isMissing);
+    const title = entry.title;
+    const rowText = rowTexts[index] ?? "";
+
+    return title.trim() === "" || !rowText.includes(title) ? [title] : [];
+  };
+
+  return resume.additional.flatMap(missingTitleAt);
 }
 
 export function missingProjectBullets(container: HTMLElement): string[] {
