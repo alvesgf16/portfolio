@@ -23,7 +23,7 @@ describe("AdditionalList", () => {
   it("renders nothing for an empty payload", () => {
     const container = renderAdditionalList([]);
 
-    expect(container.querySelector("ul")).toBeNull();
+    expect(container).toBeEmptyDOMElement();
   });
 
   it("renders volunteer entries in content order", () => {
@@ -54,8 +54,9 @@ describe("AdditionalList", () => {
 
   it("renders an open-ended role as running to the present", () => {
     const container = renderAdditionalList();
+    const dateRange = container.querySelector("li p.text-muted");
 
-    expect(within(container).getByText(/Present/)).toBeInTheDocument();
+    expect(dateRange?.textContent).toBe("May 2024 – Present");
   });
 
   it("renders volunteer rows from a mixed volunteer and languages payload", () => {
