@@ -90,9 +90,7 @@ export function missingVolunteerTitles(container: HTMLElement): string[] {
       return [title];
     }
 
-    return within(row).queryByText(title, { exact: false }) === null
-      ? [title]
-      : [];
+    return rowShowsVisibleTitle(row, title) ? [] : [title];
   };
 
   return resume.additional.flatMap(missingTitleAt);
@@ -106,6 +104,62 @@ function visibleAdditionalRows(container: HTMLElement): HTMLElement[] {
   }
 
   return within(additional).queryAllByRole("listitem");
+}
+
+function rowShowsVisibleTitle(row: HTMLElement, title: string): boolean {
+  const ownsTitle = (_content: string, element: Element | null) =>
+    element !== null && elementOwnsTitleText(element, title);
+
+  return within(row).queryAllByText(ownsTitle).some(isVisibleHtmlElement);
+}
+
+function elementOwnsTitleText(element: Element, title: string): boolean {
+  const ownText = Array.from(element.childNodes)
+    .filter((node) => node.nodeType === Node.TEXT_NODE)
+    .map((node) => node.textContent ?? "")
+    .join("");
+
+  return ownText.includes(title);
+}
+
+function isVisibleHtmlElement(element: Element): boolean {
+  if (!(element instanceof HTMLElement)) {
+    return false;
+  }
+
+  if (typeof element.checkVisibility === "function") {
+    return element.checkVisibility({
+      opacityProperty: true,
+      visibilityProperty: true,
+      contentVisibilityAuto: true,
+    });
+  }
+
+  return isCssVisibleAlongAncestors(element);
+}
+
+function isCssVisibleAlongAncestors(element: HTMLElement): boolean {
+  let current: HTMLElement | null = element;
+
+  while (current !== null) {
+    if (current.hasAttribute("hidden")) {
+      return false;
+    }
+
+    const style = getComputedStyle(current);
+
+    if (
+      style.display === "none" ||
+      style.visibility === "hidden" ||
+      style.opacity === "0"
+    ) {
+      return false;
+    }
+
+    current = current.parentElement;
+  }
+
+  return true;
 }
 
 export function missingProjectBullets(container: HTMLElement): string[] {
