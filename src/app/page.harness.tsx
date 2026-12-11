@@ -77,9 +77,7 @@ export function contentEducationInstitutions(): string[] {
 }
 
 export function missingVolunteerTitles(container: HTMLElement): string[] {
-  const rowTexts = Array.from(container.querySelectorAll("#additional li")).map(
-    (row) => row.textContent ?? "",
-  );
+  const rowTexts = visibleAdditionalRowTexts(container);
   const missingTitleAt = (entry: AdditionalEntry, index: number) => {
     if (!("title" in entry)) {
       return [];
@@ -92,6 +90,18 @@ export function missingVolunteerTitles(container: HTMLElement): string[] {
   };
 
   return resume.additional.flatMap(missingTitleAt);
+}
+
+function visibleAdditionalRowTexts(container: HTMLElement): string[] {
+  const additional = container.querySelector("#additional");
+
+  if (!(additional instanceof HTMLElement)) {
+    return [];
+  }
+
+  const toText = (row: HTMLElement) => row.textContent ?? "";
+
+  return within(additional).queryAllByRole("listitem").map(toText);
 }
 
 export function missingProjectBullets(container: HTMLElement): string[] {
