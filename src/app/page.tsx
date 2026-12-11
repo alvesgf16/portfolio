@@ -9,6 +9,7 @@ import {
 import { resume } from "@/content/resume/resume";
 
 import { SiteFooter } from "@/components/contact/site-footer";
+import { EducationList } from "@/components/education/education-list";
 import { ExperienceTimeline } from "@/components/experience/experience-timeline";
 import { Hero } from "@/components/hero/hero";
 import { ResumeMain } from "@/components/layout/resume-main";
@@ -34,7 +35,7 @@ const sectionContent = {
   experience: <ExperienceTimeline entries={resume.experience} />,
   project: selectedProject && <ProjectSpotlight project={selectedProject} />,
   skills: undefined,
-  education: undefined,
+  education: <EducationList entries={resume.education} />,
   additional: undefined,
 } satisfies Record<ResumeSectionId, ReactNode>;
 
