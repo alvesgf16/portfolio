@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { resume } from "@/content/resume/resume";
 import {
+  educationEntriesWithBlankNames,
+  educationInstitutionsEndingBeforeStart,
   entryIdsEndingBeforeStart,
   entryIdsWithDuplicateBulletIds,
   entryIdsWithoutHttpsUrl,
@@ -62,9 +64,20 @@ describe("resume content", () => {
     expect(projectIds()).toContain(resume.selectedProjectId);
   });
 
+  it("includes at least one education entry", () => {
+    expect(resume.education.length).toBeGreaterThan(0);
+  });
+
+  it("names the institution and credential of every education entry", () => {
+    expect(educationEntriesWithBlankNames()).toEqual([]);
+  });
+
+  it("ends every education entry on or after its start", () => {
+    expect(educationInstitutionsEndingBeforeStart()).toEqual([]);
+  });
+
   it("reserves empty section payloads for later content", () => {
     expect(resume.skillGroups).toEqual([]);
-    expect(resume.education).toEqual([]);
     expect(resume.additional).toEqual([]);
   });
 });
