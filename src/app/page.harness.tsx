@@ -11,6 +11,7 @@ import { visibleBulletTextsMissingFrom } from "@/components/shared/visible-bulle
 
 import Home from "@/app/page";
 
+import { EducationEntry } from "@/types/domain/education-entry";
 import { ProjectEntry } from "@/types/domain/project-entry";
 import { ResumeSection } from "@/types/ui/resume-section";
 import { StickyNavAnchor } from "@/types/ui/sticky-nav-anchor";
@@ -57,6 +58,21 @@ export function missingExperienceBullets(container: HTMLElement): string[] {
   const experienceSection = container.querySelector("#experience");
 
   return visibleBulletTextsMissingFrom(experienceSection, resume.experience);
+}
+
+export function renderedEducationInstitutions(
+  container: HTMLElement,
+): string[] {
+  const headings = container.querySelectorAll("#education h3");
+  const toText = (heading: Element) => heading.textContent ?? "";
+
+  return [...headings].map(toText);
+}
+
+export function contentEducationInstitutions(): string[] {
+  const toInstitution = (entry: EducationEntry) => entry.institution;
+
+  return resume.education.map(toInstitution);
 }
 
 export function missingProjectBullets(container: HTMLElement): string[] {

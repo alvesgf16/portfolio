@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import { resume } from "@/content/resume/resume";
 
 import {
+  contentEducationInstitutions,
   missingExperienceBullets,
   missingProjectBullets,
+  renderedEducationInstitutions,
   renderedProjectNames,
   renderHome,
   selectedProject,
@@ -51,6 +53,14 @@ describe("home page composition", () => {
     const container = renderHome();
 
     expect(missingProjectBullets(container)).toEqual([]);
+  });
+
+  it("renders every education entry", () => {
+    const container = renderHome();
+
+    expect(renderedEducationInstitutions(container)).toEqual(
+      contentEducationInstitutions(),
+    );
   });
 
   it("links every sticky nav item to its section", () => {
