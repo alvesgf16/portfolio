@@ -1,3 +1,4 @@
+import type { AdditionalEntry } from "@/types/domain/additional-entry";
 import type { ContactDetails } from "@/types/domain/contact-details";
 import type { EducationEntry } from "@/types/domain/education-entry";
 import type { ExperienceEntry } from "@/types/domain/experience-entry";
@@ -7,11 +8,6 @@ import type { ProjectEntry } from "@/types/domain/project-entry";
 type SkillGroup = {
   label: string;
   skills: readonly string[];
-};
-
-type AdditionalEntry = {
-  label: string;
-  detail: string;
 };
 
 export type Resume = {
