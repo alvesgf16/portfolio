@@ -91,7 +91,7 @@ describe("resume content", () => {
     expect(volunteerIdsEndingBeforeStart()).toEqual([]);
   });
 
-  it("reserves empty section payloads for later content", () => {
+  it("leaves skillGroups empty for later content", () => {
     expect(resume.skillGroups).toEqual([]);
   });
 });
