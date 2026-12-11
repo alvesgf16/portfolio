@@ -77,10 +77,13 @@ export function contentEducationInstitutions(): string[] {
 }
 
 export function missingVolunteerTitles(container: HTMLElement): string[] {
-  const additionalText = container.querySelector("#additional")?.textContent;
+  const rowTexts = Array.from(container.querySelectorAll("#additional li")).map(
+    (row) => row.textContent ?? "",
+  );
   const toTitle = (entry: AdditionalEntry) =>
     "title" in entry ? [entry.title] : [];
-  const isMissing = (title: string) => !additionalText?.includes(title);
+  const isMissing = (title: string) =>
+    !rowTexts.some((text) => text.includes(title));
 
   return resume.additional.flatMap(toTitle).filter(isMissing);
 }
