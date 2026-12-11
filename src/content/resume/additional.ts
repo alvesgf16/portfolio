@@ -1,5 +1,6 @@
 import type { AdditionalEntry } from "@/types/domain/additional-entry";
 
+/** Volunteer-only until PORT-34 language chips have a renderer. */
 export const additional: readonly AdditionalEntry[] = [
   {
     id: "zoo-volunteer",
