@@ -10,6 +10,7 @@ import { YearMonth } from "@/types/domain/year-month";
 
 type DatedEntry = ExperienceEntry | ProjectEntry;
 type DateSpan = Pick<DatedEntry | EducationEntry, "start" | "end">;
+type IdentifiedEntry = Pick<DatedEntry | EducationEntry, "id">;
 
 const datedEntries = [...resume.experience, ...resume.projects];
 
@@ -37,8 +38,8 @@ export function entryIdsEndingBeforeStart(): string[] {
   return idsFor(datedEntries.filter(endsBeforeStart));
 }
 
-function idsFor(entries: DatedEntry[]) {
-  const toId = (entry: DatedEntry) => entry.id;
+function idsFor(entries: readonly IdentifiedEntry[]) {
+  const toId = (entry: IdentifiedEntry) => entry.id;
 
   return entries.map(toId);
 }
@@ -75,16 +76,21 @@ export function projectIds(): string[] {
   return idsFor([...resume.projects]);
 }
 
-export function educationEntriesWithBlankNames(): EducationEntry[] {
+export function educationIdsWithBlankNames(): string[] {
   const isBlank = (value: string) => value.trim() === "";
   const hasBlankName = (entry: EducationEntry) =>
     isBlank(entry.institution) || isBlank(entry.credential);
 
-  return resume.education.filter(hasBlankName);
+  return idsFor(resume.education.filter(hasBlankName));
 }
 
-export function educationInstitutionsEndingBeforeStart(): string[] {
-  const toInstitution = (entry: EducationEntry) => entry.institution;
+export function educationIdsEndingBeforeStart(): string[] {
+  return idsFor(resume.education.filter(endsBeforeStart));
+}
 
-  return resume.education.filter(endsBeforeStart).map(toInstitution);
+export function duplicateEducationIds(): string[] {
+  const ids = idsFor(resume.education);
+  const isRepeat = (id: string, index: number) => ids.indexOf(id) !== index;
+
+  return ids.filter(isRepeat);
 }

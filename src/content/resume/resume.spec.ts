@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { resume } from "@/content/resume/resume";
 import {
-  educationEntriesWithBlankNames,
-  educationInstitutionsEndingBeforeStart,
+  duplicateEducationIds,
+  educationIdsEndingBeforeStart,
+  educationIdsWithBlankNames,
   entryIdsEndingBeforeStart,
   entryIdsWithDuplicateBulletIds,
   entryIdsWithoutHttpsUrl,
@@ -68,12 +69,16 @@ describe("resume content", () => {
     expect(resume.education.length).toBeGreaterThan(0);
   });
 
+  it("gives every education entry a unique id", () => {
+    expect(duplicateEducationIds()).toEqual([]);
+  });
+
   it("names the institution and credential of every education entry", () => {
-    expect(educationEntriesWithBlankNames()).toEqual([]);
+    expect(educationIdsWithBlankNames()).toEqual([]);
   });
 
   it("ends every education entry on or after its start", () => {
-    expect(educationInstitutionsEndingBeforeStart()).toEqual([]);
+    expect(educationIdsEndingBeforeStart()).toEqual([]);
   });
 
   it("reserves empty section payloads for later content", () => {
