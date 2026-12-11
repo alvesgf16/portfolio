@@ -83,7 +83,7 @@ export function missingVolunteerTitles(container: HTMLElement): string[] {
   const toTitle = (entry: AdditionalEntry) =>
     "title" in entry ? [entry.title] : [];
   const isMissing = (title: string) =>
-    !rowTexts.some((text) => text.includes(title));
+    title.trim() === "" || !rowTexts.some((text) => text.includes(title));
 
   return resume.additional.flatMap(toTitle).filter(isMissing);
 }

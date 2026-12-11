@@ -67,6 +67,7 @@ describe("home page composition", () => {
   it("renders every volunteer entry", () => {
     const container = renderHome();
 
+    expect(resume.additional.length).toBeGreaterThan(0);
     expect(missingVolunteerTitles(container)).toEqual([]);
   });
 
