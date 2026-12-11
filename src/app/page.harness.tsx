@@ -11,6 +11,7 @@ import { visibleBulletTextsMissingFrom } from "@/components/shared/visible-bulle
 
 import Home from "@/app/page";
 
+import { AdditionalEntry } from "@/types/domain/additional-entry";
 import { EducationEntry } from "@/types/domain/education-entry";
 import { ProjectEntry } from "@/types/domain/project-entry";
 import { ResumeSection } from "@/types/ui/resume-section";
@@ -73,6 +74,15 @@ export function contentEducationInstitutions(): string[] {
   const toInstitution = (entry: EducationEntry) => entry.institution;
 
   return resume.education.map(toInstitution);
+}
+
+export function missingVolunteerTitles(container: HTMLElement): string[] {
+  const additionalText = container.querySelector("#additional")?.textContent;
+  const toTitle = (entry: AdditionalEntry) =>
+    "title" in entry ? [entry.title] : [];
+  const isMissing = (title: string) => !additionalText?.includes(title);
+
+  return resume.additional.flatMap(toTitle).filter(isMissing);
 }
 
 export function missingProjectBullets(container: HTMLElement): string[] {

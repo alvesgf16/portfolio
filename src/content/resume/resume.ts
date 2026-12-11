@@ -1,3 +1,4 @@
+import { additional } from "@/content/resume/additional";
 import { education } from "@/content/resume/education";
 
 import type { Resume } from "@/types/domain/resume";
@@ -85,5 +86,5 @@ export const resume: Resume = {
   selectedProjectId: "scuba",
   skillGroups: [],
   education,
-  additional: [],
+  additional,
 };
