@@ -77,31 +77,35 @@ export function contentEducationInstitutions(): string[] {
 }
 
 export function missingVolunteerTitles(container: HTMLElement): string[] {
-  const rowTexts = visibleAdditionalRowTexts(container);
+  const rows = visibleAdditionalRows(container);
   const missingTitleAt = (entry: AdditionalEntry, index: number) => {
     if (!("title" in entry)) {
       return [];
     }
 
     const title = entry.title;
-    const rowText = rowTexts[index] ?? "";
+    const row = rows[index];
 
-    return title.trim() === "" || !rowText.includes(title) ? [title] : [];
+    if (title.trim() === "" || row === undefined) {
+      return [title];
+    }
+
+    return within(row).queryByText(title, { exact: false }) === null
+      ? [title]
+      : [];
   };
 
   return resume.additional.flatMap(missingTitleAt);
 }
 
-function visibleAdditionalRowTexts(container: HTMLElement): string[] {
+function visibleAdditionalRows(container: HTMLElement): HTMLElement[] {
   const additional = container.querySelector("#additional");
 
   if (!(additional instanceof HTMLElement)) {
     return [];
   }
 
-  const toText = (row: HTMLElement) => row.textContent ?? "";
-
-  return within(additional).queryAllByRole("listitem").map(toText);
+  return within(additional).queryAllByRole("listitem");
 }
 
 export function missingProjectBullets(container: HTMLElement): string[] {
