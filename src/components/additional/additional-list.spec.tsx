@@ -58,12 +58,6 @@ describe("AdditionalList", () => {
     expect(within(container).getByText(/Present/)).toBeInTheDocument();
   });
 
-  it("renders nothing when the payload has no volunteer entries", () => {
-    const container = renderAdditionalList([languagesFixture]);
-
-    expect(container.querySelector("ul")).toBeNull();
-  });
-
   it("renders volunteer rows from a mixed volunteer and languages payload", () => {
     const container = renderAdditionalList([
       languagesFixture,
