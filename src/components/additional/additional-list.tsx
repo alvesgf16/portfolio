@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
 
-import { VolunteerRow } from "@/components/additional/volunteer-row";
+import { DateRange } from "@/components/shared/date-range";
 
-import type { AdditionalEntry } from "@/types/domain/additional-entry";
+import type {
+  AdditionalEntry,
+  VolunteerEntry,
+} from "@/types/domain/additional-entry";
 
 type AdditionalListProps = {
   entries: readonly AdditionalEntry[];
@@ -10,6 +13,22 @@ type AdditionalListProps = {
 
 type QuietListProps = {
   children: ReactNode;
+};
+
+type VolunteerRowProps = {
+  entry: VolunteerEntry;
+};
+
+type RowItemProps = {
+  children: ReactNode;
+};
+
+type RowLabelProps = {
+  label: string;
+};
+
+type RoleProseProps = {
+  entry: VolunteerEntry;
 };
 
 export function AdditionalList({ entries }: AdditionalListProps) {
@@ -26,4 +45,34 @@ export function AdditionalList({ entries }: AdditionalListProps) {
 
 function QuietList({ children }: QuietListProps) {
   return <ul className="space-y-3">{children}</ul>;
+}
+
+function VolunteerRow({ entry }: VolunteerRowProps) {
+  return (
+    <RowItem>
+      <RowLabel label={entry.label} />
+      <RoleProse entry={entry} />
+      <DateRange
+        start={entry.start}
+        end={entry.end}
+        className="text-muted text-small"
+      />
+    </RowItem>
+  );
+}
+
+function RowItem({ children }: RowItemProps) {
+  return <li>{children}</li>;
+}
+
+function RowLabel({ label }: RowLabelProps) {
+  return <h3 className="text-muted text-small">{label}</h3>;
+}
+
+function RoleProse({ entry }: RoleProseProps) {
+  return (
+    <p className="text-body">
+      {entry.title}, {entry.organization}. {entry.summary}
+    </p>
+  );
 }
