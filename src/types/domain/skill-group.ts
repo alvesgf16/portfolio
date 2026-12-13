@@ -2,6 +2,9 @@ export type SkillGroup = {
   id: string;
   label: string;
   skills: readonly string[];
-  /** Experience or project ids this group is evidenced by. */
+  /**
+   * Related experience or project ids for this group as a whole.
+   * Not a per-skill whitelist against those entries' technologies or bullets.
+   */
   evidenceIds: readonly string[];
 };
