@@ -136,7 +136,7 @@ function visibleGroupLabelFrom(row: HTMLElement): string {
     return "";
   }
 
-  return normalizeVisibleText(heading.textContent ?? "");
+  return visibleTextInSubtree(heading);
 }
 
 function rowShowsVisibleSkillBadge(row: HTMLElement, skill: string): boolean {
@@ -148,12 +148,36 @@ function rowShowsVisibleSkillBadge(row: HTMLElement, skill: string): boolean {
   }
 
   const isExactVisibleBadge = (badge: Element) =>
+    badge instanceof HTMLElement &&
     isVisibleHtmlElement(badge) &&
-    normalizeVisibleText(badge.textContent ?? "") === expected;
+    visibleTextInSubtree(badge) === expected;
 
   return [...badgeList.querySelectorAll(":scope > li")].some(
     isExactVisibleBadge,
   );
+}
+
+function visibleTextInSubtree(root: HTMLElement): string {
+  const parts: string[] = [];
+
+  const visit = (node: Node) => {
+    if (node instanceof HTMLElement && !isVisibleHtmlElement(node)) {
+      return;
+    }
+
+    if (node.nodeType === Node.TEXT_NODE) {
+      parts.push(node.textContent ?? "");
+      return;
+    }
+
+    for (const child of node.childNodes) {
+      visit(child);
+    }
+  };
+
+  visit(root);
+
+  return normalizeVisibleText(parts.join(""));
 }
 
 function normalizeVisibleText(text: string): string {
