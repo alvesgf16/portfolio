@@ -165,6 +165,10 @@ function visibleTextInSubtree(root: HTMLElement): string {
       return;
     }
 
+    if (node instanceof Element && !(node instanceof HTMLElement)) {
+      return;
+    }
+
     if (node.nodeType === Node.TEXT_NODE) {
       parts.push(node.textContent ?? "");
       return;
