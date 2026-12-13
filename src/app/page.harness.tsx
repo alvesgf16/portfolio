@@ -136,20 +136,28 @@ function visibleGroupLabelFrom(row: HTMLElement): string {
     return "";
   }
 
-  return ownedTextFrom(heading);
+  return normalizeVisibleText(heading.textContent ?? "");
 }
 
 function rowShowsVisibleSkillBadge(row: HTMLElement, skill: string): boolean {
   const badgeList = row.querySelector(":scope > ul");
+  const expected = normalizeVisibleText(skill);
 
-  if (!(badgeList instanceof HTMLElement)) {
+  if (!(badgeList instanceof HTMLElement) || expected === "") {
     return false;
   }
 
-  const ownsSkill = (_content: string, element: Element | null) =>
-    element !== null && elementOwnsTitleText(element, skill);
+  const isExactVisibleBadge = (badge: Element) =>
+    isVisibleHtmlElement(badge) &&
+    normalizeVisibleText(badge.textContent ?? "") === expected;
 
-  return within(badgeList).queryAllByText(ownsSkill).some(isVisibleHtmlElement);
+  return [...badgeList.querySelectorAll(":scope > li")].some(
+    isExactVisibleBadge,
+  );
+}
+
+function normalizeVisibleText(text: string): string {
+  return text.replace(/\s+/g, " ").trim();
 }
 
 export function missingVolunteerTitles(container: HTMLElement): string[] {
