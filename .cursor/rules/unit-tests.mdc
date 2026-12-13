@@ -22,6 +22,17 @@ Production size/complexity gates stay strict. Spec and harness files may relax m
 
 Put DOM trains, fixture setup, and resume content fixtures in `*.harness.*` (or a `test/fixtures` module) — not inline in every `it`. Prefer `rejects.toThrow` / idiomatic assertion APIs over try/catch for expected failures.
 
+## Composition / render checks
+
+Close the **full property** the test name claims in one helper — do not leave adjacent holes for later:
+
+- Non-empty content when asserting “every” / “all” entries render
+- Blank required fields fail (no `includes("")` free pass)
+- Each content entry maps to its corresponding row (not “any node in the section”)
+- Match **visible, owned** text (Testing Library / visibility), not raw subtree `textContent`
+
+If a page composition test assumes content shape (non-empty titles, at least one entry), enforce that in content specs too. Names must match the assertion (no broader title than the expect).
+
 ## Coverage
 
 Prefer meaningful tests over chasing percentage alone. Wire coverage in CI when a test runner (Vitest or Jest) is added to this repo.

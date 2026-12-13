@@ -16,6 +16,7 @@ import { Hero } from "@/components/hero/hero";
 import { ResumeMain } from "@/components/layout/resume-main";
 import { StickyNav } from "@/components/layout/sticky-nav";
 import { ProjectSpotlight } from "@/components/project/project-spotlight";
+import { SkillGroupsList } from "@/components/skills/skill-groups-list";
 import { SummaryLede } from "@/components/summary/summary-lede";
 
 import { ProjectEntry } from "@/types/domain/project-entry";
@@ -35,7 +36,7 @@ const sectionContent = {
   summary: <SummaryLede summary={resume.summary} />,
   experience: <ExperienceTimeline entries={resume.experience} />,
   project: selectedProject && <ProjectSpotlight project={selectedProject} />,
-  skills: undefined,
+  skills: <SkillGroupsList groups={resume.skillGroups} />,
   education: <EducationList entries={resume.education} />,
   additional: <AdditionalList entries={resume.additional} />,
 } satisfies Record<ResumeSectionId, ReactNode>;
