@@ -1,33 +1,29 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { ResumeMain } from "@/components/layout/resume-main";
+import {
+  emptySectionPlaceholder,
+  renderResumeMain,
+  skillsSectionFixture,
+  summaryBodyFixture,
+  summarySectionFixture,
+} from "@/components/layout/resume-main.harness";
 
 describe("ResumeMain", () => {
   it("renders section children when provided", () => {
-    render(
-      <ResumeMain
-        sections={[{ id: "summary", title: "Summary", navLabel: "Summary" }]}
-        sectionContent={{ summary: <p>Summary body</p> }}
-      />,
-    );
+    renderResumeMain([summarySectionFixture], {
+      summary: <p>{summaryBodyFixture}</p>,
+    });
 
-    expect(screen.getByText("Summary body")).toBeInTheDocument();
-    expect(
-      screen.queryByText("Section foundation placeholder."),
-    ).not.toBeInTheDocument();
+    expect(screen.getByText(summaryBodyFixture)).toBeInTheDocument();
+    expect(screen.queryByText(emptySectionPlaceholder)).not.toBeInTheDocument();
   });
 
   it("shows the empty-state placeholder without children", () => {
-    render(
-      <ResumeMain
-        sections={[{ id: "skills", title: "Skills", navLabel: "Skills" }]}
-        sectionContent={{ skills: undefined }}
-      />,
-    );
+    renderResumeMain([skillsSectionFixture], {
+      skills: undefined,
+    });
 
-    expect(
-      screen.getByText("Section foundation placeholder."),
-    ).toBeInTheDocument();
+    expect(screen.getByText(emptySectionPlaceholder)).toBeInTheDocument();
   });
 });
