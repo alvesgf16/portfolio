@@ -78,10 +78,7 @@ export function contentEducationInstitutions(): string[] {
 }
 
 export function renderedSkillGroupLabels(container: HTMLElement): string[] {
-  const headings = container.querySelectorAll("#skills h3");
-  const toText = (heading: Element) => heading.textContent ?? "";
-
-  return [...headings].map(toText);
+  return visibleSkillGroupRows(container).map(visibleGroupLabelFrom);
 }
 
 export function contentSkillGroupLabels(): string[] {
@@ -91,20 +88,68 @@ export function contentSkillGroupLabels(): string[] {
 }
 
 export function missingSkillBadges(container: HTMLElement): string[] {
+  const rows = visibleSkillGroupRows(container);
+  const missingInGroup = (group: SkillGroup, index: number) => {
+    const row = rows[index];
+    const isMissing = (skill: string) => {
+      if (skill.trim() === "" || row === undefined) {
+        return true;
+      }
+
+      return !rowShowsVisibleSkillBadge(row, skill);
+    };
+
+    return group.skills.filter(isMissing);
+  };
+
+  return resume.skillGroups.flatMap(missingInGroup);
+}
+
+function visibleSkillGroupRows(container: HTMLElement): HTMLElement[] {
   const skillsSection = container.querySelector("#skills");
 
   if (!(skillsSection instanceof HTMLElement)) {
-    return contentSkills();
+    return [];
   }
 
-  const isMissing = (item: string) =>
-    within(skillsSection).queryByText(item) === null;
+  const groupList = skillsSection.querySelector(":scope > ul");
 
-  return contentSkills().filter(isMissing);
+  if (!(groupList instanceof HTMLElement)) {
+    return [];
+  }
+
+  return [...groupList.children].filter(isVisibleSkillGroupRow);
 }
 
-function contentSkills(): string[] {
-  return resume.skillGroups.flatMap((group) => [...group.skills]);
+function isVisibleSkillGroupRow(child: Element): child is HTMLElement {
+  return (
+    child instanceof HTMLElement &&
+    child.tagName === "LI" &&
+    isVisibleHtmlElement(child)
+  );
+}
+
+function visibleGroupLabelFrom(row: HTMLElement): string {
+  const heading = row.querySelector(":scope > h3");
+
+  if (!(heading instanceof HTMLElement) || !isVisibleHtmlElement(heading)) {
+    return "";
+  }
+
+  return ownedTextFrom(heading);
+}
+
+function rowShowsVisibleSkillBadge(row: HTMLElement, skill: string): boolean {
+  const badgeList = row.querySelector(":scope > ul");
+
+  if (!(badgeList instanceof HTMLElement)) {
+    return false;
+  }
+
+  const ownsSkill = (_content: string, element: Element | null) =>
+    element !== null && elementOwnsTitleText(element, skill);
+
+  return within(badgeList).queryAllByText(ownsSkill).some(isVisibleHtmlElement);
 }
 
 export function missingVolunteerTitles(container: HTMLElement): string[] {
@@ -145,12 +190,14 @@ function rowShowsVisibleTitle(row: HTMLElement, title: string): boolean {
 }
 
 function elementOwnsTitleText(element: Element, title: string): boolean {
-  const ownText = Array.from(element.childNodes)
+  return ownedTextFrom(element).includes(title);
+}
+
+function ownedTextFrom(element: Element): string {
+  return Array.from(element.childNodes)
     .filter((node) => node.nodeType === Node.TEXT_NODE)
     .map((node) => node.textContent ?? "")
     .join("");
-
-  return ownText.includes(title);
 }
 
 function isVisibleHtmlElement(element: Element): boolean {

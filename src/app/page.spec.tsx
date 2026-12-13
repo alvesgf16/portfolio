@@ -86,6 +86,9 @@ describe("home page composition", () => {
   it("renders every skill badge", () => {
     const container = renderHome();
 
+    expect(resume.skillGroups.some((group) => group.skills.length > 0)).toBe(
+      true,
+    );
     expect(missingSkillBadges(container)).toEqual([]);
   });
 
