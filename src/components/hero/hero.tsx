@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-import { HeroIntro } from "@/components/hero/hero-intro";
 import { ContactLinks } from "@/components/shared/contact-links";
 import { InlineLinks } from "@/components/shared/inline-links";
 
@@ -16,6 +15,10 @@ type HeroFrameProps = {
   children: ReactNode;
 };
 
+type HeroIntroProps = {
+  intro: Intro;
+};
+
 export function Hero({ intro, contact }: HeroProps) {
   return (
     <HeroFrame>
@@ -29,4 +32,16 @@ export function Hero({ intro, contact }: HeroProps) {
 
 function HeroFrame({ children }: HeroFrameProps) {
   return <header className="pt-10 pb-6">{children}</header>;
+}
+
+function HeroIntro({ intro }: HeroIntroProps) {
+  return (
+    <>
+      <h1 className="text-display sm:text-display-lg font-serif leading-tight font-semibold tracking-tight">
+        {intro.name}
+      </h1>
+      <p className="text-title mt-2">{intro.title}</p>
+      <p className="text-muted text-small mt-1">{intro.location}</p>
+    </>
+  );
 }
