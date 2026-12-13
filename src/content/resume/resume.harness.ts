@@ -10,6 +10,7 @@ import { EducationEntry } from "@/types/domain/education-entry";
 import { ExperienceBullet } from "@/types/domain/experience-bullet";
 import { ExperienceEntry } from "@/types/domain/experience-entry";
 import { ProjectEntry } from "@/types/domain/project-entry";
+import { SkillGroup } from "@/types/domain/skill-group";
 import { YearMonth } from "@/types/domain/year-month";
 
 type DatedEntry = ExperienceEntry | ProjectEntry;
@@ -18,7 +19,7 @@ type DateSpan = Pick<
   "start" | "end"
 >;
 type IdentifiedEntry = Pick<
-  DatedEntry | EducationEntry | AdditionalEntry,
+  DatedEntry | EducationEntry | AdditionalEntry | SkillGroup,
   "id"
 >;
 
@@ -111,6 +112,17 @@ function repeatsIn(values: readonly string[]): string[] {
 
 export function duplicateAdditionalIds(): string[] {
   return repeatsIn(idsFor(resume.additional));
+}
+
+export function duplicateSkillGroupIds(): string[] {
+  return repeatsIn(idsFor(resume.skillGroups));
+}
+
+export function skillGroupIdsWithDuplicateSkills(): string[] {
+  const hasDuplicateSkills = (group: SkillGroup) =>
+    repeatsIn(group.skills).length > 0;
+
+  return idsFor(resume.skillGroups.filter(hasDuplicateSkills));
 }
 
 export function volunteerIdsEndingBeforeStart(): string[] {

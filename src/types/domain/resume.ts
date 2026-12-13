@@ -4,11 +4,7 @@ import type { EducationEntry } from "@/types/domain/education-entry";
 import type { ExperienceEntry } from "@/types/domain/experience-entry";
 import type { Intro } from "@/types/domain/intro";
 import type { ProjectEntry } from "@/types/domain/project-entry";
-
-type SkillGroup = {
-  label: string;
-  skills: readonly string[];
-};
+import type { SkillGroup } from "@/types/domain/skill-group";
 
 export type Resume = {
   intro: Intro;
