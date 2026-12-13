@@ -1,5 +1,6 @@
 import type { SkillGroup } from "@/types/domain/skill-group";
 
+/** Skill lists may include tools beyond linked entry tech stacks; evidenceIds are group-level. */
 export const skillGroups: readonly SkillGroup[] = [
   {
     id: "languages",
