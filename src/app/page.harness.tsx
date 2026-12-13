@@ -14,6 +14,7 @@ import Home from "@/app/page";
 import { AdditionalEntry } from "@/types/domain/additional-entry";
 import { EducationEntry } from "@/types/domain/education-entry";
 import { ProjectEntry } from "@/types/domain/project-entry";
+import { SkillGroup } from "@/types/domain/skill-group";
 import { ResumeSection } from "@/types/ui/resume-section";
 import { StickyNavAnchor } from "@/types/ui/sticky-nav-anchor";
 
@@ -76,6 +77,117 @@ export function contentEducationInstitutions(): string[] {
   return resume.education.map(toInstitution);
 }
 
+export function renderedSkillGroupLabels(container: HTMLElement): string[] {
+  return visibleSkillGroupRows(container).map(visibleGroupLabelFrom);
+}
+
+export function contentSkillGroupLabels(): string[] {
+  const toLabel = (group: SkillGroup) => group.label;
+
+  return resume.skillGroups.map(toLabel);
+}
+
+export function missingSkillBadges(container: HTMLElement): string[] {
+  const rows = visibleSkillGroupRows(container);
+  const missingInGroup = (group: SkillGroup, index: number) => {
+    const row = rows[index];
+    const isMissing = (skill: string) => {
+      if (skill.trim() === "" || row === undefined) {
+        return true;
+      }
+
+      return !rowShowsVisibleSkillBadge(row, skill);
+    };
+
+    return group.skills.filter(isMissing);
+  };
+
+  return resume.skillGroups.flatMap(missingInGroup);
+}
+
+function visibleSkillGroupRows(container: HTMLElement): HTMLElement[] {
+  const skillsSection = container.querySelector("#skills");
+
+  if (!(skillsSection instanceof HTMLElement)) {
+    return [];
+  }
+
+  const groupList = skillsSection.querySelector(":scope > ul");
+
+  if (!(groupList instanceof HTMLElement)) {
+    return [];
+  }
+
+  return [...groupList.children].filter(isVisibleSkillGroupRow);
+}
+
+function isVisibleSkillGroupRow(child: Element): child is HTMLElement {
+  return (
+    child instanceof HTMLElement &&
+    child.tagName === "LI" &&
+    isVisibleHtmlElement(child)
+  );
+}
+
+function visibleGroupLabelFrom(row: HTMLElement): string {
+  const heading = row.querySelector(":scope > h3");
+
+  if (!(heading instanceof HTMLElement) || !isVisibleHtmlElement(heading)) {
+    return "";
+  }
+
+  return visibleTextInSubtree(heading);
+}
+
+function rowShowsVisibleSkillBadge(row: HTMLElement, skill: string): boolean {
+  const badgeList = row.querySelector(":scope > ul");
+  const expected = normalizeVisibleText(skill);
+
+  if (!(badgeList instanceof HTMLElement) || expected === "") {
+    return false;
+  }
+
+  const isExactVisibleBadge = (badge: Element) =>
+    badge instanceof HTMLElement &&
+    isVisibleHtmlElement(badge) &&
+    visibleTextInSubtree(badge) === expected;
+
+  return [...badgeList.querySelectorAll(":scope > li")].some(
+    isExactVisibleBadge,
+  );
+}
+
+function visibleTextInSubtree(root: HTMLElement): string {
+  const parts: string[] = [];
+
+  const visit = (node: Node) => {
+    if (node instanceof HTMLElement && !isVisibleHtmlElement(node)) {
+      return;
+    }
+
+    if (node instanceof Element && !(node instanceof HTMLElement)) {
+      return;
+    }
+
+    if (node.nodeType === Node.TEXT_NODE) {
+      parts.push(node.textContent ?? "");
+      return;
+    }
+
+    for (const child of node.childNodes) {
+      visit(child);
+    }
+  };
+
+  visit(root);
+
+  return normalizeVisibleText(parts.join(""));
+}
+
+function normalizeVisibleText(text: string): string {
+  return text.replace(/\s+/g, " ").trim();
+}
+
 export function missingVolunteerTitles(container: HTMLElement): string[] {
   const rows = visibleAdditionalRows(container);
   const missingTitleAt = (entry: AdditionalEntry, index: number) => {
@@ -83,7 +195,7 @@ export function missingVolunteerTitles(container: HTMLElement): string[] {
       return [];
     }
 
-    const title = entry.title;
+    const { title } = entry;
     const row = rows[index];
 
     if (title.trim() === "" || row === undefined) {
@@ -114,12 +226,14 @@ function rowShowsVisibleTitle(row: HTMLElement, title: string): boolean {
 }
 
 function elementOwnsTitleText(element: Element, title: string): boolean {
-  const ownText = Array.from(element.childNodes)
+  return ownedTextFrom(element).includes(title);
+}
+
+function ownedTextFrom(element: Element): string {
+  return Array.from(element.childNodes)
     .filter((node) => node.nodeType === Node.TEXT_NODE)
     .map((node) => node.textContent ?? "")
     .join("");
-
-  return ownText.includes(title);
 }
 
 function isVisibleHtmlElement(element: Element): boolean {
