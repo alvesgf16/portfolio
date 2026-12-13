@@ -4,11 +4,14 @@ import { resume } from "@/content/resume/resume";
 
 import {
   contentEducationInstitutions,
+  contentSkillGroupLabels,
   missingExperienceBullets,
   missingProjectBullets,
+  missingSkillBadges,
   missingVolunteerTitles,
   renderedEducationInstitutions,
   renderedProjectNames,
+  renderedSkillGroupLabels,
   renderHome,
   selectedProject,
   unlinkedNavHrefs,
@@ -69,6 +72,21 @@ describe("home page composition", () => {
 
     expect(resume.additional.length).toBeGreaterThan(0);
     expect(missingVolunteerTitles(container)).toEqual([]);
+  });
+
+  it("renders every skill group label", () => {
+    const container = renderHome();
+
+    expect(resume.skillGroups.length).toBeGreaterThan(0);
+    expect(renderedSkillGroupLabels(container)).toEqual(
+      contentSkillGroupLabels(),
+    );
+  });
+
+  it("renders every skill badge", () => {
+    const container = renderHome();
+
+    expect(missingSkillBadges(container)).toEqual([]);
   });
 
   it("links every sticky nav item to its section", () => {

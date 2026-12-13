@@ -14,6 +14,7 @@ import Home from "@/app/page";
 import { AdditionalEntry } from "@/types/domain/additional-entry";
 import { EducationEntry } from "@/types/domain/education-entry";
 import { ProjectEntry } from "@/types/domain/project-entry";
+import { SkillGroup } from "@/types/domain/skill-group";
 import { ResumeSection } from "@/types/ui/resume-section";
 import { StickyNavAnchor } from "@/types/ui/sticky-nav-anchor";
 
@@ -76,6 +77,36 @@ export function contentEducationInstitutions(): string[] {
   return resume.education.map(toInstitution);
 }
 
+export function renderedSkillGroupLabels(container: HTMLElement): string[] {
+  const headings = container.querySelectorAll("#skills h3");
+  const toText = (heading: Element) => heading.textContent ?? "";
+
+  return [...headings].map(toText);
+}
+
+export function contentSkillGroupLabels(): string[] {
+  const toLabel = (group: SkillGroup) => group.label;
+
+  return resume.skillGroups.map(toLabel);
+}
+
+export function missingSkillBadges(container: HTMLElement): string[] {
+  const skillsSection = container.querySelector("#skills");
+
+  if (!(skillsSection instanceof HTMLElement)) {
+    return contentSkills();
+  }
+
+  const isMissing = (item: string) =>
+    within(skillsSection).queryByText(item) === null;
+
+  return contentSkills().filter(isMissing);
+}
+
+function contentSkills(): string[] {
+  return resume.skillGroups.flatMap((group) => [...group.skills]);
+}
+
 export function missingVolunteerTitles(container: HTMLElement): string[] {
   const rows = visibleAdditionalRows(container);
   const missingTitleAt = (entry: AdditionalEntry, index: number) => {
@@ -83,7 +114,7 @@ export function missingVolunteerTitles(container: HTMLElement): string[] {
       return [];
     }
 
-    const title = entry.title;
+    const { title } = entry;
     const row = rows[index];
 
     if (title.trim() === "" || row === undefined) {

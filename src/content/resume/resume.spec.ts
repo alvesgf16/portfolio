@@ -13,7 +13,11 @@ import {
   entryIdsWithoutVisibleBullets,
   isHttpsUrlWithHost,
   projectIds,
+  skillGroupIdsWithBlankLabels,
+  skillGroupIdsWithBlankSkills,
   skillGroupIdsWithDuplicateSkills,
+  skillGroupIdsWithoutSkills,
+  skillGroupIdsWithUnknownEvidence,
   unformattableDates,
   volunteerIdsEndingBeforeStart,
 } from "@/content/resume/resume.harness";
@@ -93,15 +97,31 @@ describe("resume content", () => {
     expect(volunteerIdsEndingBeforeStart()).toEqual([]);
   });
 
-  it("leaves skillGroups empty for later content", () => {
-    expect(resume.skillGroups).toEqual([]);
+  it("includes at least one skill group", () => {
+    expect(resume.skillGroups.length).toBeGreaterThan(0);
   });
 
   it("gives every skill group a unique id", () => {
     expect(duplicateSkillGroupIds()).toEqual([]);
   });
 
-  it("gives every skill a label unique within its group", () => {
+  it("labels every skill group", () => {
+    expect(skillGroupIdsWithBlankLabels()).toEqual([]);
+  });
+
+  it("gives every skill group at least one skill", () => {
+    expect(skillGroupIdsWithoutSkills()).toEqual([]);
+  });
+
+  it("keeps every skill non-blank", () => {
+    expect(skillGroupIdsWithBlankSkills()).toEqual([]);
+  });
+
+  it("keeps skills unique within each group", () => {
     expect(skillGroupIdsWithDuplicateSkills()).toEqual([]);
+  });
+
+  it("points every skill group at known experience or project evidence", () => {
+    expect(skillGroupIdsWithUnknownEvidence()).toEqual([]);
   });
 });

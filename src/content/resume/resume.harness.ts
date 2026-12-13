@@ -114,21 +114,59 @@ export function duplicateAdditionalIds(): string[] {
   return repeatsIn(idsFor(resume.additional));
 }
 
-export function duplicateSkillGroupIds(): string[] {
-  return repeatsIn(idsFor(resume.skillGroups));
-}
-
-export function skillGroupIdsWithDuplicateSkills(): string[] {
-  const hasDuplicateSkills = (group: SkillGroup) =>
-    repeatsIn(group.skills).length > 0;
-
-  return idsFor(resume.skillGroups.filter(hasDuplicateSkills));
-}
-
 export function volunteerIdsEndingBeforeStart(): string[] {
   return idsFor(volunteerEntries().filter(endsBeforeStart));
 }
 
 function volunteerEntries(): readonly VolunteerEntry[] {
   return resume.additional;
+}
+
+export function duplicateSkillGroupIds(): string[] {
+  return repeatsIn(idsFor(resume.skillGroups));
+}
+
+export function skillGroupIdsWithBlankLabels(): string[] {
+  const hasBlankLabel = (group: SkillGroup) => group.label.trim() === "";
+
+  return idsFor(resume.skillGroups.filter(hasBlankLabel));
+}
+
+export function skillGroupIdsWithoutSkills(): string[] {
+  const hasNoSkills = (group: SkillGroup) => group.skills.length === 0;
+
+  return idsFor(resume.skillGroups.filter(hasNoSkills));
+}
+
+export function skillGroupIdsWithBlankSkills(): string[] {
+  return idsFor(resume.skillGroups.filter(hasBlankSkill));
+}
+
+function hasBlankSkill(group: SkillGroup): boolean {
+  const isBlank = (skill: string) => skill.trim() === "";
+
+  return group.skills.some(isBlank);
+}
+
+export function skillGroupIdsWithDuplicateSkills(): string[] {
+  return idsFor(resume.skillGroups.filter(hasDuplicateSkills));
+}
+
+function hasDuplicateSkills(group: SkillGroup): boolean {
+  return repeatsIn(group.skills).length > 0;
+}
+
+export function skillGroupIdsWithUnknownEvidence(): string[] {
+  return idsFor(resume.skillGroups.filter(hasUnknownEvidence));
+}
+
+function hasUnknownEvidence(group: SkillGroup): boolean {
+  if (group.evidenceIds.length === 0) {
+    return true;
+  }
+
+  const evidenceSourceIds = new Set(idsFor(datedEntries));
+  const isUnknown = (id: string) => !evidenceSourceIds.has(id);
+
+  return group.evidenceIds.some(isUnknown);
 }
