@@ -23,7 +23,7 @@ type GroupLabelProps = {
 };
 
 type BadgeListProps = {
-  items: readonly string[];
+  skills: readonly string[];
 };
 
 type SkillBadgeProps = {
@@ -31,6 +31,10 @@ type SkillBadgeProps = {
 };
 
 export function SkillGroupsList({ groups }: SkillGroupsListProps) {
+  if (groups.length === 0) {
+    return null;
+  }
+
   const toGroupRow = (group: SkillGroup) => (
     <SkillGroupRow key={group.id} group={group} />
   );
@@ -46,7 +50,7 @@ function SkillGroupRow({ group }: SkillGroupRowProps) {
   return (
     <GroupItem>
       <GroupLabel label={group.label} />
-      <BadgeList items={group.items} />
+      <BadgeList skills={group.skills} />
     </GroupItem>
   );
 }
@@ -59,11 +63,13 @@ function GroupLabel({ label }: GroupLabelProps) {
   return <h3 className="text-body font-semibold">{label}</h3>;
 }
 
-function BadgeList({ items }: BadgeListProps) {
-  const toBadge = (item: string) => <SkillBadge key={item} label={item} />;
+function BadgeList({ skills }: BadgeListProps) {
+  const toBadge = (skill: string) => <SkillBadge key={skill} label={skill} />;
 
   return (
-    <ul className="flex list-none flex-wrap gap-2 p-0">{items.map(toBadge)}</ul>
+    <ul className="flex list-none flex-wrap gap-2 p-0">
+      {skills.map(toBadge)}
+    </ul>
   );
 }
 

@@ -19,10 +19,10 @@ describe("SkillGroupsList", () => {
     expect(container.querySelectorAll(":scope > ul > li")).toHaveLength(2);
   });
 
-  it("renders no groups for an empty payload", () => {
+  it("renders nothing for an empty payload", () => {
     const container = renderSkillGroupsList([]);
 
-    expect(container.querySelectorAll(":scope > ul > li")).toHaveLength(0);
+    expect(container).toBeEmptyDOMElement();
   });
 
   it("renders groups in content order", () => {
@@ -51,7 +51,7 @@ describe("SkillGroupsList", () => {
     const container = renderSkillGroupsList();
 
     expect(renderedBadgesInFirstGroup(container)).toEqual(
-      languagesFixture.items,
+      languagesFixture.skills,
     );
   });
 

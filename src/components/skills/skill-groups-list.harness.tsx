@@ -7,14 +7,14 @@ import type { SkillGroup } from "@/types/domain/skill-group";
 export const languagesFixture: SkillGroup = {
   id: "languages",
   label: "Languages",
-  items: ["TypeScript", "JavaScript"],
+  skills: ["TypeScript", "JavaScript"],
   evidenceIds: ["neo", "scuba"],
 };
 
 export const practicesFixture: SkillGroup = {
   id: "practices",
   label: "Practices",
-  items: ["Code reviews", "Debugging"],
+  skills: ["Code reviews", "Debugging"],
   evidenceIds: ["neo"],
 };
 

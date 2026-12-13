@@ -4,6 +4,7 @@ import { resume } from "@/content/resume/resume";
 import {
   duplicateAdditionalIds,
   duplicateEducationIds,
+  duplicateSkillGroupIds,
   educationIdsEndingBeforeStart,
   educationIdsWithBlankNames,
   entryIdsEndingBeforeStart,
@@ -12,6 +13,7 @@ import {
   entryIdsWithoutVisibleBullets,
   isHttpsUrlWithHost,
   projectIds,
+  skillGroupIdsWithDuplicateSkills,
   unformattableDates,
   volunteerIdsEndingBeforeStart,
 } from "@/content/resume/resume.harness";
@@ -93,5 +95,13 @@ describe("resume content", () => {
 
   it("leaves skillGroups empty for later content", () => {
     expect(resume.skillGroups).toEqual([]);
+  });
+
+  it("gives every skill group a unique id", () => {
+    expect(duplicateSkillGroupIds()).toEqual([]);
+  });
+
+  it("gives every skill a label unique within its group", () => {
+    expect(skillGroupIdsWithDuplicateSkills()).toEqual([]);
   });
 });
