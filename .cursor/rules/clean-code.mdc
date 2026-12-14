@@ -28,7 +28,7 @@ Prefer rename/extract over narrative comments. Keep legal, intent, clarification
 
 ## Formatting (Ch.5)
 
-Team formatter (Prettier, when installed) is horizontal source of truth. Vertical: newspaper metaphor, single blank between concepts, density within a thought, dependents below callers, conceptual affinity — enforced in part by `@stylistic/padding-line-between-statements` (blank before `return`, after imports/directives/block-like/declaration runs, and between consecutive exports; density allowed within import, const/let/var, and type/interface/enum clusters). Type declarations (`type`, `interface`) live together right after the imports, before any constants or functions; never interleave them among functions or components.
+Team formatter (Prettier, when installed) is horizontal source of truth. Vertical: newspaper metaphor, single blank between concepts, density within a thought, dependents below callers, conceptual affinity — enforced in part by `@stylistic/padding-line-between-statements` (blank between every statement kind; density allowed within import, export, expression, const/let/var, and type/interface/enum clusters). Type declarations (`type`, `interface`) live together right after the imports, before any constants or functions; never interleave them among functions or components.
 
 ## Objects and Data Structures (Ch.6)
 

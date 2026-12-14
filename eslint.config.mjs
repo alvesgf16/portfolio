@@ -24,25 +24,14 @@ const specAndHarnessGlobs = ["**/*.{spec,test,harness}.{ts,tsx}"];
 const lintedLineCount = { skipBlankLines: true, skipComments: true };
 
 // Clean Code Ch.5: blank between concepts; density within a thought (last match wins)
+// Clean Code Ch.5: blank between statement kinds; density within a kind
 const paddingLineBetweenStatements = [
   "error",
-  { blankLine: "always", prev: "*", next: "return" },
-  { blankLine: "always", prev: "directive", next: "*" },
-  { blankLine: "always", prev: "import", next: "*" },
-  { blankLine: "always", prev: ["const", "let", "var"], next: "*" },
-  { blankLine: "always", prev: "block-like", next: "*" },
-  {
-    blankLine: "always",
-    prev: "*",
-    next: ["function", "class", "type", "interface", "enum", "export"],
-  },
-  {
-    blankLine: "always",
-    prev: ["function", "class", "type", "interface", "enum", "export"],
-    next: "*",
-  },
+  { blankLine: "always", prev: "*", next: "*" },
   { blankLine: "any", prev: "directive", next: "directive" },
   { blankLine: "any", prev: "import", next: "import" },
+  { blankLine: "any", prev: "expression", next: "expression" },
+  { blankLine: "any", prev: "export", next: "export" },
   {
     blankLine: "any",
     prev: ["const", "let", "var"],

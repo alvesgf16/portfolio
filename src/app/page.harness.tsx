@@ -321,6 +321,7 @@ function unexpectedNavHrefs(nav: HTMLElement): string[] {
     const count = (seen.get(key) ?? 0) + 1;
 
     seen.set(key, count);
+
     const expectedCount = expectedKeys.filter(
       (expected) => expected === key,
     ).length;
