@@ -5,6 +5,7 @@ import {
   bootcampFixture,
   educationFixture,
   gpaDetailFixture,
+  ongoingFixture,
   renderedInstitutions,
   renderEducationList,
 } from "@/components/education/education-list.harness";
@@ -49,6 +50,20 @@ describe("EducationList", () => {
     ).toBeInTheDocument();
   });
 
+  it("renders the closed date range for an entry", () => {
+    const container = renderEducationList();
+    const dateRange = container.querySelector("li p.text-muted");
+
+    expect(dateRange?.textContent).toBe("Sep 2023 – Apr 2025");
+  });
+
+  it("renders Present for an ongoing program", () => {
+    const container = renderEducationList([ongoingFixture]);
+    const dateRange = container.querySelector("li p.text-muted");
+
+    expect(dateRange?.textContent).toBe("Sep 2024 – Present");
+  });
+
   it("renders the detail line when an entry has one", () => {
     const container = renderEducationList();
 
@@ -58,7 +73,8 @@ describe("EducationList", () => {
   it("omits the detail line when an entry has none", () => {
     const container = renderEducationList([bootcampFixture]);
 
-    expect(container.querySelectorAll("li p")).toHaveLength(1);
+    expect(within(container).queryByText(gpaDetailFixture)).toBeNull();
+    expect(container.querySelectorAll("li p")).toHaveLength(2);
   });
 
   it("renders no buttons or links", () => {

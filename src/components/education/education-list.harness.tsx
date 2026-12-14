@@ -23,6 +23,14 @@ export const bootcampFixture: EducationEntry = {
   end: "2022-09",
 };
 
+export const ongoingFixture: EducationEntry = {
+  id: "capital-city-u",
+  institution: "Capital City University",
+  credential: "Bachelor of Science, Computer Science",
+  start: "2024-09",
+  end: null,
+};
+
 export function renderEducationList(
   entries: readonly EducationEntry[] = [educationFixture],
 ) {

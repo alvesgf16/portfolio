@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { DateRange } from "@/components/shared/date-range";
+
 import type { EducationEntry } from "@/types/domain/education-entry";
 
 type EducationListProps = {
@@ -12,6 +14,22 @@ type DenseListProps = {
 
 type EducationItemProps = {
   entry: EducationEntry;
+};
+
+type RowItemProps = {
+  children: ReactNode;
+};
+
+type InstitutionHeadingProps = {
+  institution: string;
+};
+
+type CredentialLineProps = {
+  credential: string;
+};
+
+type DetailLineProps = {
+  detail: string;
 };
 
 export function EducationList({ entries }: EducationListProps) {
@@ -28,10 +46,31 @@ function DenseList({ children }: DenseListProps) {
 
 function EducationItem({ entry }: EducationItemProps) {
   return (
-    <li>
-      <h3 className="text-body font-semibold">{entry.institution}</h3>
-      <p className="text-body">{entry.credential}</p>
-      {entry.detail && <p className="text-small text-muted">{entry.detail}</p>}
-    </li>
+    <RowItem>
+      <InstitutionHeading institution={entry.institution} />
+      <CredentialLine credential={entry.credential} />
+      <DateRange
+        start={entry.start}
+        end={entry.end}
+        className="text-muted text-small"
+      />
+      {entry.detail && <DetailLine detail={entry.detail} />}
+    </RowItem>
   );
+}
+
+function RowItem({ children }: RowItemProps) {
+  return <li>{children}</li>;
+}
+
+function InstitutionHeading({ institution }: InstitutionHeadingProps) {
+  return <h3 className="text-body font-semibold">{institution}</h3>;
+}
+
+function CredentialLine({ credential }: CredentialLineProps) {
+  return <p className="text-body">{credential}</p>;
+}
+
+function DetailLine({ detail }: DetailLineProps) {
+  return <p className="text-small text-muted">{detail}</p>;
 }
