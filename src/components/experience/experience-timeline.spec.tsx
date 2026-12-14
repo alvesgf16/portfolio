@@ -2,11 +2,12 @@ import { within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
+  expectedBulletTexts,
   experienceFixture,
   globexFixture,
   initechFixture,
-  missingBulletTexts,
   ongoingFixture,
+  renderedBulletTexts,
   renderedDatetimes,
   renderExperienceTimeline,
 } from "@/components/experience/experience-timeline.harness";
@@ -99,6 +100,8 @@ describe("ExperienceTimeline", () => {
     const entries = [experienceFixture];
     const container = renderExperienceTimeline(entries);
 
-    expect(missingBulletTexts(container, entries)).toEqual([]);
+    expect(renderedBulletTexts(container)).toEqual(
+      expectedBulletTexts(entries),
+    );
   });
 });

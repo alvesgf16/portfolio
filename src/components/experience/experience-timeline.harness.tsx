@@ -1,9 +1,14 @@
 import { render } from "@testing-library/react";
 
 import { ExperienceTimeline } from "@/components/experience/experience-timeline";
-import { visibleBulletTextsMissingFrom } from "@/components/shared/visible-bullet-texts-missing-from";
+import {
+  bulletTextsFrom,
+  renderedBulletTexts,
+} from "@/components/shared/bullet-texts.harness";
 
 import type { ExperienceEntry } from "@/types/domain/experience-entry";
+
+export { renderedBulletTexts };
 
 export const experienceFixture: ExperienceEntry = {
   id: "acme",
@@ -56,9 +61,16 @@ export function renderedDatetimes(container: HTMLElement) {
   return [...timeElements].map(toDatetime);
 }
 
-export function missingBulletTexts(
-  container: HTMLElement,
+export function expectedBulletTexts(
   entries: readonly ExperienceEntry[],
 ): string[] {
-  return visibleBulletTextsMissingFrom(container, entries);
+  return [...entries].sort(byMostRecentStart).flatMap(toBulletTexts);
+}
+
+function byMostRecentStart(earlier: ExperienceEntry, later: ExperienceEntry) {
+  return later.start.localeCompare(earlier.start);
+}
+
+function toBulletTexts(entry: ExperienceEntry): string[] {
+  return bulletTextsFrom(entry.visibleBullets);
 }
