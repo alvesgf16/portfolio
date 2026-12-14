@@ -291,8 +291,18 @@ const eslintConfig = defineConfig([
     },
   },
 
-  // Clean Code Ch.5: Prettier wins style conflicts — keep last
+  // Clean Code Ch.5: Prettier wins style conflicts it owns
   eslintConfigPrettier,
+  // Re-assert Ch.5 padding after prettier so the final flat config still enforces it
+  {
+    plugins: {
+      "@stylistic": stylistic,
+    },
+    rules: {
+      "@stylistic/padding-line-between-statements":
+        paddingLineBetweenStatements,
+    },
+  },
 ]);
 
 export default eslintConfig;
