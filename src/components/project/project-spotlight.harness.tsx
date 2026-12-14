@@ -1,9 +1,14 @@
 import { render } from "@testing-library/react";
 
 import { ProjectSpotlight } from "@/components/project/project-spotlight";
-import { visibleBulletTextsMissingFrom } from "@/components/shared/visible-bullet-texts-missing-from";
+import {
+  bulletTextsFrom,
+  renderedBulletTexts,
+} from "@/components/shared/bullet-texts.harness";
 
 import type { ProjectEntry } from "@/types/domain/project-entry";
+
+export { renderedBulletTexts };
 
 export const projectFixture: ProjectEntry = {
   id: "globex-portal",
@@ -27,9 +32,8 @@ export function renderProjectSpotlight(project: ProjectEntry = projectFixture) {
   return container;
 }
 
-export function missingBulletTexts(
-  container: HTMLElement,
+export function expectedBulletTexts(
   project: ProjectEntry = projectFixture,
 ): string[] {
-  return visibleBulletTextsMissingFrom(container, [project]);
+  return bulletTextsFrom(project.visibleBullets);
 }

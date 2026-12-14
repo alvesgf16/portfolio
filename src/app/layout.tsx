@@ -4,9 +4,16 @@ import type { ReactNode } from "react";
 
 import { resume } from "@/content/resume/resume";
 
-import { documentMetadataFromIntro } from "@/lib/document-metadata";
+import type { Intro } from "@/types/domain/intro";
 
 import "./globals.css";
+
+function documentMetadataFromIntro(intro: Intro) {
+  return {
+    title: `${intro.name} · ${intro.title}`,
+    description: `${intro.title} based in ${intro.location}.`,
+  };
+}
 
 const sourceSans = localFont({
   src: "./fonts/source-sans-3-latin-wght-normal.woff2",

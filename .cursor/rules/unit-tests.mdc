@@ -20,11 +20,13 @@ Production size/complexity gates stay strict. Spec and harness files may relax m
 
 ## Harness / DSL
 
-Put DOM trains, fixture setup, and resume content fixtures in `*.harness.*` (or a `test/fixtures` module) — not inline in every `it`. Prefer `rejects.toThrow` / idiomatic assertion APIs over try/catch for expected failures.
+Put DOM trains, fixture setup, and resume content fixtures in colocated `*.harness.*` — not inline in every `it`. Prefer `rejects.toThrow` / idiomatic assertion APIs over try/catch for expected failures.
 
 ## Composition / render checks
 
-Close the **full property** the test name claims in one helper — do not leave adjacent holes for later:
+**Page composition** asserts wiring and seams only: section ids mount, sticky nav hrefs reach destinations, selected content resolves once, and top-level props are passed through. Do not re-prove leaf rendering (bullets, badges, prose ownership) at page grain — those belong in component specs.
+
+**Component specs** close the **full property** the test name claims in one helper — do not leave adjacent holes for later:
 
 - Non-empty content when asserting “every” / “all” entries render
 - Blank required fields fail (no `includes("")` free pass)
