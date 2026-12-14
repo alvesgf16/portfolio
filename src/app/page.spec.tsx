@@ -4,7 +4,7 @@ import { resume } from "@/content/resume/resume";
 
 import {
   renderHome,
-  selectedProject,
+  selectedProjectHeadingIn,
   unlinkedNavHrefs,
   unmountedSectionIds,
 } from "@/app/page.harness";
@@ -27,9 +27,7 @@ describe("home page composition", () => {
   it("renders the selected project name", () => {
     const container = renderHome();
 
-    expect(container.querySelector("#project")).toHaveTextContent(
-      selectedProject().name,
-    );
+    expect(selectedProjectHeadingIn(container)).toBeInTheDocument();
   });
 
   it("links every sticky nav item to its section", () => {

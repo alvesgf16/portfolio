@@ -64,5 +64,13 @@ export function renderedDatetimes(container: HTMLElement) {
 export function expectedBulletTexts(
   entries: readonly ExperienceEntry[],
 ): string[] {
-  return entries.flatMap((entry) => bulletTextsFrom(entry.visibleBullets));
+  return [...entries].sort(byMostRecentStart).flatMap(toBulletTexts);
+}
+
+function byMostRecentStart(earlier: ExperienceEntry, later: ExperienceEntry) {
+  return later.start.localeCompare(earlier.start);
+}
+
+function toBulletTexts(entry: ExperienceEntry): string[] {
+  return bulletTextsFrom(entry.visibleBullets);
 }

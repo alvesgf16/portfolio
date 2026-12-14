@@ -30,7 +30,23 @@ export function unmountedSectionIds(container: HTMLElement): string[] {
   return resumeSections.filter(isMissing).map(toIds);
 }
 
-export function selectedProject() {
+export function selectedProjectHeadingIn(container: HTMLElement) {
+  return within(projectSectionIn(container)).getByRole("heading", {
+    name: selectedProject().name,
+  });
+}
+
+function projectSectionIn(container: HTMLElement): HTMLElement {
+  const projectSection = container.querySelector("#project");
+
+  if (!(projectSection instanceof HTMLElement)) {
+    throw new Error("Missing project section");
+  }
+
+  return projectSection;
+}
+
+function selectedProject() {
   const isSelected = (candidate: ProjectEntry) =>
     candidate.id === resume.selectedProjectId;
   const project = resume.projects.find(isSelected);
