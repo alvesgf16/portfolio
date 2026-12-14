@@ -1,3 +1,4 @@
+import stylistic from "@stylistic/eslint-plugin";
 import vitest from "@vitest/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
@@ -18,8 +19,41 @@ const localPlugin = {
 };
 
 const testFileGlobs = ["src/**/*.{spec,test,harness}.{ts,tsx}"];
+const specAndHarnessGlobs = ["**/*.{spec,test,harness}.{ts,tsx}"];
 
 const lintedLineCount = { skipBlankLines: true, skipComments: true };
+
+// Clean Code Ch.5: blank between concepts; density within a thought (last match wins)
+const paddingLineBetweenStatements = [
+  "error",
+  { blankLine: "always", prev: "*", next: "return" },
+  { blankLine: "always", prev: "directive", next: "*" },
+  { blankLine: "always", prev: "import", next: "*" },
+  { blankLine: "always", prev: ["const", "let", "var"], next: "*" },
+  { blankLine: "always", prev: "block-like", next: "*" },
+  {
+    blankLine: "always",
+    prev: "*",
+    next: ["function", "class", "type", "interface", "enum", "export"],
+  },
+  {
+    blankLine: "always",
+    prev: ["function", "class", "type", "interface", "enum", "export"],
+    next: "*",
+  },
+  { blankLine: "any", prev: "directive", next: "directive" },
+  { blankLine: "any", prev: "import", next: "import" },
+  {
+    blankLine: "any",
+    prev: ["const", "let", "var"],
+    next: ["const", "let", "var"],
+  },
+  {
+    blankLine: "any",
+    prev: ["type", "interface", "enum"],
+    next: ["type", "interface", "enum"],
+  },
+];
 
 // Clean Code rules shared by TypeScript sources and lint rule helpers
 const sharedCleanCodeRules = {
@@ -36,6 +70,8 @@ const sharedCleanCodeRules = {
     "error",
     { terms: ["fixme", "xxx", "hack"], location: "start" },
   ],
+  // Ch.5: Formatting — vertical openness between statement kinds
+  "@stylistic/padding-line-between-statements": paddingLineBetweenStatements,
   // Ch.10: Classes
   "max-lines": ["error", { max: 100, ...lintedLineCount }],
   // Ch.17: Smells — MIT unicorn + core (not LGPL sonarjs)
@@ -60,6 +96,7 @@ const eslintConfig = defineConfig([
       },
     },
     plugins: {
+      "@stylistic": stylistic,
       unicorn,
       "simple-import-sort": simpleImportSort,
     },
@@ -82,7 +119,9 @@ const eslintConfig = defineConfig([
           ],
         },
       ],
-      "simple-import-sort/exports": "error",
+      // Off: simple-import-sort strips blank lines inside export chunks and
+      // fights Ch.5 padding between consecutive exports
+      "simple-import-sort/exports": "off",
       ...sharedCleanCodeRules,
       // Clean Code Ch.2: Meaningful Names
       "@typescript-eslint/naming-convention": [
@@ -193,7 +232,7 @@ const eslintConfig = defineConfig([
   },
   // Clean Code Ch.9: dual-standard size offs when specs appear
   {
-    files: ["**/*.{spec,test,harness}.{ts,tsx}", "eslint/**/*.spec.mjs"],
+    files: [...specAndHarnessGlobs, "eslint/**/*.spec.mjs"],
     rules: {
       complexity: "off",
       "max-depth": "off",
@@ -205,7 +244,7 @@ const eslintConfig = defineConfig([
   },
   // Vitest runner rules for spec, test, and harness files
   {
-    files: ["**/*.{spec,test,harness}.{ts,tsx}"],
+    files: specAndHarnessGlobs,
     plugins: {
       vitest,
     },
@@ -254,6 +293,7 @@ const eslintConfig = defineConfig([
     files: ["eslint/**/*.mjs"],
     ignores: ["eslint/**/*.spec.mjs"],
     plugins: {
+      "@stylistic": stylistic,
       unicorn,
     },
     rules: {
