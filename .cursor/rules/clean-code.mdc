@@ -28,7 +28,7 @@ Prefer rename/extract over narrative comments. Keep legal, intent, clarification
 
 ## Formatting (Ch.5)
 
-Team formatter (Prettier, when installed) is horizontal source of truth. Vertical: newspaper metaphor, single blank between concepts, density within a thought, dependents below callers, conceptual affinity. Type declarations (`type`, `interface`) live together right after the imports, before any constants or functions; never interleave them among functions or components.
+Team formatter (Prettier, when installed) is horizontal source of truth. Vertical: newspaper metaphor, single blank between concepts, density within a thought, dependents below callers, conceptual affinity — enforced in part by `@stylistic/padding-line-between-statements` (blank between every statement kind; density allowed within import, export, expression, const/let/var, and type/interface/enum clusters). Type declarations (`type`, `interface`) live together right after the imports, before any constants or functions; never interleave them among functions or components.
 
 ## Objects and Data Structures (Ch.6)
 
@@ -48,7 +48,7 @@ Small, cohesive, single responsibility. Prefer functions and typed modules for t
 
 ## Systems (Ch.11)
 
-Separate construction from use. One-way module dependencies: app sits on top and imports content and components; content and components never import each other or app. Lower layers: `src/types` never imports `src/lib`, `src/content`, `src/components`, or `src/app`; `src/lib` never imports `src/types/ui`, `src/content`, `src/components`, or `src/app`; `src/types/domain` never imports `src/types/ui`. App passes content slices to components as props. Keep the app static and testable.
+Separate construction from use. One-way module dependencies: app sits on top and imports content and components; content and components never import each other or app. Lower layers: `src/types` never imports `src/lib`, `src/content`, `src/components`, or `src/app`; `src/lib` never imports `src/types/ui`, `src/content`, `src/components`, or `src/app`; `src/types/domain` never imports `src/types/ui`. Colocated `*.harness.*` helpers sit with their specs; production modules do not import them. App passes content slices to components as props. Keep the app static and testable.
 
 ## Emergence (Ch.12)
 

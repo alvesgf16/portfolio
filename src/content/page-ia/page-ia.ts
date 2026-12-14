@@ -37,6 +37,7 @@ export function stickyNavAnchorsFor(
     href: `#${section.id}`,
     label: section.navLabel,
   });
+
   return [
     ...sections.map(toAnchor),
     {

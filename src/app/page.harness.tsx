@@ -171,6 +171,7 @@ function visibleTextInSubtree(root: HTMLElement): string {
 
     if (node.nodeType === Node.TEXT_NODE) {
       parts.push(node.textContent ?? "");
+
       return;
     }
 
@@ -318,7 +319,9 @@ function unexpectedNavHrefs(nav: HTMLElement): string[] {
   const isUnexpected = (link: HTMLElement) => {
     const key = linkKey(link);
     const count = (seen.get(key) ?? 0) + 1;
+
     seen.set(key, count);
+
     const expectedCount = expectedKeys.filter(
       (expected) => expected === key,
     ).length;
