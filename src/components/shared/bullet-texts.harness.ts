@@ -1,4 +1,4 @@
-import { within } from "@testing-library/react";
+import { isInaccessible, within } from "@testing-library/dom";
 
 import type { ExperienceBullet } from "@/types/domain/experience-bullet";
 
@@ -15,7 +15,7 @@ function isHTMLElement(element: Element): element is HTMLElement {
 }
 
 function toListItemTexts(list: HTMLElement): string[] {
-  return within(list).queryAllByRole("listitem").map(toTextContent);
+  return within(list).queryAllByRole("listitem").map(toVisibleOwnedText);
 }
 
 export function bulletTextsFrom(
@@ -32,6 +32,14 @@ function normalizeWhitespace(text: string): string {
   return text.replace(/\s+/g, " ").trim();
 }
 
-function toTextContent(item: HTMLElement): string {
-  return normalizeWhitespace(item.textContent ?? "");
+function toVisibleOwnedText(item: HTMLElement): string {
+  const itemClone = item.cloneNode(true) as HTMLElement;
+
+  for (const element of itemClone.querySelectorAll("*")) {
+    if (isInaccessible(element)) {
+      element.remove();
+    }
+  }
+
+  return normalizeWhitespace(itemClone.textContent ?? "");
 }
