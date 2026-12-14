@@ -8,6 +8,7 @@ import {
   ongoingFixture,
   renderedInstitutions,
   renderEducationList,
+  visibleDateRange,
 } from "@/components/education/education-list.harness";
 
 describe("EducationList", () => {
@@ -52,16 +53,14 @@ describe("EducationList", () => {
 
   it("renders the closed date range for an entry", () => {
     const container = renderEducationList();
-    const dateRange = container.querySelector("li p.text-muted");
 
-    expect(dateRange?.textContent).toBe("Sep 2023 – Apr 2025");
+    expect(visibleDateRange(container, "Sep 2023 – Apr 2025")).toBeVisible();
   });
 
   it("renders Present for an ongoing program", () => {
     const container = renderEducationList([ongoingFixture]);
-    const dateRange = container.querySelector("li p.text-muted");
 
-    expect(dateRange?.textContent).toBe("Sep 2024 – Present");
+    expect(visibleDateRange(container, "Sep 2024 – Present")).toBeVisible();
   });
 
   it("renders the detail line when an entry has one", () => {

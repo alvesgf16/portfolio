@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render, within } from "@testing-library/react";
 
 import { EducationList } from "@/components/education/education-list";
 
@@ -43,4 +43,15 @@ export function renderedInstitutions(container: HTMLElement): string[] {
   const toText = (heading: Element) => heading.textContent ?? "";
 
   return [...container.querySelectorAll("li h3")].map(toText);
+}
+
+export function visibleDateRange(
+  container: HTMLElement,
+  expected: string,
+): HTMLElement {
+  const expectedDateParagraph = (_: string, element: Element | null): boolean =>
+    element instanceof HTMLParagraphElement &&
+    (element.textContent ?? "") === expected;
+
+  return within(container).getByText(expectedDateParagraph);
 }
