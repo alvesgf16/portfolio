@@ -2,11 +2,17 @@ import { within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
+  chipLabels,
   expectedProse,
+  hasInteractiveControls,
+  languagesFixture,
+  languagesWithOrganizationFixture,
   libraryVolunteerFixture,
   renderAdditionalList,
   renderedProse,
+  rowLabels,
   volunteerFixture,
+  volunteerWithLanguagesFixture,
 } from "@/components/additional/additional-list.harness";
 
 describe("AdditionalList", () => {
@@ -59,9 +65,49 @@ describe("AdditionalList", () => {
   });
 
   it("renders no buttons or links", () => {
-    const container = renderAdditionalList();
+    const container = renderAdditionalList([
+      volunteerFixture,
+      languagesFixture,
+    ]);
 
-    expect(within(container).queryByRole("button")).toBeNull();
-    expect(within(container).queryByRole("link")).toBeNull();
+    expect(hasInteractiveControls(container)).toBe(false);
+  });
+
+  it("renders a quiet chip for each spoken language name", () => {
+    const container = renderAdditionalList([languagesFixture]);
+
+    expect(chipLabels(container)).toEqual(["English", "Português", "Français"]);
+  });
+
+  it("renders volunteer and languages rows together in content order", () => {
+    const container = renderAdditionalList([
+      volunteerFixture,
+      languagesFixture,
+    ]);
+
+    expect(rowLabels(container)).toEqual([
+      volunteerFixture.label,
+      languagesFixture.label,
+    ]);
+    expect(renderedProse(container)).toEqual([expectedProse(volunteerFixture)]);
+    expect(chipLabels(container)).toEqual(["English", "Português", "Français"]);
+  });
+
+  it("keeps a volunteer with a languages field on the volunteer row", () => {
+    const container = renderAdditionalList([volunteerWithLanguagesFixture()]);
+
+    expect(rowLabels(container)).toEqual([volunteerFixture.label]);
+    expect(renderedProse(container)).toEqual([expectedProse(volunteerFixture)]);
+    expect(chipLabels(container)).toEqual([]);
+  });
+
+  it("keeps a languages entry with an organization field on the languages row", () => {
+    const container = renderAdditionalList([
+      languagesWithOrganizationFixture(),
+    ]);
+
+    expect(rowLabels(container)).toEqual([languagesFixture.label]);
+    expect(renderedProse(container)).toEqual([]);
+    expect(chipLabels(container)).toEqual(["English", "Português", "Français"]);
   });
 });

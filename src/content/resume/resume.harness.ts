@@ -4,6 +4,7 @@ import { formatMonth } from "@/lib/format-month";
 
 import {
   AdditionalEntry,
+  LanguagesEntry,
   VolunteerEntry,
 } from "@/types/domain/additional-entry";
 import { EducationEntry } from "@/types/domain/education-entry";
@@ -119,7 +120,101 @@ export function volunteerIdsEndingBeforeStart(): string[] {
 }
 
 function volunteerEntries(): readonly VolunteerEntry[] {
-  return resume.additional;
+  return resume.additional.filter(isVolunteerEntry);
+}
+
+function isVolunteerEntry(entry: AdditionalEntry): entry is VolunteerEntry {
+  return entry.kind === "volunteer";
+}
+
+export function namedLanguageLocales(): string[] {
+  const toLocales = (entry: LanguagesEntry) => entry.languages.map(toLocale);
+
+  return languageEntries().flatMap(toLocales);
+}
+
+function languageEntries(): readonly LanguagesEntry[] {
+  return resume.additional.filter(isLanguagesEntry);
+}
+
+function isLanguagesEntry(entry: AdditionalEntry): entry is LanguagesEntry {
+  return entry.kind === "languages";
+}
+
+function toLanguageId(language: LanguagesEntry["languages"][number]): string {
+  return language.id;
+}
+
+function toLocale(language: LanguagesEntry["languages"][number]): string {
+  return language.locale;
+}
+
+export function languageEntryIdsWithDuplicateLanguageIds(): string[] {
+  return idsFor(languageEntries().filter(hasDuplicateLanguageIds));
+}
+
+function hasDuplicateLanguageIds(entry: LanguagesEntry): boolean {
+  return repeatsIn(entry.languages.map(toLanguageId)).length > 0;
+}
+
+export function languageEntryIdsWithDuplicateLocales(): string[] {
+  return idsFor(languageEntries().filter(hasDuplicateLocales));
+}
+
+function hasDuplicateLocales(entry: LanguagesEntry): boolean {
+  return repeatsIn(entry.languages.map(toLocale)).length > 0;
+}
+
+export function languageEntryIdsWithBlankNames(): string[] {
+  return idsFor(languageEntries().filter(hasBlankLanguageName));
+}
+
+function hasBlankLanguageName(entry: LanguagesEntry): boolean {
+  const isBlank = (language: LanguagesEntry["languages"][number]) =>
+    language.name.trim() === "";
+
+  return entry.languages.some(isBlank);
+}
+
+export function languageEntryIdsWithBlankLocales(): string[] {
+  return idsFor(languageEntries().filter(hasBlankLocale));
+}
+
+function hasBlankLocale(entry: LanguagesEntry): boolean {
+  const isBlank = (language: LanguagesEntry["languages"][number]) =>
+    language.locale.trim() === "";
+
+  return entry.languages.some(isBlank);
+}
+
+export function languageEntryIdsWithInvalidLocales(): string[] {
+  return idsFor(languageEntries().filter(hasInvalidLocale));
+}
+
+function hasInvalidLocale(entry: LanguagesEntry): boolean {
+  const isInvalid = (language: LanguagesEntry["languages"][number]) =>
+    !isCanonicalLocale(language.locale);
+
+  return entry.languages.some(isInvalid);
+}
+
+export function isCanonicalLocale(tag: string): boolean {
+  try {
+    return new Intl.Locale(tag).toString() === tag;
+  } catch {
+    return false;
+  }
+}
+
+export function languageEntryIdsWithBlankLanguageIds(): string[] {
+  return idsFor(languageEntries().filter(hasBlankLanguageId));
+}
+
+function hasBlankLanguageId(entry: LanguagesEntry): boolean {
+  const isBlank = (language: LanguagesEntry["languages"][number]) =>
+    language.id.trim() === "";
+
+  return entry.languages.some(isBlank);
 }
 
 export function duplicateSkillGroupIds(): string[] {

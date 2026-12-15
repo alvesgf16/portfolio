@@ -11,7 +11,15 @@ import {
   entryIdsWithDuplicateBulletIds,
   entryIdsWithoutHttpsUrl,
   entryIdsWithoutVisibleBullets,
+  isCanonicalLocale,
   isHttpsUrlWithHost,
+  languageEntryIdsWithBlankLanguageIds,
+  languageEntryIdsWithBlankLocales,
+  languageEntryIdsWithBlankNames,
+  languageEntryIdsWithDuplicateLanguageIds,
+  languageEntryIdsWithDuplicateLocales,
+  languageEntryIdsWithInvalidLocales,
+  namedLanguageLocales,
   projectIds,
   skillGroupIdsWithBlankLabels,
   skillGroupIdsWithBlankSkills,
@@ -39,6 +47,12 @@ describe("resume content", () => {
 
   it("rejects malformed urls without throwing", () => {
     expect(isHttpsUrlWithHost("not-a-url")).toBe(false);
+  });
+
+  it("rejects underscore locales and non-canonical casing", () => {
+    expect(isCanonicalLocale("en_US")).toBe(false);
+    expect(isCanonicalLocale("en-us")).toBe(false);
+    expect(isCanonicalLocale("")).toBe(false);
   });
 
   it("formats every experience and project date as year-month", () => {
@@ -95,6 +109,34 @@ describe("resume content", () => {
 
   it("ends every volunteer entry on or after its start", () => {
     expect(volunteerIdsEndingBeforeStart()).toEqual([]);
+  });
+
+  it("names every spoken language under its locale", () => {
+    expect(namedLanguageLocales()).toEqual(["en-CA", "pt-BR", "fr-CA"]);
+  });
+
+  it("keeps every spoken language name non-blank", () => {
+    expect(languageEntryIdsWithBlankNames()).toEqual([]);
+  });
+
+  it("keeps every spoken language locale non-blank", () => {
+    expect(languageEntryIdsWithBlankLocales()).toEqual([]);
+  });
+
+  it("keeps every spoken language locale as a canonical BCP 47 tag", () => {
+    expect(languageEntryIdsWithInvalidLocales()).toEqual([]);
+  });
+
+  it("keeps every spoken language id non-blank", () => {
+    expect(languageEntryIdsWithBlankLanguageIds()).toEqual([]);
+  });
+
+  it("keeps spoken language locales unique within each languages entry", () => {
+    expect(languageEntryIdsWithDuplicateLocales()).toEqual([]);
+  });
+
+  it("gives every spoken language an id unique within its languages entry", () => {
+    expect(languageEntryIdsWithDuplicateLanguageIds()).toEqual([]);
   });
 
   it("includes at least one skill group", () => {
