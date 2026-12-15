@@ -16,6 +16,10 @@ type DisclosurePanelProps = {
   children: ReactNode;
 };
 
+type DisclosureShellProps = {
+  children: ReactNode;
+};
+
 const COLLAPSED_LABEL = "More";
 const EXPANDED_LABEL = "Less";
 const PANEL_MOTION_CLASS =
@@ -28,18 +32,22 @@ export function Disclosure({ children }: DisclosureProps) {
   };
 
   return (
-    <>
-      <DisclosurePanel expanded={expanded}>{children}</DisclosurePanel>
+    <DisclosureShell>
       <DisclosureToggle expanded={expanded} onToggle={toggleExpanded} />
-    </>
+      <DisclosurePanel expanded={expanded}>{children}</DisclosurePanel>
+    </DisclosureShell>
   );
+}
+
+function DisclosureShell({ children }: DisclosureShellProps) {
+  return <div className="flex flex-col">{children}</div>;
 }
 
 function DisclosureToggle({ expanded, onToggle }: DisclosureToggleProps) {
   return (
     <button
       type="button"
-      className="text-muted text-small mt-2 underline"
+      className="text-muted text-small order-2 mt-2 underline"
       aria-expanded={expanded}
       onClick={onToggle}
     >
@@ -53,7 +61,7 @@ function DisclosurePanel({ expanded, children }: DisclosurePanelProps) {
 
   return (
     <div
-      className={`${PANEL_MOTION_CLASS} ${rowClass}`}
+      className={`order-1 ${PANEL_MOTION_CLASS} ${rowClass}`}
       aria-hidden={!expanded}
       inert={!expanded}
     >

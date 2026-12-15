@@ -13,8 +13,13 @@ export function renderDisclosure(panelText = "Expanded details") {
   return container;
 }
 
-export function disclosureToggle(container: HTMLElement) {
-  return within(container).getByRole("button");
+export function disclosureToggle(
+  container: HTMLElement,
+  name?: string | RegExp,
+) {
+  return name === undefined
+    ? within(container).getByRole("button")
+    : within(container).getByRole("button", { name });
 }
 
 export function toggleDisclosure(container: HTMLElement) {

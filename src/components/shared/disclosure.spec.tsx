@@ -12,10 +12,9 @@ import {
 describe("Disclosure", () => {
   it("starts collapsed with More and aria-expanded false", () => {
     const container = renderDisclosure();
-    const toggle = disclosureToggle(container);
+    const toggle = disclosureToggle(container, "More");
 
     expect(toggle).toHaveAttribute("aria-expanded", "false");
-    expect(toggle).toHaveTextContent("More");
     expect(isPanelInaccessible(container)).toBe(true);
   });
 
@@ -26,8 +25,7 @@ describe("Disclosure", () => {
 
     expect(isPanelInaccessible(container)).toBe(false);
     expect(expandedPanel(container)).toBeInTheDocument();
-    expect(disclosureToggle(container)).toHaveTextContent("Less");
-    expect(disclosureToggle(container)).toHaveAttribute(
+    expect(disclosureToggle(container, "Less")).toHaveAttribute(
       "aria-expanded",
       "true",
     );
@@ -40,14 +38,26 @@ describe("Disclosure", () => {
     toggleDisclosure(container);
 
     expect(isPanelInaccessible(container)).toBe(true);
-    expect(disclosureToggle(container).getAttribute("aria-expanded")).toBe(
+    expect(disclosureToggle(container, "More")).toHaveAttribute(
+      "aria-expanded",
       "false",
     );
-    expect(disclosureToggle(container).textContent).toBe("More");
+  });
+
+  it("places the toggle before the panel in DOM for Tab order", () => {
+    const container = renderDisclosure();
+    const toggle = disclosureToggle(container, "More");
+    const shell = panelShell(container);
+
+    expect(shell).not.toBeNull();
+    expect(
+      toggle.compareDocumentPosition(shell as Node) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it("uses a real button so keyboard can activate it", () => {
-    const toggle = disclosureToggle(renderDisclosure());
+    const toggle = disclosureToggle(renderDisclosure(), "More");
 
     expect(toggle.tagName).toBe("BUTTON");
     expect(toggle).toHaveAttribute("type", "button");
