@@ -12,6 +12,7 @@ import {
   entryIdsWithoutHttpsUrl,
   entryIdsWithoutVisibleBullets,
   isHttpsUrlWithHost,
+  languageEntryIdsWithDuplicateLocales,
   namedLanguageLocales,
   projectIds,
   skillGroupIdsWithBlankLabels,
@@ -100,6 +101,10 @@ describe("resume content", () => {
 
   it("names every spoken language under its locale", () => {
     expect(namedLanguageLocales()).toEqual(["en", "pt", "fr"]);
+  });
+
+  it("keeps spoken language locales unique within each languages entry", () => {
+    expect(languageEntryIdsWithDuplicateLocales()).toEqual([]);
   });
 
   it("includes at least one skill group", () => {

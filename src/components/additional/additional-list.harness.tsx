@@ -66,6 +66,20 @@ export function chipLabels(container: HTMLElement): string[] {
     : [...chipList.querySelectorAll(":scope > li")].map(toLabel);
 }
 
+export function rowLabels(container: HTMLElement): string[] {
+  const toLabel = (heading: Element) => heading.textContent ?? "";
+  const headings = [...container.querySelectorAll(":scope > ul > li > h3")];
+
+  return headings.map(toLabel);
+}
+
+export function volunteerWithLanguagesFixture(): AdditionalEntry {
+  return {
+    ...volunteerFixture,
+    languages: languagesFixture.languages,
+  };
+}
+
 export function hasInteractiveControls(container: HTMLElement): boolean {
   return (
     within(container).queryByRole("button") !== null ||

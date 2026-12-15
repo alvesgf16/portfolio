@@ -9,7 +9,9 @@ import {
   libraryVolunteerFixture,
   renderAdditionalList,
   renderedProse,
+  rowLabels,
   volunteerFixture,
+  volunteerWithLanguagesFixture,
 } from "@/components/additional/additional-list.harness";
 
 describe("AdditionalList", () => {
@@ -82,10 +84,19 @@ describe("AdditionalList", () => {
       languagesFixture,
     ]);
 
+    expect(rowLabels(container)).toEqual([
+      volunteerFixture.label,
+      languagesFixture.label,
+    ]);
     expect(renderedProse(container)).toEqual([expectedProse(volunteerFixture)]);
-    expect(
-      within(container).getByRole("heading", { name: languagesFixture.label }),
-    ).toBeInTheDocument();
     expect(chipLabels(container)).toEqual(["English", "Português", "Français"]);
+  });
+
+  it("keeps a volunteer with a languages field on the volunteer row", () => {
+    const container = renderAdditionalList([volunteerWithLanguagesFixture()]);
+
+    expect(rowLabels(container)).toEqual([volunteerFixture.label]);
+    expect(renderedProse(container)).toEqual([expectedProse(volunteerFixture)]);
+    expect(chipLabels(container)).toEqual([]);
   });
 });

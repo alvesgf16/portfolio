@@ -58,15 +58,15 @@ function QuietList({ children }: QuietListProps) {
 }
 
 function AdditionalRow({ entry }: AdditionalRowProps) {
-  return isLanguagesEntry(entry) ? (
-    <LanguagesRow entry={entry} />
-  ) : (
+  return isVolunteerEntry(entry) ? (
     <VolunteerRow entry={entry} />
+  ) : (
+    <LanguagesRow entry={entry} />
   );
 }
 
-function isLanguagesEntry(entry: AdditionalEntry): entry is LanguagesEntry {
-  return "languages" in entry;
+function isVolunteerEntry(entry: AdditionalEntry): entry is VolunteerEntry {
+  return "organization" in entry;
 }
 
 function VolunteerRow({ entry }: VolunteerRowProps) {

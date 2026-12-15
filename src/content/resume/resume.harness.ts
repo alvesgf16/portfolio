@@ -131,11 +131,15 @@ export function namedLanguageLocales(): string[] {
   const toLocales = (entry: LanguagesEntry) =>
     entry.languages.filter(hasName).map(toLocale);
 
-  return resume.additional.filter(isLanguagesEntry).flatMap(toLocales);
+  return languageEntries().flatMap(toLocales);
+}
+
+function languageEntries(): readonly LanguagesEntry[] {
+  return resume.additional.filter(isLanguagesEntry);
 }
 
 function isLanguagesEntry(entry: AdditionalEntry): entry is LanguagesEntry {
-  return "languages" in entry;
+  return !isVolunteerEntry(entry);
 }
 
 function hasName(language: LanguagesEntry["languages"][number]): boolean {
@@ -144,6 +148,14 @@ function hasName(language: LanguagesEntry["languages"][number]): boolean {
 
 function toLocale(language: LanguagesEntry["languages"][number]): string {
   return language.locale;
+}
+
+export function languageEntryIdsWithDuplicateLocales(): string[] {
+  return idsFor(languageEntries().filter(hasDuplicateLocales));
+}
+
+function hasDuplicateLocales(entry: LanguagesEntry): boolean {
+  return repeatsIn(entry.languages.map(toLocale)).length > 0;
 }
 
 export function duplicateSkillGroupIds(): string[] {
