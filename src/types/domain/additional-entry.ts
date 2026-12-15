@@ -12,10 +12,9 @@ export type VolunteerEntry = {
 };
 
 export type SpokenLanguage = {
-  /**
-   * BCP 47 language tag, e.g. `pt`. Unique within a `LanguagesEntry` so chips
-   * can use it as their React key.
-   */
+  /** Stable chip key, unique within a `LanguagesEntry`. */
+  id: string;
+  /** BCP 47 locale tag, e.g. `pt-BR`. */
   locale: string;
   /** The language's name in that language, e.g. `Português`. */
   name: string;

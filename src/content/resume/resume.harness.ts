@@ -128,8 +128,7 @@ function isVolunteerEntry(entry: AdditionalEntry): entry is VolunteerEntry {
 }
 
 export function namedLanguageLocales(): string[] {
-  const toLocales = (entry: LanguagesEntry) =>
-    entry.languages.filter(hasName).map(toLocale);
+  const toLocales = (entry: LanguagesEntry) => entry.languages.map(toLocale);
 
   return languageEntries().flatMap(toLocales);
 }
@@ -142,12 +141,20 @@ function isLanguagesEntry(entry: AdditionalEntry): entry is LanguagesEntry {
   return !isVolunteerEntry(entry);
 }
 
-function hasName(language: LanguagesEntry["languages"][number]): boolean {
-  return language.name.trim() !== "";
+function toLanguageId(language: LanguagesEntry["languages"][number]): string {
+  return language.id;
 }
 
 function toLocale(language: LanguagesEntry["languages"][number]): string {
   return language.locale;
+}
+
+export function languageEntryIdsWithDuplicateLanguageIds(): string[] {
+  return idsFor(languageEntries().filter(hasDuplicateLanguageIds));
+}
+
+function hasDuplicateLanguageIds(entry: LanguagesEntry): boolean {
+  return repeatsIn(entry.languages.map(toLanguageId)).length > 0;
 }
 
 export function languageEntryIdsWithDuplicateLocales(): string[] {
@@ -156,6 +163,39 @@ export function languageEntryIdsWithDuplicateLocales(): string[] {
 
 function hasDuplicateLocales(entry: LanguagesEntry): boolean {
   return repeatsIn(entry.languages.map(toLocale)).length > 0;
+}
+
+export function languageEntryIdsWithBlankNames(): string[] {
+  return idsFor(languageEntries().filter(hasBlankLanguageName));
+}
+
+function hasBlankLanguageName(entry: LanguagesEntry): boolean {
+  const isBlank = (language: LanguagesEntry["languages"][number]) =>
+    language.name.trim() === "";
+
+  return entry.languages.some(isBlank);
+}
+
+export function languageEntryIdsWithBlankLocales(): string[] {
+  return idsFor(languageEntries().filter(hasBlankLocale));
+}
+
+function hasBlankLocale(entry: LanguagesEntry): boolean {
+  const isBlank = (language: LanguagesEntry["languages"][number]) =>
+    language.locale.trim() === "";
+
+  return entry.languages.some(isBlank);
+}
+
+export function languageEntryIdsWithBlankLanguageIds(): string[] {
+  return idsFor(languageEntries().filter(hasBlankLanguageId));
+}
+
+function hasBlankLanguageId(entry: LanguagesEntry): boolean {
+  const isBlank = (language: LanguagesEntry["languages"][number]) =>
+    language.id.trim() === "";
+
+  return entry.languages.some(isBlank);
 }
 
 export function duplicateSkillGroupIds(): string[] {

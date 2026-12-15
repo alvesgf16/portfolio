@@ -109,7 +109,7 @@ function LanguagesRow({ entry }: LanguagesRowProps) {
 function ChipList({ languages }: ChipListProps) {
   const toChip = (language: SpokenLanguage) => (
     <li
-      key={language.locale}
+      key={language.id}
       className="text-nav text-muted border-border list-none border px-1.5 py-0.5"
     >
       {language.name}

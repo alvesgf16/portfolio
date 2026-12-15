@@ -15,9 +15,9 @@ export const additional: readonly AdditionalEntry[] = [
     id: "spoken-languages",
     label: "Languages",
     languages: [
-      { locale: "en", name: "English" },
-      { locale: "pt", name: "Português" },
-      { locale: "fr", name: "Français" },
+      { id: "en", locale: "en-CA", name: "English" },
+      { id: "pt", locale: "pt-BR", name: "Português" },
+      { id: "fr", locale: "fr-CA", name: "Français" },
     ],
   },
 ];

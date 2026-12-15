@@ -12,6 +12,10 @@ import {
   entryIdsWithoutHttpsUrl,
   entryIdsWithoutVisibleBullets,
   isHttpsUrlWithHost,
+  languageEntryIdsWithBlankLanguageIds,
+  languageEntryIdsWithBlankLocales,
+  languageEntryIdsWithBlankNames,
+  languageEntryIdsWithDuplicateLanguageIds,
   languageEntryIdsWithDuplicateLocales,
   namedLanguageLocales,
   projectIds,
@@ -100,11 +104,27 @@ describe("resume content", () => {
   });
 
   it("names every spoken language under its locale", () => {
-    expect(namedLanguageLocales()).toEqual(["en", "pt", "fr"]);
+    expect(namedLanguageLocales()).toEqual(["en-CA", "pt-BR", "fr-CA"]);
+  });
+
+  it("keeps every spoken language name non-blank", () => {
+    expect(languageEntryIdsWithBlankNames()).toEqual([]);
+  });
+
+  it("keeps every spoken language locale non-blank", () => {
+    expect(languageEntryIdsWithBlankLocales()).toEqual([]);
+  });
+
+  it("keeps every spoken language id non-blank", () => {
+    expect(languageEntryIdsWithBlankLanguageIds()).toEqual([]);
   });
 
   it("keeps spoken language locales unique within each languages entry", () => {
     expect(languageEntryIdsWithDuplicateLocales()).toEqual([]);
+  });
+
+  it("gives every spoken language an id unique within its languages entry", () => {
+    expect(languageEntryIdsWithDuplicateLanguageIds()).toEqual([]);
   });
 
   it("includes at least one skill group", () => {

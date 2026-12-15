@@ -32,9 +32,9 @@ export const languagesFixture: LanguagesEntry = {
   id: "spoken-languages",
   label: "Languages",
   languages: [
-    { locale: "en", name: "English" },
-    { locale: "pt", name: "Português" },
-    { locale: "fr", name: "Français" },
+    { id: "en", locale: "en-CA", name: "English" },
+    { id: "pt", locale: "pt-BR", name: "Português" },
+    { id: "fr", locale: "fr-CA", name: "Français" },
   ],
 };
 
@@ -59,7 +59,11 @@ export function expectedProse(entry: VolunteerEntry): string {
 
 export function chipLabels(container: HTMLElement): string[] {
   const toLabel = (chip: Element) => chip.textContent ?? "";
-  const chipList = container.querySelector("ul ul");
+  const heading = within(container).queryByRole("heading", {
+    name: languagesFixture.label,
+  });
+  const row = heading?.closest("li") ?? null;
+  const chipList = row?.querySelector("ul") ?? null;
 
   return chipList === null
     ? []
