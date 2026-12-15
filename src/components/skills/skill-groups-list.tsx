@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import type { SkillGroup } from "@/types/domain/skill-group";
+import type { SkillGroup, SkillGroupId } from "@/types/domain/skill-group";
+import { skillGroupIds } from "@/types/domain/skill-group";
 
 type SkillGroupsListProps = {
   groups: readonly SkillGroup[];
@@ -19,10 +20,7 @@ type BadgeProps = {
   toneClassName: string;
 };
 
-type SkillBadgeGroupId =
-  "languages" | "front-end" | "back-end-data" | "platforms-tools" | "practices";
-
-const skillBadgeToneByGroupId: Record<SkillBadgeGroupId, string> = {
+const skillBadgeToneByGroupId: Record<SkillGroupId, string> = {
   languages: "bg-badge-languages text-badge-languages-fg",
   "front-end": "bg-badge-frontend text-badge-frontend-fg",
   "back-end-data": "bg-badge-backend text-badge-backend-fg",
@@ -59,15 +57,15 @@ function SkillGroupRow({ group }: SkillGroupRowProps) {
 }
 
 function skillBadgeToneForGroupId(groupId: string): string {
-  if (!isSkillBadgeGroupId(groupId)) {
+  if (!isSkillGroupId(groupId)) {
     throw new Error(`Unknown skill group id: ${groupId}`);
   }
 
   return skillBadgeToneByGroupId[groupId];
 }
 
-function isSkillBadgeGroupId(groupId: string): groupId is SkillBadgeGroupId {
-  return Object.hasOwn(skillBadgeToneByGroupId, groupId);
+function isSkillGroupId(groupId: string): groupId is SkillGroupId {
+  return (skillGroupIds as readonly string[]).includes(groupId);
 }
 
 function Badge({ skill, toneClassName }: BadgeProps) {

@@ -2,12 +2,9 @@ import { render } from "@testing-library/react";
 
 import { SkillGroupsList } from "@/components/skills/skill-groups-list";
 
-import type { SkillGroup } from "@/types/domain/skill-group";
+import type { SkillGroup, SkillGroupId } from "@/types/domain/skill-group";
 
-type ExpectedToneGroupId =
-  "languages" | "front-end" | "back-end-data" | "platforms-tools" | "practices";
-
-const expectedToneByGroupId: Record<ExpectedToneGroupId, string> = {
+const expectedToneByGroupId: Record<SkillGroupId, string> = {
   languages: "bg-badge-languages text-badge-languages-fg",
   "front-end": "bg-badge-frontend text-badge-frontend-fg",
   "back-end-data": "bg-badge-backend text-badge-backend-fg",
@@ -50,12 +47,12 @@ export const practicesFixture: SkillGroup = {
   evidenceIds: ["neo"],
 };
 
-export const unknownGroupFixture: SkillGroup = {
+export const unknownGroupFixture = {
   id: "unknown-group",
   label: "Unknown",
   skills: ["Mystery"],
   evidenceIds: [],
-};
+} as unknown as SkillGroup;
 
 export const allGroupFixtures: readonly SkillGroup[] = [
   languagesFixture,
@@ -120,32 +117,18 @@ function groupRowByLabel(container: HTMLElement, groupLabel: string): Element {
 }
 
 function toToneClasses(className: string): string {
-  const tokens = classTokens(className);
-
-  return [backgroundTone(tokens), foregroundTone(tokens)]
-    .filter(isDefined)
-    .join(" ");
+  return classTokens(className).filter(isBadgeToneToken).sort().join(" ");
 }
 
 function classTokens(className: string): string[] {
   return className.split(/\s+/).filter(Boolean);
 }
 
-function backgroundTone(tokens: readonly string[]): string | undefined {
-  const isBackground = (token: string) => token.startsWith("bg-badge-");
-
-  return tokens.find(isBackground);
-}
-
-function foregroundTone(tokens: readonly string[]): string | undefined {
-  const isForeground = (token: string) =>
-    token.startsWith("text-badge-") && token.endsWith("-fg");
-
-  return tokens.find(isForeground);
-}
-
-function isDefined(token: string | undefined): token is string {
-  return token !== undefined;
+function isBadgeToneToken(token: string): boolean {
+  return (
+    token.startsWith("bg-badge-") ||
+    (token.startsWith("text-badge-") && token.endsWith("-fg"))
+  );
 }
 
 export function expectedBadgeTonesByGroup(
@@ -155,23 +138,9 @@ export function expectedBadgeTonesByGroup(
 }
 
 function toExpectedTonesForGroup(group: SkillGroup): string[] {
-  const toTone = () => expectedToneForGroupId(group.id);
+  const toTone = () => toToneClasses(expectedToneByGroupId[group.id]);
 
   return group.skills.map(toTone);
-}
-
-function expectedToneForGroupId(groupId: string): string {
-  if (!isExpectedToneGroupId(groupId)) {
-    throw new Error(`Unknown skill group id: ${groupId}`);
-  }
-
-  return expectedToneByGroupId[groupId];
-}
-
-function isExpectedToneGroupId(
-  groupId: string,
-): groupId is ExpectedToneGroupId {
-  return Object.hasOwn(expectedToneByGroupId, groupId);
 }
 
 export function everyBadgeListWraps(
