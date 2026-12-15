@@ -1,9 +1,10 @@
-import { render } from "@testing-library/react";
+import { render, within } from "@testing-library/react";
 
 import { AdditionalList } from "@/components/additional/additional-list";
 
 import type {
   AdditionalEntry,
+  LanguagesEntry,
   VolunteerEntry,
 } from "@/types/domain/additional-entry";
 
@@ -27,6 +28,16 @@ export const libraryVolunteerFixture: VolunteerEntry = {
   summary: "Ran weekly reading circles for early readers.",
 };
 
+export const languagesFixture: LanguagesEntry = {
+  id: "spoken-languages",
+  label: "Languages",
+  languages: [
+    { locale: "en", name: "English" },
+    { locale: "pt", name: "Português" },
+    { locale: "fr", name: "Français" },
+  ],
+};
+
 export function renderAdditionalList(
   entries: readonly AdditionalEntry[] = [volunteerFixture],
 ) {
@@ -44,4 +55,20 @@ export function renderedProse(container: HTMLElement): string[] {
 
 export function expectedProse(entry: VolunteerEntry): string {
   return `${entry.title}, ${entry.organization}. ${entry.summary}`;
+}
+
+export function chipLabels(container: HTMLElement): string[] {
+  const toLabel = (chip: Element) => chip.textContent ?? "";
+  const chipList = container.querySelector("ul ul");
+
+  return chipList === null
+    ? []
+    : [...chipList.querySelectorAll(":scope > li")].map(toLabel);
+}
+
+export function hasInteractiveControls(container: HTMLElement): boolean {
+  return (
+    within(container).queryByRole("button") !== null ||
+    within(container).queryByRole("link") !== null
+  );
 }

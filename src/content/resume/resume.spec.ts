@@ -12,6 +12,7 @@ import {
   entryIdsWithoutHttpsUrl,
   entryIdsWithoutVisibleBullets,
   isHttpsUrlWithHost,
+  namedLanguageLocales,
   projectIds,
   skillGroupIdsWithBlankLabels,
   skillGroupIdsWithBlankSkills,
@@ -95,6 +96,10 @@ describe("resume content", () => {
 
   it("ends every volunteer entry on or after its start", () => {
     expect(volunteerIdsEndingBeforeStart()).toEqual([]);
+  });
+
+  it("names every spoken language under its locale", () => {
+    expect(namedLanguageLocales()).toEqual(["en", "pt", "fr"]);
   });
 
   it("includes at least one skill group", () => {

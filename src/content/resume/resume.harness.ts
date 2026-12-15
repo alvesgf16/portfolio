@@ -4,6 +4,7 @@ import { formatMonth } from "@/lib/format-month";
 
 import {
   AdditionalEntry,
+  LanguagesEntry,
   VolunteerEntry,
 } from "@/types/domain/additional-entry";
 import { EducationEntry } from "@/types/domain/education-entry";
@@ -119,7 +120,30 @@ export function volunteerIdsEndingBeforeStart(): string[] {
 }
 
 function volunteerEntries(): readonly VolunteerEntry[] {
-  return resume.additional;
+  return resume.additional.filter(isVolunteerEntry);
+}
+
+function isVolunteerEntry(entry: AdditionalEntry): entry is VolunteerEntry {
+  return "organization" in entry;
+}
+
+export function namedLanguageLocales(): string[] {
+  const toLocales = (entry: LanguagesEntry) =>
+    entry.languages.filter(hasName).map(toLocale);
+
+  return resume.additional.filter(isLanguagesEntry).flatMap(toLocales);
+}
+
+function isLanguagesEntry(entry: AdditionalEntry): entry is LanguagesEntry {
+  return "languages" in entry;
+}
+
+function hasName(language: LanguagesEntry["languages"][number]): boolean {
+  return language.name.trim() !== "";
+}
+
+function toLocale(language: LanguagesEntry["languages"][number]): string {
+  return language.locale;
 }
 
 export function duplicateSkillGroupIds(): string[] {

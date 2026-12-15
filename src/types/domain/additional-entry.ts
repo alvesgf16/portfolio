@@ -11,4 +11,17 @@ export type VolunteerEntry = {
   summary: string;
 };
 
-export type AdditionalEntry = VolunteerEntry;
+export type SpokenLanguage = {
+  /** BCP 47 language tag, e.g. `pt`. */
+  locale: string;
+  /** The language's name in that language, e.g. `Português`. */
+  name: string;
+};
+
+export type LanguagesEntry = {
+  id: string;
+  label: string;
+  languages: readonly SpokenLanguage[];
+};
+
+export type AdditionalEntry = VolunteerEntry | LanguagesEntry;

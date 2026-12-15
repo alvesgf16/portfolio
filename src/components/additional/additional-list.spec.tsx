@@ -2,7 +2,10 @@ import { within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
+  chipLabels,
   expectedProse,
+  hasInteractiveControls,
+  languagesFixture,
   libraryVolunteerFixture,
   renderAdditionalList,
   renderedProse,
@@ -59,9 +62,30 @@ describe("AdditionalList", () => {
   });
 
   it("renders no buttons or links", () => {
-    const container = renderAdditionalList();
+    const container = renderAdditionalList([
+      volunteerFixture,
+      languagesFixture,
+    ]);
 
-    expect(within(container).queryByRole("button")).toBeNull();
-    expect(within(container).queryByRole("link")).toBeNull();
+    expect(hasInteractiveControls(container)).toBe(false);
+  });
+
+  it("renders a quiet chip for each spoken language name", () => {
+    const container = renderAdditionalList([languagesFixture]);
+
+    expect(chipLabels(container)).toEqual(["English", "Português", "Français"]);
+  });
+
+  it("renders volunteer and languages rows together in content order", () => {
+    const container = renderAdditionalList([
+      volunteerFixture,
+      languagesFixture,
+    ]);
+
+    expect(renderedProse(container)).toEqual([expectedProse(volunteerFixture)]);
+    expect(
+      within(container).getByRole("heading", { name: languagesFixture.label }),
+    ).toBeInTheDocument();
+    expect(chipLabels(container)).toEqual(["English", "Português", "Français"]);
   });
 });
