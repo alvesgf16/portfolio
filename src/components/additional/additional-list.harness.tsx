@@ -9,6 +9,7 @@ import type {
 } from "@/types/domain/additional-entry";
 
 export const volunteerFixture: VolunteerEntry = {
+  kind: "volunteer",
   id: "springfield-shelter",
   label: "Volunteer",
   title: "Adoption Desk Volunteer",
@@ -19,6 +20,7 @@ export const volunteerFixture: VolunteerEntry = {
 };
 
 export const libraryVolunteerFixture: VolunteerEntry = {
+  kind: "volunteer",
   id: "shelbyville-library",
   label: "Volunteer",
   title: "Reading Program Volunteer",
@@ -29,6 +31,7 @@ export const libraryVolunteerFixture: VolunteerEntry = {
 };
 
 export const languagesFixture: LanguagesEntry = {
+  kind: "languages",
   id: "spoken-languages",
   label: "Languages",
   languages: [
@@ -81,7 +84,14 @@ export function volunteerWithLanguagesFixture(): AdditionalEntry {
   return {
     ...volunteerFixture,
     languages: languagesFixture.languages,
-  };
+  } as AdditionalEntry;
+}
+
+export function languagesWithOrganizationFixture(): AdditionalEntry {
+  return {
+    ...languagesFixture,
+    organization: "Unused Organization",
+  } as AdditionalEntry;
 }
 
 export function hasInteractiveControls(container: HTMLElement): boolean {

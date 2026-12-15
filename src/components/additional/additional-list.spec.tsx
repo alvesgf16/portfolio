@@ -6,6 +6,7 @@ import {
   expectedProse,
   hasInteractiveControls,
   languagesFixture,
+  languagesWithOrganizationFixture,
   libraryVolunteerFixture,
   renderAdditionalList,
   renderedProse,
@@ -98,5 +99,15 @@ describe("AdditionalList", () => {
     expect(rowLabels(container)).toEqual([volunteerFixture.label]);
     expect(renderedProse(container)).toEqual([expectedProse(volunteerFixture)]);
     expect(chipLabels(container)).toEqual([]);
+  });
+
+  it("keeps a languages entry with an organization field on the languages row", () => {
+    const container = renderAdditionalList([
+      languagesWithOrganizationFixture(),
+    ]);
+
+    expect(rowLabels(container)).toEqual([languagesFixture.label]);
+    expect(renderedProse(container)).toEqual([]);
+    expect(chipLabels(container)).toEqual(["English", "Português", "Français"]);
   });
 });

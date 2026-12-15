@@ -124,7 +124,7 @@ function volunteerEntries(): readonly VolunteerEntry[] {
 }
 
 function isVolunteerEntry(entry: AdditionalEntry): entry is VolunteerEntry {
-  return "organization" in entry;
+  return entry.kind === "volunteer";
 }
 
 export function namedLanguageLocales(): string[] {
@@ -138,7 +138,7 @@ function languageEntries(): readonly LanguagesEntry[] {
 }
 
 function isLanguagesEntry(entry: AdditionalEntry): entry is LanguagesEntry {
-  return !isVolunteerEntry(entry);
+  return entry.kind === "languages";
 }
 
 function toLanguageId(language: LanguagesEntry["languages"][number]): string {
@@ -185,6 +185,25 @@ function hasBlankLocale(entry: LanguagesEntry): boolean {
     language.locale.trim() === "";
 
   return entry.languages.some(isBlank);
+}
+
+export function languageEntryIdsWithInvalidLocales(): string[] {
+  return idsFor(languageEntries().filter(hasInvalidLocale));
+}
+
+function hasInvalidLocale(entry: LanguagesEntry): boolean {
+  const isInvalid = (language: LanguagesEntry["languages"][number]) =>
+    !isCanonicalLocale(language.locale);
+
+  return entry.languages.some(isInvalid);
+}
+
+export function isCanonicalLocale(tag: string): boolean {
+  try {
+    return new Intl.Locale(tag).toString() === tag;
+  } catch {
+    return false;
+  }
 }
 
 export function languageEntryIdsWithBlankLanguageIds(): string[] {

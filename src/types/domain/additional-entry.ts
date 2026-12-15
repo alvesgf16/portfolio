@@ -1,6 +1,7 @@
 import type { YearMonth } from "@/types/domain/year-month";
 
 export type VolunteerEntry = {
+  kind: "volunteer";
   id: string;
   label: string;
   title: string;
@@ -21,6 +22,7 @@ export type SpokenLanguage = {
 };
 
 export type LanguagesEntry = {
+  kind: "languages";
   id: string;
   label: string;
   languages: readonly SpokenLanguage[];

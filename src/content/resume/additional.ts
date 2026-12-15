@@ -2,6 +2,7 @@ import type { AdditionalEntry } from "@/types/domain/additional-entry";
 
 export const additional: readonly AdditionalEntry[] = [
   {
+    kind: "volunteer",
     id: "zoo-volunteer",
     label: "Volunteer",
     title: "Visitor Experience Volunteer",
@@ -12,6 +13,7 @@ export const additional: readonly AdditionalEntry[] = [
       "Guest engagement and safe visitor operations supporting the zoo experience.",
   },
   {
+    kind: "languages",
     id: "spoken-languages",
     label: "Languages",
     languages: [
