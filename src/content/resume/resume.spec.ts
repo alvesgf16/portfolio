@@ -24,6 +24,7 @@ import {
   skillGroupIdsWithBlankLabels,
   skillGroupIdsWithBlankSkills,
   skillGroupIdsWithDuplicateSkills,
+  skillGroupIdsWithoutBadgeTone,
   skillGroupIdsWithoutSkills,
   skillGroupIdsWithUnknownEvidence,
   unformattableDates,
@@ -165,5 +166,9 @@ describe("resume content", () => {
 
   it("points every skill group at known experience or project evidence", () => {
     expect(skillGroupIdsWithUnknownEvidence()).toEqual([]);
+  });
+
+  it("gives every skill group a badge-tone id", () => {
+    expect(skillGroupIdsWithoutBadgeTone()).toEqual([]);
   });
 });

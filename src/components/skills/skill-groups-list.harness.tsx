@@ -2,12 +2,41 @@ import { render } from "@testing-library/react";
 
 import { SkillGroupsList } from "@/components/skills/skill-groups-list";
 
-import type { SkillGroup } from "@/types/domain/skill-group";
+import type { SkillGroup, SkillGroupId } from "@/types/domain/skill-group";
+
+const expectedToneByGroupId: Record<SkillGroupId, string> = {
+  languages: "bg-badge-languages text-badge-languages-fg",
+  "front-end": "bg-badge-frontend text-badge-frontend-fg",
+  "back-end-data": "bg-badge-backend text-badge-backend-fg",
+  "platforms-tools": "bg-badge-platforms text-badge-platforms-fg",
+  practices: "bg-badge-practices text-badge-practices-fg",
+};
 
 export const languagesFixture: SkillGroup = {
   id: "languages",
   label: "Languages",
   skills: ["TypeScript", "JavaScript"],
+  evidenceIds: ["neo", "scuba"],
+};
+
+const frontEndFixture: SkillGroup = {
+  id: "front-end",
+  label: "Front-end",
+  skills: ["React", "Next.js"],
+  evidenceIds: ["neo", "scuba"],
+};
+
+const backEndDataFixture: SkillGroup = {
+  id: "back-end-data",
+  label: "Back-end & data",
+  skills: ["Node.js", "Express"],
+  evidenceIds: ["scuba", "neo"],
+};
+
+const platformsToolsFixture: SkillGroup = {
+  id: "platforms-tools",
+  label: "Platforms & tools",
+  skills: ["Git", "Docker"],
   evidenceIds: ["neo", "scuba"],
 };
 
@@ -17,6 +46,21 @@ export const practicesFixture: SkillGroup = {
   skills: ["Code reviews", "Debugging"],
   evidenceIds: ["neo"],
 };
+
+export const unknownGroupFixture = {
+  id: "unknown-group",
+  label: "Unknown",
+  skills: ["Mystery"],
+  evidenceIds: [],
+} as unknown as SkillGroup;
+
+export const allGroupFixtures: readonly SkillGroup[] = [
+  languagesFixture,
+  frontEndFixture,
+  backEndDataFixture,
+  platformsToolsFixture,
+  practicesFixture,
+];
 
 export function renderSkillGroupsList(
   groups: readonly SkillGroup[] = [languagesFixture],
@@ -37,4 +81,84 @@ export function renderedBadgesInFirstGroup(container: HTMLElement): string[] {
   const toText = (badge: Element) => badge.textContent ?? "";
 
   return [...(firstGroup?.querySelectorAll("ul > li") ?? [])].map(toText);
+}
+
+export function badgeTonesByGroup(
+  container: HTMLElement,
+  groups: readonly SkillGroup[],
+): string[][] {
+  const toBadgeTones = ({ label }: SkillGroup) =>
+    badgeClassNamesForGroup(container, label).map(toToneClasses);
+
+  return groups.map(toBadgeTones);
+}
+
+function badgeClassNamesForGroup(
+  container: HTMLElement,
+  groupLabel: string,
+): string[] {
+  const group = groupRowByLabel(container, groupLabel);
+  const toClassName = (badge: Element) => badge.className;
+
+  return [...group.querySelectorAll("ul > li")].map(toClassName);
+}
+
+function groupRowByLabel(container: HTMLElement, groupLabel: string): Element {
+  const rows = container.querySelectorAll(":scope > ul > li");
+  const matchesLabel = (row: Element) =>
+    row.querySelector("h3")?.textContent === groupLabel;
+  const matchingRow = [...rows].find(matchesLabel);
+
+  if (matchingRow === undefined) {
+    throw new Error(`Missing skill group row: ${groupLabel}`);
+  }
+
+  return matchingRow;
+}
+
+function toToneClasses(className: string): string {
+  return classTokens(className).filter(isBadgeToneToken).sort().join(" ");
+}
+
+function classTokens(className: string): string[] {
+  return className.split(/\s+/).filter(Boolean);
+}
+
+function isBadgeToneToken(token: string): boolean {
+  return (
+    token.startsWith("bg-badge-") ||
+    (token.startsWith("text-badge-") && token.endsWith("-fg"))
+  );
+}
+
+export function expectedBadgeTonesByGroup(
+  groups: readonly SkillGroup[],
+): string[][] {
+  return groups.map(toExpectedTonesForGroup);
+}
+
+function toExpectedTonesForGroup(group: SkillGroup): string[] {
+  const toTone = () => toToneClasses(expectedToneByGroupId[group.id]);
+
+  return group.skills.map(toTone);
+}
+
+export function everyBadgeListWraps(
+  container: HTMLElement,
+  groups: readonly SkillGroup[],
+): boolean {
+  const wraps = (group: SkillGroup) =>
+    badgeListClassNameForGroup(container, group.label).includes("flex-wrap");
+
+  return groups.every(wraps);
+}
+
+function badgeListClassNameForGroup(
+  container: HTMLElement,
+  groupLabel: string,
+): string {
+  const group = groupRowByLabel(container, groupLabel);
+  const badgeList = group.querySelector("ul");
+
+  return badgeList?.className ?? "";
 }
