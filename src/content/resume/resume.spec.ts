@@ -80,7 +80,7 @@ describe("resume content", () => {
     expect(entryIdsWithoutVisibleBullets()).toEqual([]);
   });
 
-  it("gives every visible bullet an id unique within its entry", () => {
+  it("gives every experience and project bullet an id unique within its entry", () => {
     expect(entryIdsWithDuplicateBulletIds()).toEqual([]);
   });
 

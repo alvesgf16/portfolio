@@ -12,4 +12,5 @@ export type ExperienceEntry = {
   end: YearMonth | null;
   technologies: readonly string[];
   visibleBullets: readonly ExperienceBullet[];
+  expandedBullets: readonly ExperienceBullet[];
 };

@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render, within } from "@testing-library/react";
 
 import { ExperienceTimeline } from "@/components/experience/experience-timeline";
 import {
@@ -23,6 +23,18 @@ export const experienceFixture: ExperienceEntry = {
     {
       id: "checkout-flow",
       text: "Shipped the checkout flow used by every customer",
+    },
+  ],
+  expandedBullets: [],
+};
+
+export const expandableFixture: ExperienceEntry = {
+  ...experienceFixture,
+  id: "expandable",
+  expandedBullets: [
+    {
+      id: "platform-migration",
+      text: "Led the platform migration that cut release time in half",
     },
   ],
 };
@@ -64,13 +76,45 @@ export function renderedDatetimes(container: HTMLElement) {
 export function expectedBulletTexts(
   entries: readonly ExperienceEntry[],
 ): string[] {
-  return [...entries].sort(byMostRecentStart).flatMap(toBulletTexts);
+  return [...entries].sort(byMostRecentStart).flatMap(toVisibleBulletTexts);
 }
 
 function byMostRecentStart(earlier: ExperienceEntry, later: ExperienceEntry) {
   return later.start.localeCompare(earlier.start);
 }
 
-function toBulletTexts(entry: ExperienceEntry): string[] {
+function toVisibleBulletTexts(entry: ExperienceEntry): string[] {
   return bulletTextsFrom(entry.visibleBullets);
+}
+
+export function expectedExpandedBulletTexts(entry: ExperienceEntry): string[] {
+  return bulletTextsFrom(entry.expandedBullets);
+}
+
+export function moreControl(container: HTMLElement) {
+  return within(container).queryByRole("button", { name: "More" });
+}
+
+export function lessControl(container: HTMLElement) {
+  return within(container).queryByRole("button", { name: "Less" });
+}
+
+export function activateMore(container: HTMLElement) {
+  const control = moreControl(container);
+
+  if (control === null) {
+    throw new Error("Expected a More control");
+  }
+
+  fireEvent.click(control);
+}
+
+export function activateLess(container: HTMLElement) {
+  const control = lessControl(container);
+
+  if (control === null) {
+    throw new Error("Expected a Less control");
+  }
+
+  fireEvent.click(control);
 }

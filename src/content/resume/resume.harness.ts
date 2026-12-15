@@ -74,14 +74,26 @@ export function entryIdsWithoutVisibleBullets(): string[] {
 }
 
 export function entryIdsWithDuplicateBulletIds(): string[] {
-  const hasDuplicateBulletIds = (entry: DatedEntry) => {
-    const toBulletId = (bullet: ExperienceBullet) => bullet.id;
-    const bulletIds = entry.visibleBullets.map(toBulletId);
+  return [
+    ...idsFor(resume.experience.filter(hasDuplicateExperienceBulletIds)),
+    ...idsFor(resume.projects.filter(hasDuplicateProjectBulletIds)),
+  ];
+}
 
-    return new Set(bulletIds).size !== bulletIds.length;
-  };
+function hasDuplicateExperienceBulletIds(entry: ExperienceEntry): boolean {
+  const toBulletId = (bullet: ExperienceBullet) => bullet.id;
+  const bulletIds = [...entry.visibleBullets, ...entry.expandedBullets].map(
+    toBulletId,
+  );
 
-  return idsFor(datedEntries.filter(hasDuplicateBulletIds));
+  return new Set(bulletIds).size !== bulletIds.length;
+}
+
+function hasDuplicateProjectBulletIds(entry: ProjectEntry): boolean {
+  const toBulletId = (bullet: ExperienceBullet) => bullet.id;
+  const bulletIds = entry.visibleBullets.map(toBulletId);
+
+  return new Set(bulletIds).size !== bulletIds.length;
 }
 
 export function projectIds(): string[] {
