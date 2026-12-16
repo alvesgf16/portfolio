@@ -7,15 +7,24 @@ export function renderedBulletTexts(container: HTMLElement): string[] {
 }
 
 function bulletListsIn(container: HTMLElement): HTMLElement[] {
-  return [...container.querySelectorAll("ul")].filter(isHTMLElement);
+  return [...container.querySelectorAll("ul")]
+    .filter(isHTMLElement)
+    .filter(isAccessible);
 }
 
 function isHTMLElement(element: Element): element is HTMLElement {
   return element instanceof HTMLElement;
 }
 
+function isAccessible(element: HTMLElement): boolean {
+  return !isInaccessible(element);
+}
+
 function toListItemTexts(list: HTMLElement): string[] {
-  return within(list).queryAllByRole("listitem").map(toVisibleOwnedText);
+  return within(list)
+    .queryAllByRole("listitem")
+    .filter(isAccessible)
+    .map(toVisibleOwnedText);
 }
 
 export function bulletTextsFrom(

@@ -33,6 +33,7 @@ export const experience: readonly ExperienceEntry[] = [
         text: "Assisted with integrating third-party platforms supporting marketing campaigns and business intelligence, contributing to targeted customer communications and product behaviour measurement that helped grow Neo’s active user base by 20%",
       },
     ],
+    // Disclosure wiring only — production expanded details are added later.
     expandedBullets: [],
   },
 ];

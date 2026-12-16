@@ -155,8 +155,6 @@ describe("ExperienceTimeline", () => {
 
     activateMore(container);
 
-    expect(
-      within(container).getByText("React · TypeScript"),
-    ).toBeInTheDocument();
+    expect(within(container).getByText("React · TypeScript")).toBeVisible();
   });
 });
