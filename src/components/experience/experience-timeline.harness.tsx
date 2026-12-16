@@ -1,4 +1,5 @@
 import { fireEvent, render, within } from "@testing-library/react";
+import { expect } from "vitest";
 
 import { ExperienceTimeline } from "@/components/experience/experience-timeline";
 import {
@@ -89,6 +90,45 @@ function toVisibleBulletTexts(entry: ExperienceEntry): string[] {
 
 export function expectedExpandedBulletTexts(entry: ExperienceEntry): string[] {
   return bulletTextsFrom(entry.expandedBullets);
+}
+
+export function expectExpandedBulletsHidden(
+  container: HTMLElement,
+  entry: ExperienceEntry,
+) {
+  forEachExpandedBullet(container, entry, expectElementHidden);
+}
+
+export function expectExpandedBulletsVisible(
+  container: HTMLElement,
+  entry: ExperienceEntry,
+) {
+  forEachExpandedBullet(container, entry, expectElementVisible);
+}
+
+function forEachExpandedBullet(
+  container: HTMLElement,
+  entry: ExperienceEntry,
+  assertElement: (element: HTMLElement) => void,
+) {
+  expandedBulletElements(container, entry).forEach(assertElement);
+}
+
+function expandedBulletElements(
+  container: HTMLElement,
+  entry: ExperienceEntry,
+) {
+  const toElement = (text: string) => within(container).getByText(text);
+
+  return expectedExpandedBulletTexts(entry).map(toElement);
+}
+
+function expectElementHidden(element: HTMLElement) {
+  expect(element).not.toBeVisible();
+}
+
+function expectElementVisible(element: HTMLElement) {
+  expect(element).toBeVisible();
 }
 
 export function moreControl(container: HTMLElement) {

@@ -16,6 +16,7 @@ describe("Disclosure", () => {
 
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(isPanelInaccessible(container)).toBe(true);
+    expect(expandedPanel(container)).not.toBeVisible();
   });
 
   it("expands the panel when More is activated", () => {
@@ -24,7 +25,7 @@ describe("Disclosure", () => {
     toggleDisclosure(container);
 
     expect(isPanelInaccessible(container)).toBe(false);
-    expect(expandedPanel(container)).toBeInTheDocument();
+    expect(expandedPanel(container)).toBeVisible();
     expect(disclosureToggle(container, "Less")).toHaveAttribute(
       "aria-expanded",
       "true",
@@ -38,6 +39,7 @@ describe("Disclosure", () => {
     toggleDisclosure(container);
 
     expect(isPanelInaccessible(container)).toBe(true);
+    expect(expandedPanel(container)).not.toBeVisible();
     expect(disclosureToggle(container, "More")).toHaveAttribute(
       "aria-expanded",
       "false",

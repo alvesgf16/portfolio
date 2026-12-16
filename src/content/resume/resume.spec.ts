@@ -4,6 +4,7 @@ import { resume } from "@/content/resume/resume";
 import {
   duplicateAdditionalIds,
   duplicateEducationIds,
+  duplicateExperienceIds,
   duplicateSkillGroupIds,
   educationIdsEndingBeforeStart,
   educationIdsWithBlankNames,
@@ -70,6 +71,10 @@ describe("resume content", () => {
 
   it("includes at least one experience entry", () => {
     expect(resume.experience.length).toBeGreaterThan(0);
+  });
+
+  it("gives every experience entry a unique id", () => {
+    expect(duplicateExperienceIds()).toEqual([]);
   });
 
   it("links every experience and project entry over https", () => {

@@ -65,7 +65,12 @@ function DisclosurePanel({ expanded, children }: DisclosurePanelProps) {
       aria-hidden={!expanded}
       inert={!expanded}
     >
-      <div className="overflow-hidden">{children}</div>
+      <div
+        className="overflow-hidden"
+        style={{ visibility: expanded ? "visible" : "hidden" }}
+      >
+        {children}
+      </div>
     </div>
   );
 }

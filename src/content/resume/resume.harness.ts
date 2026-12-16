@@ -112,6 +112,10 @@ export function educationIdsEndingBeforeStart(): string[] {
   return idsFor(resume.education.filter(endsBeforeStart));
 }
 
+export function duplicateExperienceIds(): string[] {
+  return repeatsIn(idsFor(resume.experience));
+}
+
 export function duplicateEducationIds(): string[] {
   return repeatsIn(idsFor(resume.education));
 }

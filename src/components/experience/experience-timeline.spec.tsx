@@ -7,6 +7,8 @@ import {
   expandableFixture,
   expectedBulletTexts,
   expectedExpandedBulletTexts,
+  expectExpandedBulletsHidden,
+  expectExpandedBulletsVisible,
   experienceFixture,
   globexFixture,
   initechFixture,
@@ -124,6 +126,7 @@ describe("ExperienceTimeline", () => {
     expect(renderedBulletTexts(container)).toEqual(
       expectedBulletTexts([expandableFixture]),
     );
+    expectExpandedBulletsHidden(container, expandableFixture);
   });
 
   it("reveals expanded bullets after More is activated", () => {
@@ -136,6 +139,7 @@ describe("ExperienceTimeline", () => {
       ...expectedBulletTexts([expandableFixture]),
       ...expectedExpandedBulletTexts(expandableFixture),
     ]);
+    expectExpandedBulletsVisible(container, expandableFixture);
   });
 
   it("hides expanded bullets again after Less is activated", () => {
@@ -148,6 +152,7 @@ describe("ExperienceTimeline", () => {
     expect(renderedBulletTexts(container)).toEqual(
       expectedBulletTexts([expandableFixture]),
     );
+    expectExpandedBulletsHidden(container, expandableFixture);
   });
 
   it("keeps the tech line visible while expanded", () => {
