@@ -18,6 +18,7 @@ import {
   renderedBulletTexts,
   renderedDatetimes,
   renderExperienceTimeline,
+  toggleButton,
 } from "@/components/experience/experience-timeline.harness";
 
 describe("ExperienceTimeline", () => {
@@ -113,10 +114,10 @@ describe("ExperienceTimeline", () => {
     );
   });
 
-  it("omits More when there are no expanded bullets", () => {
+  it("omits a toggle when there are no expanded bullets", () => {
     const container = renderExperienceTimeline([experienceFixture]);
 
-    expect(moreControl(container)).toBeNull();
+    expect(toggleButton(container)).toBeNull();
   });
 
   it("keeps only visible bullets until More is activated", () => {

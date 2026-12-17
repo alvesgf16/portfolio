@@ -131,6 +131,10 @@ function expectElementVisible(element: HTMLElement) {
   expect(element).toBeVisible();
 }
 
+export function toggleButton(container: HTMLElement) {
+  return within(container).queryByRole("button");
+}
+
 export function moreControl(container: HTMLElement) {
   return within(container).queryByRole("button", { name: "More" });
 }
