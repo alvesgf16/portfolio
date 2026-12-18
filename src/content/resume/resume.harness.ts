@@ -113,10 +113,11 @@ function hasDuplicateProjectBulletIds(entry: ProjectEntry): boolean {
   return new Set(bulletIds).size !== bulletIds.length;
 }
 
-export function neoExpandedBulletCount(): number {
-  const neo = resume.experience.find(isNeoExperience);
+export function neoExpandedBulletCounts(): number[] {
+  const toExpandedBulletCount = (entry: ExperienceEntry) =>
+    entry.expandedBullets.length;
 
-  return neo?.expandedBullets.length ?? 0;
+  return resume.experience.filter(isNeoExperience).map(toExpandedBulletCount);
 }
 
 function isNeoExperience(entry: ExperienceEntry): boolean {

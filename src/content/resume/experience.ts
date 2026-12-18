@@ -44,7 +44,7 @@ export const experience: readonly ExperienceEntry[] = [
       },
       {
         id: "neo-advance",
-        text: "Contributed to the development of Neo Advance, Neo’s upcoming overdraft/cash-advance product, working with cross-functional teams to support the implementation of a new financial product",
+        text: "Contributed to the development of Neo Advance, Neo’s overdraft/cash-advance product, working with cross-functional teams to support the implementation of a new financial product",
       },
       {
         id: "neo-ai-review-workflow",
