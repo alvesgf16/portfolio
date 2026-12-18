@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+
+import { type SkillLogo, skillLogoFor } from "@/lib/skill-logo";
 
 import type { SkillGroup, SkillGroupId } from "@/types/domain/skill-group";
 import { skillGroupIds } from "@/types/domain/skill-group";
@@ -18,6 +20,15 @@ type SkillGroupRowProps = {
 type BadgeProps = {
   skill: string;
   toneClassName: string;
+};
+
+type BadgeItemProps = {
+  toneClassName: string;
+  children: ReactNode;
+};
+
+type SkillLogoIconProps = {
+  logo: SkillLogo;
 };
 
 const skillBadgeToneByGroupId: Record<SkillGroupId, string> = {
@@ -69,9 +80,38 @@ function isSkillGroupId(groupId: string): groupId is SkillGroupId {
 }
 
 function Badge({ skill, toneClassName }: BadgeProps) {
+  const logo = skillLogoFor(skill);
+
   return (
-    <li className={`${toneClassName} text-small list-none px-2 py-0.5`}>
+    <BadgeItem toneClassName={toneClassName}>
+      {logo && <SkillLogoIcon logo={logo} />}
       {skill}
+    </BadgeItem>
+  );
+}
+
+function BadgeItem({ toneClassName, children }: BadgeItemProps) {
+  return (
+    <li
+      className={`${toneClassName} text-small group inline-flex list-none items-center gap-1.5 px-2 py-0.5`}
+    >
+      {children}
     </li>
+  );
+}
+
+function SkillLogoIcon({ logo }: SkillLogoIconProps) {
+  const brandColorStyle = { "--brand-color": logo.brandColor } as CSSProperties;
+
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 24 24"
+      style={brandColorStyle}
+      className="size-3.5 shrink-0 fill-current transition-colors group-hover:text-(--brand-color) motion-reduce:transition-none"
+    >
+      <path d={logo.svgPath} />
+    </svg>
   );
 }
