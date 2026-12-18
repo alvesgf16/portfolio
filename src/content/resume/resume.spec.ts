@@ -4,6 +4,8 @@ import { resume } from "@/content/resume/resume";
 import {
   duplicateAdditionalIds,
   duplicateEducationIds,
+  duplicateExpandedBulletIdFixture,
+  duplicateExperienceIds,
   duplicateSkillGroupIds,
   educationIdsEndingBeforeStart,
   educationIdsWithBlankNames,
@@ -11,6 +13,7 @@ import {
   entryIdsWithDuplicateBulletIds,
   entryIdsWithoutHttpsUrl,
   entryIdsWithoutVisibleBullets,
+  hasDuplicateExperienceBulletIds,
   isCanonicalLocale,
   isHttpsUrlWithHost,
   languageEntryIdsWithBlankLanguageIds,
@@ -72,6 +75,10 @@ describe("resume content", () => {
     expect(resume.experience.length).toBeGreaterThan(0);
   });
 
+  it("gives every experience entry a unique id", () => {
+    expect(duplicateExperienceIds()).toEqual([]);
+  });
+
   it("links every experience and project entry over https", () => {
     expect(entryIdsWithoutHttpsUrl()).toEqual([]);
   });
@@ -80,8 +87,14 @@ describe("resume content", () => {
     expect(entryIdsWithoutVisibleBullets()).toEqual([]);
   });
 
-  it("gives every visible bullet an id unique within its entry", () => {
+  it("gives every experience and project bullet an id unique within its entry", () => {
     expect(entryIdsWithDuplicateBulletIds()).toEqual([]);
+  });
+
+  it("flags an expanded bullet that repeats a visible bullet id", () => {
+    expect(
+      hasDuplicateExperienceBulletIds(duplicateExpandedBulletIdFixture),
+    ).toBe(true);
   });
 
   it("selects a project that exists in the projects list", () => {

@@ -2,14 +2,23 @@ import { within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
+  activateLess,
+  activateMore,
+  expandableFixture,
   expectedBulletTexts,
+  expectedExpandedBulletTexts,
+  expectExpandedBulletsHidden,
+  expectExpandedBulletsVisible,
   experienceFixture,
   globexFixture,
   initechFixture,
+  lessControl,
+  moreControl,
   ongoingFixture,
   renderedBulletTexts,
   renderedDatetimes,
   renderExperienceTimeline,
+  toggleButton,
 } from "@/components/experience/experience-timeline.harness";
 
 describe("ExperienceTimeline", () => {
@@ -103,5 +112,55 @@ describe("ExperienceTimeline", () => {
     expect(renderedBulletTexts(container)).toEqual(
       expectedBulletTexts(entries),
     );
+  });
+
+  it("omits a toggle when there are no expanded bullets", () => {
+    const container = renderExperienceTimeline([experienceFixture]);
+
+    expect(toggleButton(container)).toBeNull();
+  });
+
+  it("keeps only visible bullets until More is activated", () => {
+    const container = renderExperienceTimeline([expandableFixture]);
+
+    expect(moreControl(container)).toBeInTheDocument();
+    expect(renderedBulletTexts(container)).toEqual(
+      expectedBulletTexts([expandableFixture]),
+    );
+    expectExpandedBulletsHidden(container, expandableFixture);
+  });
+
+  it("reveals expanded bullets after More is activated", () => {
+    const container = renderExperienceTimeline([expandableFixture]);
+
+    activateMore(container);
+
+    expect(lessControl(container)).toBeInTheDocument();
+    expect(renderedBulletTexts(container)).toEqual([
+      ...expectedBulletTexts([expandableFixture]),
+      ...expectedExpandedBulletTexts(expandableFixture),
+    ]);
+    expectExpandedBulletsVisible(container, expandableFixture);
+  });
+
+  it("hides expanded bullets again after Less is activated", () => {
+    const container = renderExperienceTimeline([expandableFixture]);
+
+    activateMore(container);
+    activateLess(container);
+
+    expect(moreControl(container)).toBeInTheDocument();
+    expect(renderedBulletTexts(container)).toEqual(
+      expectedBulletTexts([expandableFixture]),
+    );
+    expectExpandedBulletsHidden(container, expandableFixture);
+  });
+
+  it("keeps the tech line visible while expanded", () => {
+    const container = renderExperienceTimeline([expandableFixture]);
+
+    activateMore(container);
+
+    expect(within(container).getByText("React · TypeScript")).toBeVisible();
   });
 });

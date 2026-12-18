@@ -26,6 +26,21 @@ type IdentifiedEntry = Pick<
 
 const datedEntries = [...resume.experience, ...resume.projects];
 
+export const duplicateExpandedBulletIdFixture: ExperienceEntry = {
+  id: "duplicate-expanded",
+  company: "Acme Corp",
+  role: "Software Developer",
+  url: "https://acme.example.com/",
+  location: "Calgary, AB",
+  start: "2024-01",
+  end: "2024-12",
+  technologies: ["React"],
+  visibleBullets: [{ id: "checkout-flow", text: "Shipped the checkout flow" }],
+  expandedBullets: [
+    { id: "checkout-flow", text: "Led the checkout flow migration" },
+  ],
+};
+
 export function isHttpsUrlWithHost(value: string): boolean {
   return URL.canParse(value) && isHttpsWithHost(new URL(value));
 }
@@ -74,14 +89,28 @@ export function entryIdsWithoutVisibleBullets(): string[] {
 }
 
 export function entryIdsWithDuplicateBulletIds(): string[] {
-  const hasDuplicateBulletIds = (entry: DatedEntry) => {
-    const toBulletId = (bullet: ExperienceBullet) => bullet.id;
-    const bulletIds = entry.visibleBullets.map(toBulletId);
+  return [
+    ...idsFor(resume.experience.filter(hasDuplicateExperienceBulletIds)),
+    ...idsFor(resume.projects.filter(hasDuplicateProjectBulletIds)),
+  ];
+}
 
-    return new Set(bulletIds).size !== bulletIds.length;
-  };
+export function hasDuplicateExperienceBulletIds(
+  entry: ExperienceEntry,
+): boolean {
+  const toBulletId = (bullet: ExperienceBullet) => bullet.id;
+  const bulletIds = [...entry.visibleBullets, ...entry.expandedBullets].map(
+    toBulletId,
+  );
 
-  return idsFor(datedEntries.filter(hasDuplicateBulletIds));
+  return new Set(bulletIds).size !== bulletIds.length;
+}
+
+function hasDuplicateProjectBulletIds(entry: ProjectEntry): boolean {
+  const toBulletId = (bullet: ExperienceBullet) => bullet.id;
+  const bulletIds = entry.visibleBullets.map(toBulletId);
+
+  return new Set(bulletIds).size !== bulletIds.length;
 }
 
 export function projectIds(): string[] {
@@ -98,6 +127,10 @@ export function educationIdsWithBlankNames(): string[] {
 
 export function educationIdsEndingBeforeStart(): string[] {
   return idsFor(resume.education.filter(endsBeforeStart));
+}
+
+export function duplicateExperienceIds(): string[] {
+  return repeatsIn(idsFor(resume.experience));
 }
 
 export function duplicateEducationIds(): string[] {
