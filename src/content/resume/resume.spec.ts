@@ -23,6 +23,7 @@ import {
   languageEntryIdsWithDuplicateLocales,
   languageEntryIdsWithInvalidLocales,
   namedLanguageLocales,
+  neoExpandedBulletCounts,
   projectIds,
   skillGroupIdsWithBlankLabels,
   skillGroupIdsWithBlankSkills,
@@ -95,6 +96,13 @@ describe("resume content", () => {
     expect(
       hasDuplicateExperienceBulletIds(duplicateExpandedBulletIdFixture),
     ).toBe(true);
+  });
+
+  it("gives the single neo experience entry expanded bullets", () => {
+    const [onlyNeoCount, ...extraNeoCounts] = neoExpandedBulletCounts();
+
+    expect(extraNeoCounts).toEqual([]);
+    expect(onlyNeoCount).toBeGreaterThan(0);
   });
 
   it("selects a project that exists in the projects list", () => {
