@@ -26,6 +26,21 @@ type IdentifiedEntry = Pick<
 
 const datedEntries = [...resume.experience, ...resume.projects];
 
+export const duplicateExpandedBulletIdFixture: ExperienceEntry = {
+  id: "duplicate-expanded",
+  company: "Acme Corp",
+  role: "Software Developer",
+  url: "https://acme.example.com/",
+  location: "Calgary, AB",
+  start: "2024-01",
+  end: "2024-12",
+  technologies: ["React"],
+  visibleBullets: [{ id: "checkout-flow", text: "Shipped the checkout flow" }],
+  expandedBullets: [
+    { id: "checkout-flow", text: "Led the checkout flow migration" },
+  ],
+};
+
 export function isHttpsUrlWithHost(value: string): boolean {
   return URL.canParse(value) && isHttpsWithHost(new URL(value));
 }
@@ -80,7 +95,9 @@ export function entryIdsWithDuplicateBulletIds(): string[] {
   ];
 }
 
-function hasDuplicateExperienceBulletIds(entry: ExperienceEntry): boolean {
+export function hasDuplicateExperienceBulletIds(
+  entry: ExperienceEntry,
+): boolean {
   const toBulletId = (bullet: ExperienceBullet) => bullet.id;
   const bulletIds = [...entry.visibleBullets, ...entry.expandedBullets].map(
     toBulletId,
