@@ -13,7 +13,8 @@ import {
   entryIdsWithDuplicateBulletIds,
   entryIdsWithoutHttpsUrl,
   entryIdsWithoutVisibleBullets,
-  hasDuplicateExperienceBulletIds,
+  expandedBulletCountsFor,
+  hasDuplicateBulletIds,
   isCanonicalLocale,
   isHttpsUrlWithHost,
   languageEntryIdsWithBlankLanguageIds,
@@ -23,7 +24,6 @@ import {
   languageEntryIdsWithDuplicateLocales,
   languageEntryIdsWithInvalidLocales,
   namedLanguageLocales,
-  neoExpandedBulletCounts,
   projectIds,
   skillGroupIdsWithBlankLabels,
   skillGroupIdsWithBlankSkills,
@@ -93,16 +93,22 @@ describe("resume content", () => {
   });
 
   it("flags an expanded bullet that repeats a visible bullet id", () => {
-    expect(
-      hasDuplicateExperienceBulletIds(duplicateExpandedBulletIdFixture),
-    ).toBe(true);
+    expect(hasDuplicateBulletIds(duplicateExpandedBulletIdFixture)).toBe(true);
   });
 
   it("gives the single neo experience entry expanded bullets", () => {
-    const [onlyNeoCount, ...extraNeoCounts] = neoExpandedBulletCounts();
+    const [onlyNeoCount, ...extraNeoCounts] = expandedBulletCountsFor("neo");
 
     expect(extraNeoCounts).toEqual([]);
     expect(onlyNeoCount).toBeGreaterThan(0);
+  });
+
+  it("gives the single scuba project entry expanded bullets", () => {
+    const [onlyScubaCount, ...extraScubaCounts] =
+      expandedBulletCountsFor("scuba");
+
+    expect(extraScubaCounts).toEqual([]);
+    expect(onlyScubaCount).toBeGreaterThan(0);
   });
 
   it("selects a project that exists in the projects list", () => {

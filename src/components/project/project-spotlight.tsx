@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { BulletList } from "@/components/shared/bullet-list";
 import { DateRange } from "@/components/shared/date-range";
+import { ExpandedBullets } from "@/components/shared/expanded-bullets";
 import { ExternalLink } from "@/components/shared/external-link";
 import { TechnologyLine } from "@/components/shared/technology-line";
 
@@ -40,6 +41,7 @@ export function ProjectSpotlight({ project }: ProjectSpotlightProps) {
       <ProjectLink url={project.url} />
       <TechnologyLine technologies={project.technologies} />
       <BulletList bullets={project.visibleBullets} />
+      <ExpandedBullets bullets={project.expandedBullets} />
     </SpotlightPanel>
   );
 }

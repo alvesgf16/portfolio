@@ -2,11 +2,24 @@ import { within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
+  coreContentElements,
+  expandableProjectFixture,
   expectedBulletTexts,
+  expectedExpandedBulletTexts,
+  FIXTURE_TECHNOLOGY_LINE,
   projectFixture,
   renderedBulletTexts,
   renderProjectSpotlight,
 } from "@/components/project/project-spotlight.harness";
+import {
+  activateLess,
+  activateMore,
+  expectExpandedBulletsHidden,
+  expectExpandedBulletsVisible,
+  lessControl,
+  moreControl,
+  toggleButton,
+} from "@/components/shared/expanded-bullets.harness";
 
 describe("ProjectSpotlight", () => {
   it("renders the project name as a heading", () => {
@@ -56,7 +69,7 @@ describe("ProjectSpotlight", () => {
     const container = renderProjectSpotlight();
 
     expect(
-      within(container).getByText("React · TypeScript"),
+      within(container).getByText(FIXTURE_TECHNOLOGY_LINE),
     ).toBeInTheDocument();
   });
 
@@ -68,9 +81,72 @@ describe("ProjectSpotlight", () => {
     );
   });
 
-  it("renders no interactive expand control", () => {
-    const container = renderProjectSpotlight();
+  it("omits a toggle when there are no expanded bullets", () => {
+    const container = renderProjectSpotlight(projectFixture);
 
-    expect(within(container).queryByRole("button")).toBeNull();
+    expect(toggleButton(container)).toBeNull();
+  });
+
+  it("keeps only visible bullets until More is activated", () => {
+    const container = renderProjectSpotlight(expandableProjectFixture);
+
+    expect(moreControl(container)).toBeInTheDocument();
+    expect(renderedBulletTexts(container)).toEqual(
+      expectedBulletTexts(expandableProjectFixture),
+    );
+    expectExpandedBulletsHidden(
+      container,
+      expandableProjectFixture.expandedBullets,
+    );
+  });
+
+  it("keeps the name, summary, link, and tech line visible while collapsed", () => {
+    const container = renderProjectSpotlight(expandableProjectFixture);
+
+    coreContentElements(container).forEach((element) => {
+      expect(element).toBeVisible();
+    });
+  });
+
+  it("reveals expanded bullets after More is activated", () => {
+    const container = renderProjectSpotlight(expandableProjectFixture);
+
+    activateMore(container);
+
+    expect(lessControl(container)).toBeInTheDocument();
+    expect(renderedBulletTexts(container)).toEqual([
+      ...expectedBulletTexts(expandableProjectFixture),
+      ...expectedExpandedBulletTexts(expandableProjectFixture),
+    ]);
+    expectExpandedBulletsVisible(
+      container,
+      expandableProjectFixture.expandedBullets,
+    );
+  });
+
+  it("hides expanded bullets again after Less is activated", () => {
+    const container = renderProjectSpotlight(expandableProjectFixture);
+
+    activateMore(container);
+    activateLess(container);
+
+    expect(moreControl(container)).toBeInTheDocument();
+    expect(renderedBulletTexts(container)).toEqual(
+      expectedBulletTexts(expandableProjectFixture),
+    );
+    expectExpandedBulletsHidden(
+      container,
+      expandableProjectFixture.expandedBullets,
+    );
+  });
+
+  it("keeps the name, summary, link, and tech line visible while expanded", () => {
+    const container = renderProjectSpotlight(expandableProjectFixture);
+
+    activateMore(container);
+
+    coreContentElements(container).forEach((element) => {
+      expect(element).toBeVisible();
+    });
   });
 });
