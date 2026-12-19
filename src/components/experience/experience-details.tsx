@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
 
 import { BulletList } from "@/components/shared/bullet-list";
-import { Disclosure } from "@/components/shared/disclosure";
+import { ExpandedBullets } from "@/components/shared/expanded-bullets";
 import { ExternalLink } from "@/components/shared/external-link";
 import { TechnologyLine } from "@/components/shared/technology-line";
 
-import type { ExperienceBullet } from "@/types/domain/experience-bullet";
 import type { ExperienceEntry } from "@/types/domain/experience-entry";
 
 type ExperienceDetailsProps = {
@@ -34,10 +33,6 @@ type CompanyLocationProps = {
   location: string;
 };
 
-type ExpandedBulletsProps = {
-  bullets: readonly ExperienceBullet[];
-};
-
 export function ExperienceDetails({ entry }: ExperienceDetailsProps) {
   return (
     <DetailsColumn>
@@ -51,16 +46,6 @@ export function ExperienceDetails({ entry }: ExperienceDetailsProps) {
       <BulletList bullets={entry.visibleBullets} />
       <ExpandedBullets bullets={entry.expandedBullets} />
     </DetailsColumn>
-  );
-}
-
-function ExpandedBullets({ bullets }: ExpandedBulletsProps) {
-  return (
-    bullets.length > 0 && (
-      <Disclosure>
-        <BulletList bullets={bullets} />
-      </Disclosure>
-    )
   );
 }
 
