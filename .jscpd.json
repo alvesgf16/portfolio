@@ -1,0 +1,13 @@
+{
+  "minLines": 5,
+  "minTokens": 50,
+  "threshold": 0,
+  "gitignore": true,
+  "ignore": [
+    "**/node_modules/**",
+    "**/.next/**",
+    "**/out/**",
+    "**/build/**",
+    "**/package-lock.json"
+  ]
+}

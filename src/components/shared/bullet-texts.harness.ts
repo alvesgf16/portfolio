@@ -44,11 +44,13 @@ function normalizeWhitespace(text: string): string {
 function toVisibleOwnedText(item: HTMLElement): string {
   const itemClone = item.cloneNode(true) as HTMLElement;
 
-  for (const element of itemClone.querySelectorAll("*")) {
-    if (isInaccessible(element)) {
-      element.remove();
-    }
-  }
+  [...itemClone.querySelectorAll("*")]
+    .filter(isInaccessible)
+    .forEach(removeElement);
 
   return normalizeWhitespace(itemClone.textContent ?? "");
+}
+
+function removeElement(element: Element): void {
+  element.remove();
 }
