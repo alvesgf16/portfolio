@@ -3,6 +3,7 @@
 // are a review concern; this rule only sees the index.
 
 import {
+  isAssignmentPattern,
   isCallExpression,
   isIdentifier,
   isMemberExpression,
@@ -35,15 +36,11 @@ function reportIndexKey(context, attribute) {
     return;
   }
 
-  const isInKey = (reference) =>
-    isWithin(reference.identifier, attribute.value);
   const toIndexUse = (reference) => indexUseOf(reference);
   const isIndexUse = (indexUse) => indexUse !== undefined;
   const report = (indexUse) => reportIndexUse(context, indexUse);
 
-  context.sourceCode
-    .getScope(attribute)
-    .references.filter(isInKey)
+  referencesWithin(context.sourceCode.getScope(attribute), attribute.value)
     .map(toIndexUse)
     .filter(isIndexUse)
     .forEach(report);
@@ -51,6 +48,22 @@ function reportIndexKey(context, attribute) {
 
 function isKeyAttribute(attribute) {
   return attribute.name.name === "key" && attribute.value !== null;
+}
+
+// Functions inside the key expression own their references in child scopes,
+// so captured indexes are only found by descending into them
+function referencesWithin(scope, container) {
+  const isInContainer = (reference) =>
+    isWithin(reference.identifier, container);
+  const isNestedInContainer = (childScope) =>
+    isWithin(childScope.block, container);
+  const nestedReferences = (childScope) =>
+    referencesWithin(childScope, container);
+
+  return [
+    ...scope.references.filter(isInContainer),
+    ...scope.childScopes.filter(isNestedInContainer).flatMap(nestedReferences),
+  ];
 }
 
 function isWithin(node, container) {
@@ -82,7 +95,11 @@ function isParameterDefinition(definition) {
 }
 
 function isIndexParameter(definition) {
-  return definition.node.params[1] === definition.name;
+  return bindingOf(definition.node.params[1]) === definition.name;
+}
+
+function bindingOf(parameter) {
+  return isAssignmentPattern(parameter) ? parameter.left : parameter;
 }
 
 function listMethodCalling(callback) {

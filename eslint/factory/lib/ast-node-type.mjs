@@ -2,6 +2,7 @@
 
 const AstNodeType = Object.freeze({
   AssignmentExpression: "AssignmentExpression",
+  AssignmentPattern: "AssignmentPattern",
   CallExpression: "CallExpression",
   ExportAllDeclaration: "ExportAllDeclaration",
   ExportDefaultDeclaration: "ExportDefaultDeclaration",
@@ -27,6 +28,10 @@ const AstNodeType = Object.freeze({
 
 export function isAssignmentExpression(node) {
   return node?.type === AstNodeType.AssignmentExpression;
+}
+
+export function isAssignmentPattern(node) {
+  return node?.type === AstNodeType.AssignmentPattern;
 }
 
 export function isCallExpression(node) {
