@@ -11,4 +11,5 @@ export type ProjectEntry = {
   summary: string;
   technologies: readonly string[];
   visibleBullets: readonly ExperienceBullet[];
+  expandedBullets: readonly ExperienceBullet[];
 };

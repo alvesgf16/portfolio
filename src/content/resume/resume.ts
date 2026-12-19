@@ -49,6 +49,16 @@ export const resume: Resume = {
           text: "Improved request-form usability with contextual tooltip guidance on field requirements to reduce submission errors",
         },
       ],
+      expandedBullets: [
+        {
+          id: "scuba-agile-delivery",
+          text: "Collaborated in an agile scrum team on sprint planning and iterative delivery against deadlines",
+        },
+        {
+          id: "scuba-pull-request-review",
+          text: "Used GitHub feature branches and pull-request review to keep main stable and integrate feedback quickly",
+        },
+      ],
     },
   ],
   selectedProjectId: "scuba",

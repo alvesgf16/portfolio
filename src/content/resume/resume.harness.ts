@@ -89,15 +89,10 @@ export function entryIdsWithoutVisibleBullets(): string[] {
 }
 
 export function entryIdsWithDuplicateBulletIds(): string[] {
-  return [
-    ...idsFor(resume.experience.filter(hasDuplicateExperienceBulletIds)),
-    ...idsFor(resume.projects.filter(hasDuplicateProjectBulletIds)),
-  ];
+  return idsFor(datedEntries.filter(hasDuplicateBulletIds));
 }
 
-export function hasDuplicateExperienceBulletIds(
-  entry: ExperienceEntry,
-): boolean {
+export function hasDuplicateBulletIds(entry: DatedEntry): boolean {
   const toBulletId = (bullet: ExperienceBullet) => bullet.id;
   const bulletIds = [...entry.visibleBullets, ...entry.expandedBullets].map(
     toBulletId,
@@ -106,22 +101,12 @@ export function hasDuplicateExperienceBulletIds(
   return new Set(bulletIds).size !== bulletIds.length;
 }
 
-function hasDuplicateProjectBulletIds(entry: ProjectEntry): boolean {
-  const toBulletId = (bullet: ExperienceBullet) => bullet.id;
-  const bulletIds = entry.visibleBullets.map(toBulletId);
-
-  return new Set(bulletIds).size !== bulletIds.length;
-}
-
-export function neoExpandedBulletCounts(): number[] {
-  const toExpandedBulletCount = (entry: ExperienceEntry) =>
+export function expandedBulletCountsFor(entryId: string): number[] {
+  const hasEntryId = (entry: DatedEntry) => entry.id === entryId;
+  const toExpandedBulletCount = (entry: DatedEntry) =>
     entry.expandedBullets.length;
 
-  return resume.experience.filter(isNeoExperience).map(toExpandedBulletCount);
-}
-
-function isNeoExperience(entry: ExperienceEntry): boolean {
-  return entry.id === "neo";
+  return datedEntries.filter(hasEntryId).map(toExpandedBulletCount);
 }
 
 export function projectIds(): string[] {

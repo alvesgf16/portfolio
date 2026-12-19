@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render, within } from "@testing-library/react";
 
 import { ProjectSpotlight } from "@/components/project/project-spotlight";
 import {
@@ -9,6 +9,8 @@ import {
 import type { ProjectEntry } from "@/types/domain/project-entry";
 
 export { renderedBulletTexts };
+
+export const FIXTURE_TECHNOLOGY_LINE = "React · TypeScript";
 
 export const projectFixture: ProjectEntry = {
   id: "globex-portal",
@@ -24,6 +26,18 @@ export const projectFixture: ProjectEntry = {
       text: "Shipped the request review workflow used by every partner",
     },
   ],
+  expandedBullets: [],
+};
+
+export const expandableProjectFixture: ProjectEntry = {
+  ...projectFixture,
+  id: "expandable-portal",
+  expandedBullets: [
+    {
+      id: "sprint-delivery",
+      text: "Planned sprints with the team and delivered every release on time",
+    },
+  ],
 };
 
 export function renderProjectSpotlight(project: ProjectEntry = projectFixture) {
@@ -36,4 +50,19 @@ export function expectedBulletTexts(
   project: ProjectEntry = projectFixture,
 ): string[] {
   return bulletTextsFrom(project.visibleBullets);
+}
+
+export function expectedExpandedBulletTexts(project: ProjectEntry): string[] {
+  return bulletTextsFrom(project.expandedBullets);
+}
+
+export function coreContentElements(container: HTMLElement): HTMLElement[] {
+  const spotlight = within(container);
+
+  return [
+    spotlight.getByRole("heading", { name: projectFixture.name }),
+    spotlight.getByText(projectFixture.summary),
+    spotlight.getByRole("link", { name: projectFixture.url }),
+    spotlight.getByText(FIXTURE_TECHNOLOGY_LINE),
+  ];
 }
