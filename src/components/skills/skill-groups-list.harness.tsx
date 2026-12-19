@@ -83,6 +83,24 @@ export function renderedBadgesInFirstGroup(container: HTMLElement): string[] {
   return [...(firstGroup?.querySelectorAll("ul > li") ?? [])].map(toText);
 }
 
+export function skillsWithLogo(container: HTMLElement): string[] {
+  const toText = (badge: Element) => badge.textContent ?? "";
+
+  return renderedBadges(container)
+    .filter((badge) => badge.querySelector("svg") !== null)
+    .map(toText);
+}
+
+export function renderedLogos(container: HTMLElement): SVGSVGElement[] {
+  return [
+    ...container.querySelectorAll<SVGSVGElement>("ul > li > ul > li > svg"),
+  ];
+}
+
+function renderedBadges(container: HTMLElement): Element[] {
+  return [...container.querySelectorAll("ul > li > ul > li")];
+}
+
 export function badgeTonesByGroup(
   container: HTMLElement,
   groups: readonly SkillGroup[],

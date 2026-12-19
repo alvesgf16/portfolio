@@ -10,7 +10,9 @@ import {
   practicesFixture,
   renderedBadgesInFirstGroup,
   renderedGroupLabels,
+  renderedLogos,
   renderSkillGroupsList,
+  skillsWithLogo,
   unknownGroupFixture,
 } from "@/components/skills/skill-groups-list.harness";
 
@@ -58,6 +60,34 @@ describe("SkillGroupsList", () => {
     expect(renderedBadgesInFirstGroup(container)).toEqual(
       languagesFixture.skills,
     );
+  });
+
+  it("renders a logo only for skills with a brand logo", () => {
+    const container = renderSkillGroupsList([
+      languagesFixture,
+      practicesFixture,
+    ]);
+
+    expect(skillsWithLogo(container)).toEqual(languagesFixture.skills);
+  });
+
+  it("hides logos from assistive technology", () => {
+    const container = renderSkillGroupsList();
+
+    const ariaHidden = renderedLogos(container).map((logo) =>
+      logo.getAttribute("aria-hidden"),
+    );
+
+    expect(ariaHidden).toEqual(["true", "true"]);
+  });
+
+  it("exposes each logo's brand colour for hover", () => {
+    const container = renderSkillGroupsList();
+    const brandColors = renderedLogos(container).map((logo) =>
+      logo.style.getPropertyValue("--brand-color"),
+    );
+
+    expect(brandColors).toEqual(["#3178C6", "#F7DF1E"]);
   });
 
   it("renders no buttons or links", () => {
