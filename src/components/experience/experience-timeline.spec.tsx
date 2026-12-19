@@ -2,24 +2,26 @@ import { within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
-  activateLess,
-  activateMore,
   expandableFixture,
   expectedBulletTexts,
   expectedExpandedBulletTexts,
-  expectExpandedBulletsHidden,
-  expectExpandedBulletsVisible,
   experienceFixture,
   globexFixture,
   initechFixture,
-  lessControl,
-  moreControl,
   ongoingFixture,
   renderedBulletTexts,
   renderedDatetimes,
   renderExperienceTimeline,
-  toggleButton,
 } from "@/components/experience/experience-timeline.harness";
+import {
+  activateLess,
+  activateMore,
+  expectExpandedBulletsHidden,
+  expectExpandedBulletsVisible,
+  lessControl,
+  moreControl,
+  toggleButton,
+} from "@/components/shared/expanded-bullets.harness";
 
 describe("ExperienceTimeline", () => {
   it("renders one timeline item per entry", () => {
@@ -127,7 +129,7 @@ describe("ExperienceTimeline", () => {
     expect(renderedBulletTexts(container)).toEqual(
       expectedBulletTexts([expandableFixture]),
     );
-    expectExpandedBulletsHidden(container, expandableFixture);
+    expectExpandedBulletsHidden(container, expandableFixture.expandedBullets);
   });
 
   it("reveals expanded bullets after More is activated", () => {
@@ -140,7 +142,7 @@ describe("ExperienceTimeline", () => {
       ...expectedBulletTexts([expandableFixture]),
       ...expectedExpandedBulletTexts(expandableFixture),
     ]);
-    expectExpandedBulletsVisible(container, expandableFixture);
+    expectExpandedBulletsVisible(container, expandableFixture.expandedBullets);
   });
 
   it("hides expanded bullets again after Less is activated", () => {
@@ -153,7 +155,7 @@ describe("ExperienceTimeline", () => {
     expect(renderedBulletTexts(container)).toEqual(
       expectedBulletTexts([expandableFixture]),
     );
-    expectExpandedBulletsHidden(container, expandableFixture);
+    expectExpandedBulletsHidden(container, expandableFixture.expandedBullets);
   });
 
   it("keeps the tech line visible while expanded", () => {

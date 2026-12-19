@@ -1,5 +1,4 @@
-import { fireEvent, render, within } from "@testing-library/react";
-import { expect } from "vitest";
+import { render } from "@testing-library/react";
 
 import { ExperienceTimeline } from "@/components/experience/experience-timeline";
 import {
@@ -90,75 +89,4 @@ function toVisibleBulletTexts(entry: ExperienceEntry): string[] {
 
 export function expectedExpandedBulletTexts(entry: ExperienceEntry): string[] {
   return bulletTextsFrom(entry.expandedBullets);
-}
-
-export function expectExpandedBulletsHidden(
-  container: HTMLElement,
-  entry: ExperienceEntry,
-) {
-  forEachExpandedBullet(container, entry, expectElementHidden);
-}
-
-export function expectExpandedBulletsVisible(
-  container: HTMLElement,
-  entry: ExperienceEntry,
-) {
-  forEachExpandedBullet(container, entry, expectElementVisible);
-}
-
-function forEachExpandedBullet(
-  container: HTMLElement,
-  entry: ExperienceEntry,
-  assertElement: (element: HTMLElement) => void,
-) {
-  expandedBulletElements(container, entry).forEach(assertElement);
-}
-
-function expandedBulletElements(
-  container: HTMLElement,
-  entry: ExperienceEntry,
-) {
-  const toElement = (text: string) => within(container).getByText(text);
-
-  return expectedExpandedBulletTexts(entry).map(toElement);
-}
-
-function expectElementHidden(element: HTMLElement) {
-  expect(element).not.toBeVisible();
-}
-
-function expectElementVisible(element: HTMLElement) {
-  expect(element).toBeVisible();
-}
-
-export function toggleButton(container: HTMLElement) {
-  return within(container).queryByRole("button");
-}
-
-export function moreControl(container: HTMLElement) {
-  return within(container).queryByRole("button", { name: "More" });
-}
-
-export function lessControl(container: HTMLElement) {
-  return within(container).queryByRole("button", { name: "Less" });
-}
-
-export function activateMore(container: HTMLElement) {
-  const control = moreControl(container);
-
-  if (control === null) {
-    throw new Error("Expected a More control");
-  }
-
-  fireEvent.click(control);
-}
-
-export function activateLess(container: HTMLElement) {
-  const control = lessControl(container);
-
-  if (control === null) {
-    throw new Error("Expected a Less control");
-  }
-
-  fireEvent.click(control);
 }
