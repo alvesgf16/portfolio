@@ -1,0 +1,18 @@
+{
+  "stack": "typescript",
+  "factoryCommit": "8958b1823f499d4cd76443756b14dc7452b1af80",
+  "files": {
+    ".husky/commit-msg": "28a616e5cb4c46b5b3119b320c4aae6a4de9c8cc634e712fedbff6aa752aa148",
+    ".jscpd.json": "335f1471c3b19307f69ff7fac39778b3aca5004bace196886b1fe8ebb462f94c",
+    "commitlint.config.mjs": "b006086c98ed437c632a208d10b23a5034df931f4cf043138f2b2af1fc2132ea",
+    "eslint/factory/config.mjs": "7f93bb20a04c77d9df1c49c78c9c0082df237f6100b50bc1a0e5393087975074",
+    "eslint/factory/lib/ast-node-type.mjs": "81e33c0601ccdaded588ff5d53d37d058df0ccbc5f1efbb74ad797cefb3de167",
+    "eslint/factory/lib/top-scope-of.mjs": "670af7ef10026cff309b881f3bd1628f96e96867eee5e752dc90c09dbb8488f0",
+    "eslint/factory/rules/no-index-keys.mjs": "3d688beb59d853aa9c6bae34051b2a6d31b527b5d5092b90fa8a010233cf37fd",
+    "eslint/factory/rules/no-mixed-jsx-elements/enter-scope.mjs": "480c3c12e3444025933c227e4eea935a03790c8137a70bb502d4d8685a955fd9",
+    "eslint/factory/rules/no-mixed-jsx-elements/exit-scope.mjs": "68b71d8b6080ddde4b708195d6c04f05ddc72df746a14f873d572ac746e79c4f",
+    "eslint/factory/rules/no-mixed-jsx-elements/index.mjs": "27e7356902ec9a20b60a57675863ad51bf423cd875df5dca5404239d5ff16d07",
+    "eslint/factory/rules/no-mixed-jsx-elements/record-element.mjs": "db7709462f7b8d05a3d6d1a63b943f1c7f11d2989576aa05a1d79fe37d74f78a",
+    "eslint/factory/rules/types-before-code.mjs": "2a6031f2b32fb7cddbcf6fdaf6fc680efacaed5cbcc0ba03d9c23b5814d9c402"
+  }
+}

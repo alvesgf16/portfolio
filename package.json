@@ -11,11 +11,12 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "knip": "knip",
-    "jscpd": "jscpd --min-lines 5 --min-tokens 50 --threshold 0 --ignore \"**/node_modules/**,**/.next/**,**/out/**,**/build/**,**/package-lock.json\" .",
+    "jscpd": "jscpd .",
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run lint && npm run typecheck && npm run format:check && npm run knip && npm run jscpd && npm test",
-    "prepare": "husky"
+    "prepare": "husky",
+    "commitlint": "commitlint"
   },
   "dependencies": {
     "next": "^16.4.6",
@@ -24,6 +25,8 @@
     "serve": "^14.2.8"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@stylistic/eslint-plugin": "^6.1.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
@@ -32,7 +35,6 @@
     "@types/node": "^26.6.10",
     "@types/react": "^19.3.1",
     "@types/react-dom": "^19.3.0",
-    "@typescript-eslint/parser": "^8.74.0",
     "@vitejs/plugin-react": "^6.3.0",
     "@vitest/eslint-plugin": "^1.6.28",
     "eslint": "^10.15.0",

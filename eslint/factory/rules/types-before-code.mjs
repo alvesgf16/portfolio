@@ -1,5 +1,5 @@
-// Clean Code Ch.5: type declarations live together right after the imports,
-// before any constants or functions. Imports, directives, type-only re-exports,
+// Type declarations live together right after the imports, before any
+// constants or functions. Imports, directives, type-only re-exports,
 // and ambient `declare` bindings are neutral. Module augmentations count as
 // types. Declaration files (`.d.ts`) are out of scope for this rule.
 
