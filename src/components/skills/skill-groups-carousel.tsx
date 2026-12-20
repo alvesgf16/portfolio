@@ -49,7 +49,9 @@ export function SkillGroupsCarousel({ groups }: SkillGroupsCarouselProps) {
 function Carousel({ groups }: CarouselProps) {
   const initialGroupId = firstGroup(groups).id;
   const [selectedGroupId, setSelectedGroupId] = useState(initialGroupId);
-  const selectedGroup = selectedGroupFrom(groups, selectedGroupId);
+  const selection = selectedGroupFrom(groups, selectedGroupId);
+  const selectedGroup =
+    selection.outcome === "found" ? selection.group : firstGroup(groups);
   const selectGroup = (groupId: SkillGroupId) => {
     setSelectedGroupId(groupId);
   };
