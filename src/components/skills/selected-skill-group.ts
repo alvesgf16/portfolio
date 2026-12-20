@@ -1,5 +1,9 @@
 import type { SkillGroup, SkillGroupId } from "@/types/domain/skill-group";
 
+export type SkillGroupSelection =
+  | { outcome: "found"; group: SkillGroup }
+  | { outcome: "missing"; selectedGroupId: SkillGroupId };
+
 export function firstGroup(groups: readonly SkillGroup[]): SkillGroup {
   const group = groups[0];
 
@@ -13,13 +17,13 @@ export function firstGroup(groups: readonly SkillGroup[]): SkillGroup {
 export function selectedGroupFrom(
   groups: readonly SkillGroup[],
   selectedGroupId: SkillGroupId,
-): SkillGroup {
+): SkillGroupSelection {
   const matchesSelectedId = (group: SkillGroup) => group.id === selectedGroupId;
   const selectedGroup = groups.find(matchesSelectedId);
 
   if (selectedGroup === undefined) {
-    throw new Error(`Unknown skill group id: ${selectedGroupId}`);
+    return { outcome: "missing", selectedGroupId };
   }
 
-  return selectedGroup;
+  return { outcome: "found", group: selectedGroup };
 }

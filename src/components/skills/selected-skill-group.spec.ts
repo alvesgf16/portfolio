@@ -25,14 +25,16 @@ describe("firstGroup", () => {
 
 describe("selectedGroupFrom", () => {
   it("returns the group that matches the selected id", () => {
-    expect(selectedGroupFrom(twoGroupFixtures, practicesFixture.id)).toEqual(
-      practicesFixture,
-    );
+    expect(selectedGroupFrom(twoGroupFixtures, practicesFixture.id)).toEqual({
+      outcome: "found",
+      group: practicesFixture,
+    });
   });
 
-  it("throws when the selected id is not in the payload", () => {
-    expect(() =>
-      selectedGroupFrom([practicesFixture], languagesFixture.id),
-    ).toThrow("Unknown skill group id: languages");
+  it("returns a missing outcome when the selected id is not in the payload", () => {
+    expect(selectedGroupFrom([practicesFixture], languagesFixture.id)).toEqual({
+      outcome: "missing",
+      selectedGroupId: languagesFixture.id,
+    });
   });
 });
