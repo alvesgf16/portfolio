@@ -1,4 +1,5 @@
-import { fireEvent, render, within } from "@testing-library/react";
+import { act, fireEvent, render, within } from "@testing-library/react";
+import { vi } from "vitest";
 
 import { SkillGroupsCarousel } from "@/components/skills/skill-groups-carousel";
 import {
@@ -35,6 +36,12 @@ export function groupTabLabels(container: HTMLElement): string[] {
 
 export function clickGroupTab(container: HTMLElement, label: string) {
   fireEvent.click(groupTab(container, label));
+}
+
+export function advanceCarouselTime(milliseconds: number) {
+  act(() => {
+    vi.advanceTimersByTime(milliseconds);
+  });
 }
 
 export function visibleGroupHeading(container: HTMLElement, label: string) {

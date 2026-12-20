@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  advanceCarouselTime,
   clickGroupTab,
   groupTab,
   groupTabLabels,
@@ -72,14 +73,17 @@ describe("SkillGroupsCarousel", () => {
 
     const container = renderSkillGroupsCarousel(twoGroupFixtures);
 
-    vi.advanceTimersByTime(10_000);
+    advanceCarouselTime(10_000);
 
     expect(
       visibleGroupHeading(container, languagesFixture.label),
     ).toBeVisible();
+    expect(visibleSkill(container, "TypeScript")).toBeVisible();
     expect(
       visibleGroupHeading(container, practicesFixture.label),
     ).not.toBeInTheDocument();
+    expect(visibleSkill(container, "Code reviews")).not.toBeInTheDocument();
+    expect(pressedTabLabels(container)).toEqual([languagesFixture.label]);
   });
 
   it("uses real buttons so a tab click can switch groups", () => {
