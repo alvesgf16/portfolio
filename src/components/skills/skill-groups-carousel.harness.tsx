@@ -1,4 +1,4 @@
-import { render, within } from "@testing-library/react";
+import { fireEvent, render, within } from "@testing-library/react";
 
 import { SkillGroupsCarousel } from "@/components/skills/skill-groups-carousel";
 import {
@@ -23,10 +23,18 @@ export function renderSkillGroupsCarousel(
   return container;
 }
 
+export function groupTab(container: HTMLElement, label: string) {
+  return within(container).getByRole("button", { name: label });
+}
+
 export function groupTabLabels(container: HTMLElement): string[] {
   const toLabel = (tab: HTMLElement) => tab.textContent ?? "";
 
   return within(container).getAllByRole("button").map(toLabel);
+}
+
+export function clickGroupTab(container: HTMLElement, label: string) {
+  fireEvent.click(groupTab(container, label));
 }
 
 export function visibleGroupHeading(container: HTMLElement, label: string) {
@@ -35,4 +43,15 @@ export function visibleGroupHeading(container: HTMLElement, label: string) {
 
 export function visibleSkill(container: HTMLElement, skill: string) {
   return within(container).queryByText(skill);
+}
+
+export function pressedTabLabels(container: HTMLElement): string[] {
+  const isPressed = (tab: HTMLElement) =>
+    tab.getAttribute("aria-pressed") === "true";
+  const toLabel = (tab: HTMLElement) => tab.textContent ?? "";
+
+  return within(container)
+    .getAllByRole("button")
+    .filter(isPressed)
+    .map(toLabel);
 }
