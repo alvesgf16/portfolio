@@ -1,0 +1,16 @@
+name: Review submitted
+
+# Runs the pull request's own copy of this file, so it gets no secrets and no
+# write access. It exists only so "Merge stack", which runs from the default
+# branch with the merge token, can follow a review through workflow_run.
+on:
+  pull_request_review:
+    types: [submitted]
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Review submitted; Merge stack runs next."

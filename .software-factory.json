@@ -1,8 +1,9 @@
 {
   "stack": "typescript",
-  "factoryCommit": "5c53efa2556fd57106d9c9bf9166910082c1de05",
+  "factoryCommit": "a2c2a231eae212f155d5f120d009a6895063cb11",
   "files": {
-    ".github/workflows/merge-stack.yml": "1c649b0962c59a442037804f3b53d697b60efee0bf009b8dfc653bade622cc57",
+    ".github/workflows/merge-stack.yml": "3d136065d98ce407d58498210cc5c775f1e678eddf6efb369e6eaab70a173380",
+    ".github/workflows/review-submitted.yml": "c5002249385b6460a81a17b925da1a3632c8e539eb0c92ca6278bacf2ce6895e",
     ".husky/commit-msg": "28a616e5cb4c46b5b3119b320c4aae6a4de9c8cc634e712fedbff6aa752aa148",
     ".jscpd.json": "335f1471c3b19307f69ff7fac39778b3aca5004bace196886b1fe8ebb462f94c",
     "commitlint.config.mjs": "b006086c98ed437c632a208d10b23a5034df931f4cf043138f2b2af1fc2132ea",
