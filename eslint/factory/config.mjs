@@ -19,6 +19,7 @@ const factoryPlugin = {
   },
 };
 
+const shippedModuleGlobs = ["eslint/**/*.mjs", ".github/scripts/**/*.mjs"];
 const testFileGlobs = ["**/*.{spec,test,harness}.{ts,tsx}"];
 const testCodeGlobs = ["**/*.{spec,test,harness}.{js,jsx,mjs,ts,tsx}"];
 const testCallees = "/^(describe|suite|it|test|bench)$/";
@@ -166,20 +167,20 @@ const testFileSizeOffs = {
 };
 
 export function factoryConfig(options) {
-  const { rootDir, react = false, vitestPlugin } = options;
+  const {
+    rootDir,
+    react = false,
+    vitestPlugin,
+    javascriptModules = shippedModuleGlobs,
+  } = options;
 
   return [
     typescriptBlock(rootDir),
     ...(react ? reactBlocks() : []),
     ...testFileBlocks(vitestPlugin),
     productionCodeBlock(),
-    {
-      files: ["**/*.{ts,tsx}"],
-      ignores: ["**/*.d.ts"],
-      plugins: { factory: factoryPlugin },
-      rules: { "factory/types-before-code": "error" },
-    },
-    lintRuleHelpersBlock(),
+    typesBeforeCodeBlock(),
+    javascriptModulesBlock(javascriptModules),
     eslintConfigPrettier,
     paddingAfterPrettierBlock(),
   ];
@@ -271,11 +272,22 @@ function vitestBlock(vitestPlugin) {
   };
 }
 
-// Cohesive rule modules are not split only to satisfy the line cap
-function lintRuleHelpersBlock() {
+function typesBeforeCodeBlock() {
   return {
-    files: ["eslint/**/*.mjs"],
-    ignores: ["eslint/**/*.spec.mjs", "eslint/**/*.harness.mjs"],
+    files: ["**/*.{ts,tsx}"],
+    ignores: ["**/*.d.ts"],
+    plugins: { factory: factoryPlugin },
+    rules: { "factory/types-before-code": "error" },
+  };
+}
+
+// Plain-JS modules (by default the lint rules and workflow scripts the factory
+// ships) get the shared rules; cohesive modules are not split only to satisfy
+// the line cap
+function javascriptModulesBlock(javascriptModules) {
+  return {
+    files: javascriptModules,
+    ignores: ["**/*.spec.mjs", "**/*.harness.mjs"],
     plugins: { "@stylistic": stylistic, unicorn },
     rules: { ...sharedRules, "max-lines": "off" },
   };
