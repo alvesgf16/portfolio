@@ -1,0 +1,154 @@
+name: Merge stack
+
+# Squash-merges every open stack (or lone pull request) whose pull requests
+# are all approved, green, and free of unresolved review threads. GitHub has
+# no event for resolving a thread, so the schedule picks those up.
+on:
+  pull_request_review:
+    types: [submitted]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: merge-stack
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.STACK_MERGER_APP_ID }}
+          private-key: ${{ secrets.STACK_MERGER_PRIVATE_KEY }}
+      # gh stack reads the repository from the checkout; the default branch
+      # keeps pull request code out of a job that holds the app token.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - run: gh extension install github/gh-stack
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+      - uses: actions/github-script@v7
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        with:
+          github-token: ${{ steps.app-token.outputs.token }}
+          script: |
+            const { owner, repo } = context.repo;
+            const { data: repositoryData } = await github.rest.repos.get({
+              owner,
+              repo,
+            });
+            const defaultBranch = repositoryData.default_branch;
+            const { repository } = await github.graphql(
+              `query($owner: String!, $repo: String!) {
+                repository(owner: $owner, name: $repo) {
+                  pullRequests(states: OPEN, first: 100) {
+                    nodes {
+                      number
+                      isDraft
+                      mergeable
+                      baseRefName
+                      headRefName
+                      reviewDecision
+                      commits(last: 1) {
+                        nodes { commit { statusCheckRollup { state } } }
+                      }
+                      reviewThreads(first: 100) { nodes { isResolved } }
+                    }
+                  }
+                }
+              }`,
+              { owner, repo },
+            );
+            const pullRequests = repository.pullRequests.nodes;
+
+            const blockersOf = (pullRequest) => {
+              const checks =
+                pullRequest.commits.nodes[0]?.commit.statusCheckRollup?.state;
+              const unresolved = pullRequest.reviewThreads.nodes.filter(
+                (thread) => !thread.isResolved,
+              ).length;
+
+              return [
+                pullRequest.isDraft && "draft",
+                pullRequest.mergeable !== "MERGEABLE" &&
+                  `mergeable ${pullRequest.mergeable}`,
+                pullRequest.reviewDecision !== "APPROVED" &&
+                  `review ${pullRequest.reviewDecision ?? "none"}`,
+                checks !== "SUCCESS" && `checks ${checks ?? "none"}`,
+                unresolved > 0 && `${unresolved} unresolved threads`,
+              ].filter(Boolean);
+            };
+
+            // A stack is the chain of pull requests whose base is the head of
+            // the one below it, starting from one based on the default branch.
+            const stackFrom = (bottom) => {
+              const stack = [bottom];
+
+              for (;;) {
+                const above = pullRequests.filter(
+                  (pullRequest) =>
+                    pullRequest.baseRefName === stack.at(-1).headRefName,
+                );
+
+                if (above.length === 0) {
+                  return stack;
+                }
+
+                if (above.length > 1) {
+                  return undefined;
+                }
+
+                stack.push(above[0]);
+              }
+            };
+
+            const bottoms = pullRequests.filter(
+              (pullRequest) => pullRequest.baseRefName === defaultBranch,
+            );
+
+            for (const bottom of bottoms) {
+              const stack = stackFrom(bottom);
+              const label = `#${bottom.number}`;
+
+              if (stack === undefined) {
+                core.info(`${label}: stack branches, merge it by hand`);
+                continue;
+              }
+
+              const blocked = stack
+                .map((pullRequest) => [pullRequest, blockersOf(pullRequest)])
+                .filter(([, blockers]) => blockers.length > 0);
+
+              if (blocked.length > 0) {
+                for (const [pullRequest, blockers] of blocked) {
+                  core.info(`${label}: #${pullRequest.number} ${blockers.join(", ")}`);
+                }
+                continue;
+              }
+
+              const top = stack.at(-1).number.toString();
+              const command =
+                stack.length === 1
+                  ? ["pr", "merge", top, "--squash"]
+                  : ["stack", "merge", top, "--yes", "--squash"];
+
+              core.info(`${label}: merging ${stack.map((pullRequest) => `#${pullRequest.number}`).join(", ")}`);
+
+              try {
+                await exec.exec("gh", command);
+              } catch (error) {
+                core.warning(`${label}: merge failed: ${error.message}`);
+              }
+            }
