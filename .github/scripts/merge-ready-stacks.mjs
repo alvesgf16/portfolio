@@ -79,14 +79,14 @@ function mergeReadyStacks({ repository, gh, output }) {
     return exitCodes.failure;
   }
 
-  const targetsDefaultBranch = (pullRequest) =>
-    pullRequest.baseRefName === defaultBranch;
+  const isBottomCandidate = (pullRequest) =>
+    !pullRequest.isCrossRepository && pullRequest.baseRefName === defaultBranch;
   const toOutcome = (bottom) =>
     mergeStackFrom(mergeRun, bottom, open.pullRequests);
 
   return reportOutcomes(
     output,
-    open.pullRequests.filter(targetsDefaultBranch).map(toOutcome),
+    open.pullRequests.filter(isBottomCandidate).map(toOutcome),
   );
 }
 
@@ -97,29 +97,23 @@ function defaultBranchName({ repository, gh }) {
 }
 
 // A partial list could hide a stack member, so a list over one page of pull
-// requests is truncated and nothing should merge. Fork branches can share
-// names with this repository's branches, so only same-repository pull
-// requests return.
+// requests is truncated and nothing should merge.
 function openPullRequests({ repository, gh }) {
   const [owner, name] = repository.split("/");
   const response = JSON.parse(
     gh("api graphql", { owner, name, query: openPullRequestsQuery }),
   );
   const { pullRequests } = response.data.repository;
-  const isSameRepository = (pullRequest) => !pullRequest.isCrossRepository;
 
   return pullRequests.pageInfo.hasNextPage
     ? { isTruncated: true }
-    : {
-        isTruncated: false,
-        pullRequests: pullRequests.nodes.filter(isSameRepository),
-      };
+    : { isTruncated: false, pullRequests: pullRequests.nodes };
 }
 
 function mergeStackFrom(mergeRun, bottom, pullRequests) {
   const chain = stackFrom(bottom, pullRequests);
   const holdReason = chain.isTangled
-    ? "stack forks or loops, merge it by hand"
+    ? `${chain.tangle}, merge it by hand`
     : holdReasonOf(mergeRun, chain.stack);
 
   return holdReason === undefined
@@ -177,7 +171,8 @@ function bottomChangeOf(freshBottom, defaultBranch) {
 
 // A stack is the chain of pull requests whose base is the head of the one
 // below it, starting from one based on the default branch. A chain that
-// forks or loops back on itself is tangled.
+// forks, loops back on itself, or carries a fork's pull request is tangled:
+// a fork's base branch is this repository's, but its head branch is not.
 function stackFrom(bottom, pullRequests) {
   const stack = [bottom];
   const seen = new Set([bottom.number]);
@@ -192,13 +187,26 @@ function stackFrom(bottom, pullRequests) {
       return { isTangled: false, stack };
     }
 
-    if (above.length > 1 || seen.has(above[0].number)) {
-      return { isTangled: true };
+    const tangle = tangleOf(above, seen);
+
+    if (tangle !== undefined) {
+      return { isTangled: true, tangle };
     }
 
     seen.add(above[0].number);
     stack.push(above[0]);
   }
+}
+
+// Undefined when the single pull request above can join the stack.
+function tangleOf(above, seen) {
+  if (above.length > 1 || seen.has(above[0].number)) {
+    return "stack forks or loops";
+  }
+
+  return above[0].isCrossRepository
+    ? `fork pull request ${labelOf(above[0])} builds on the stack`
+    : undefined;
 }
 
 function isSameStack(freshChain, stack) {
@@ -262,8 +270,12 @@ function mergeStack({ gh }, stack) {
   }
 }
 
-// gh stack merge takes no head commits, so a stack relies on the recheck and
-// on branch protection; a lone pull request is pinned to the checked head.
+// gh stack merge is all-or-nothing: if any pull request cannot merge, none
+// do, so a failed merge never strands the rest of a stack. It takes no head
+// commits, so a head pushed after the recheck is refused by branch
+// protection instead: required checks have not passed on it, and the push
+// dismissed its approval (`factory github` checks both). A lone pull request
+// is also pinned to the checked head.
 function mergeCommandFor(stack) {
   const top = stack.at(-1);
 

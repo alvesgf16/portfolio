@@ -1,11 +1,11 @@
 {
   "stack": "typescript",
-  "factoryCommit": "9f560730332d6e2641fde495bfc7a2d149732b3d",
+  "factoryCommit": "e0db5ab6772623cb6cf5f28624857ab604f3bbf7",
   "files": {
     ".github/scripts/local-gh.mjs": "4e164f542b340c4ec192130519e0656561555f7467b599590155884bd89f86aa",
-    ".github/scripts/merge-ready-stacks.mjs": "12d1b23f7d12c888f2d3fc67e80a34e59d3a8a868149da4b58269c5ee1937c7f",
+    ".github/scripts/merge-ready-stacks.mjs": "a18d8f5331df7a90051ead5480bc2e7899a231d7d84f8b2db75fea66cfe61102",
     ".github/scripts/merge-stack.mjs": "4b160b3144f711e5b4394695d344c3c3272285a64d8da8d72fccd16c7a74d0a5",
-    ".github/workflows/merge-stack.yml": "64ece88011c6f873ad36b0d5dbcec5021290b7c43e20542c0ac784be3b8dfbc2",
+    ".github/workflows/merge-stack.yml": "9e91b439a92e35499bb722d1086be53605aa14188a962a8c0f941d5cf1e091ec",
     ".github/workflows/review-submitted.yml": "c5002249385b6460a81a17b925da1a3632c8e539eb0c92ca6278bacf2ce6895e",
     ".husky/commit-msg": "28a616e5cb4c46b5b3119b320c4aae6a4de9c8cc634e712fedbff6aa752aa148",
     ".jscpd.json": "335f1471c3b19307f69ff7fac39778b3aca5004bace196886b1fe8ebb462f94c",

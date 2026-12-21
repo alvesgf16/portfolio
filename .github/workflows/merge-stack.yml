@@ -2,12 +2,12 @@ name: Merge stack
 
 # Squash-merges every open stack (or lone pull request) whose pull requests
 # are all approved, green, up to date, and free of unresolved review threads.
-# Pull requests from forks are left for a person to merge.
+# Pull requests from forks, and stacks they build on, are left for a person.
 #
-# Only the default branch's copy of this file runs with the merge token:
-# reviews arrive through the secret-free "Review submitted" workflow, manual
-# runs from other branches are skipped, and GitHub has no event for resolving
-# a thread, so the schedule picks those up.
+# The app key lives in the stack-merger environment, which only the default
+# branch can deploy to, so a workflow on any other branch never sees it.
+# Reviews arrive through the secret-free "Review submitted" workflow, and
+# GitHub has no event for resolving a thread, so the schedule picks those up.
 on:
   workflow_run:
     workflows: [CI, Review submitted]
@@ -34,6 +34,7 @@ jobs:
     if: >-
       github.event_name != 'workflow_dispatch' ||
       github.ref_name == github.event.repository.default_branch
+    environment: stack-merger
     runs-on: ubuntu-latest
     steps:
       # The merge script and gh stack both read from the checkout.
