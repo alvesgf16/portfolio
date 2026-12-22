@@ -3,10 +3,16 @@
 import { type ReactNode, useState } from "react";
 
 import {
+  canMoveToNext,
+  canMoveToPrevious,
   firstGroup,
+  nextGroup,
+  previousGroup,
   selectedGroupFrom,
 } from "@/components/skills/selected-skill-group";
-import { SkillGroupsList } from "@/components/skills/skill-groups-list";
+import { SkillGroupsCarouselControls } from "@/components/skills/skill-groups-carousel-controls";
+import { SkillGroupsCarouselTabs } from "@/components/skills/skill-groups-carousel-tabs";
+import { SkillGroupsCarouselTrack } from "@/components/skills/skill-groups-carousel-track";
 
 import type { SkillGroup, SkillGroupId } from "@/types/domain/skill-group";
 
@@ -22,26 +28,6 @@ type CarouselShellProps = {
   children: ReactNode;
 };
 
-type GroupTabsProps = {
-  groups: readonly SkillGroup[];
-  selectedGroupId: SkillGroupId;
-  onSelect: (groupId: SkillGroupId) => void;
-};
-
-type TabListProps = {
-  children: ReactNode;
-};
-
-type GroupTabProps = {
-  group: SkillGroup;
-  selected: boolean;
-  onSelect: (groupId: SkillGroupId) => void;
-};
-
-type VisibleGroupProps = {
-  group: SkillGroup;
-};
-
 export function SkillGroupsCarousel({ groups }: SkillGroupsCarouselProps) {
   return groups.length > 0 && <Carousel groups={groups} />;
 }
@@ -55,60 +41,34 @@ function Carousel({ groups }: CarouselProps) {
   const selectGroup = (groupId: SkillGroupId) => {
     setSelectedGroupId(groupId);
   };
+  const selectPrevious = () => {
+    selectGroup(previousGroup(groups, selectedGroup.id).id);
+  };
+  const selectNext = () => {
+    selectGroup(nextGroup(groups, selectedGroup.id).id);
+  };
 
   return (
     <CarouselShell>
-      <GroupTabs
+      <SkillGroupsCarouselTabs
         groups={groups}
         selectedGroupId={selectedGroup.id}
         onSelect={selectGroup}
       />
-      <VisibleGroup group={selectedGroup} />
+      <SkillGroupsCarouselTrack
+        groups={groups}
+        selectedGroupId={selectedGroup.id}
+      />
+      <SkillGroupsCarouselControls
+        canMoveToPrevious={canMoveToPrevious(groups, selectedGroup.id)}
+        canMoveToNext={canMoveToNext(groups, selectedGroup.id)}
+        onPrevious={selectPrevious}
+        onNext={selectNext}
+      />
     </CarouselShell>
   );
 }
 
 function CarouselShell({ children }: CarouselShellProps) {
   return <div className="space-y-4">{children}</div>;
-}
-
-function GroupTabs({ groups, selectedGroupId, onSelect }: GroupTabsProps) {
-  const toTab = (group: SkillGroup) => (
-    <GroupTab
-      key={group.id}
-      group={group}
-      selected={group.id === selectedGroupId}
-      onSelect={onSelect}
-    />
-  );
-
-  return <TabList>{groups.map(toTab)}</TabList>;
-}
-
-function TabList({ children }: TabListProps) {
-  return <div className="flex flex-wrap gap-2">{children}</div>;
-}
-
-function GroupTab({ group, selected, onSelect }: GroupTabProps) {
-  const selectThisGroup = () => {
-    onSelect(group.id);
-  };
-  const toneClassName = selected
-    ? "border-foreground underline"
-    : "text-muted border-border";
-
-  return (
-    <button
-      type="button"
-      className={`text-small border px-2 py-1 ${toneClassName}`}
-      aria-pressed={selected}
-      onClick={selectThisGroup}
-    >
-      {group.label}
-    </button>
-  );
-}
-
-function VisibleGroup({ group }: VisibleGroupProps) {
-  return <SkillGroupsList groups={[group]} />;
 }

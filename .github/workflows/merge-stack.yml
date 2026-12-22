@@ -1,0 +1,56 @@
+name: Merge stack
+
+# Squash-merges every open stack (or lone pull request) whose pull requests
+# are all approved, green, up to date, and free of unresolved review threads.
+# Pull requests from forks are left for a person to merge.
+#
+# Only the default branch's copy of this file runs with the merge token:
+# reviews arrive through the secret-free "Review submitted" workflow, manual
+# runs from other branches are skipped, and GitHub has no event for resolving
+# a thread, so the schedule picks those up.
+on:
+  workflow_run:
+    workflows: [CI, Review submitted]
+    types: [completed]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: merge-stack
+  cancel-in-progress: false
+
+env:
+  GH_STACK_VERSION: v0.2.1
+  # sha256 of the v0.2.1 linux-amd64 release asset. Release tags can move, so
+  # the binary is checked before it ever sees the merge token.
+  GH_STACK_SHA256: ffe9d48b6342faffc3b0cb420202ff1df32e24faf32693debd7423274bbdf859
+
+jobs:
+  merge:
+    if: >-
+      github.event_name != 'workflow_dispatch' ||
+      github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      # The merge script and gh stack both read from the checkout.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          gh extension install github/gh-stack --pin "$GH_STACK_VERSION"
+          echo "$GH_STACK_SHA256  $HOME/.local/share/gh/extensions/gh-stack/gh-stack" |
+            sha256sum --check
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.STACK_MERGER_APP_ID }}
+          private-key: ${{ secrets.STACK_MERGER_PRIVATE_KEY }}
+      - run: node .github/scripts/merge-stack.mjs
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
