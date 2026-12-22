@@ -13,12 +13,23 @@ const defaultApiUrl = "https://api.github.com";
 
 const apiVersion = "2022-11-28";
 
+const requestTimeoutMilliseconds = 30_000;
+
+// What the merge job needs, so the token is narrower than the app itself.
+const tokenPermissions = {
+  administration: "read",
+  checks: "read",
+  contents: "write",
+  pull_requests: "write",
+  statuses: "read",
+};
+
 // GitHub refuses app JWTs issued in the future or valid for over ten minutes,
 // so each one is backdated against runner clock drift and kept under that.
 const jwtTiming = { backdateSeconds: 60, lifetimeSeconds: 540 };
 
 // Mints an installation token for the stack-merger app, scoped to this
-// repository, masks it, and hands it to later steps as the `token` output.
+// repository and the merge job's permissions, masks it, and hands it to later steps as the `token` output.
 export async function runMintAppToken({ variables, fetch, clock, output }) {
   const missing = requiredVariables.filter((name) => !variables[name]);
 
@@ -44,7 +55,7 @@ async function installationTokenOf({ variables, fetch, clock }) {
   const { token } = await api(
     "POST",
     `/app/installations/${installation.id}/access_tokens`,
-    { repositories: [name] },
+    { repositories: [name], permissions: tokenPermissions },
   );
 
   return token;
@@ -80,6 +91,7 @@ function apiFor({ variables, fetch, jwt }) {
       method,
       headers: headersFor(jwt),
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(requestTimeoutMilliseconds),
     });
 
     if (!response.ok) {
@@ -96,6 +108,7 @@ function headersFor(jwt) {
   return {
     accept: "application/vnd.github+json",
     authorization: `Bearer ${jwt}`,
+    "content-type": "application/json",
     "x-github-api-version": apiVersion,
   };
 }

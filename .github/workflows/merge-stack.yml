@@ -4,23 +4,25 @@ name: Merge stack
 # are all approved, green, up to date, and free of unresolved review threads.
 # Pull requests from forks, and stacks they build on, are left for a person.
 #
-# The app key lives in the stack-merger environment, which only the default
-# branch can deploy to, so a workflow on any other branch never sees it.
+# Every trigger runs the default branch's copy of this file, and the app key
+# lives in the stack-merger environment, which only the default branch can
+# deploy to (`factory github apply` restricts it), so no other branch's copy
+# ever sees it. There is no manual trigger; the schedule stands in for one.
 # Reviews arrive through the secret-free "Review submitted" workflow, and
 # GitHub has no event for resolving a thread, so the schedule picks those up.
 #
-# The app needs Contents and Pull requests write to merge, and Administration
-# read so the merge script can confirm branch protection before merging.
-# The job runs no third-party actions: plain git checks out the commit, and
-# this repository's own script mints the app token, so no outside code ever
-# receives the app key.
+# The app needs Contents and Pull requests write to merge; Checks and Commit
+# statuses read to see check results; and Administration read so the merge
+# script can confirm branch protection before merging.
+# The job runs no third-party code: plain git checks out the commit, this
+# repository's own scripts mint the app token and merge through GitHub's API,
+# so nothing from outside ever receives the app key or the token.
 on:
   workflow_run:
     workflows: [CI, Review submitted]
     types: [completed]
   schedule:
     - cron: "*/15 * * * *"
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -29,26 +31,15 @@ concurrency:
   group: merge-stack
   cancel-in-progress: false
 
-env:
-  GH_STACK_VERSION: v0.2.1
-  # sha256 of the v0.2.1 linux-amd64 release asset. Release tags can move, so
-  # the binary is checked before it ever sees the merge token.
-  GH_STACK_SHA256: ffe9d48b6342faffc3b0cb420202ff1df32e24faf32693debd7423274bbdf859
-
 jobs:
   merge:
-    # Only skips manual runs started from other branches. The key stays out of
-    # reach of any other branch's copy of this file, even one without this
-    # guard, because only the default branch can deploy to stack-merger
-    # (`factory github apply` restricts it) and the repository holds no copy.
-    if: >-
-      github.event_name != 'workflow_dispatch' ||
-      github.ref_name == github.event.repository.default_branch
     environment: stack-merger
     runs-on: ubuntu-latest
+    # Runs queue behind this one, so a stalled run must not hold them for long.
+    timeout-minutes: 30
     steps:
-      # The scripts and gh stack both read from a checkout of the run's commit.
-      # The credential is passed per command, so the checkout keeps none.
+      # The scripts read from a checkout of the run's commit. The credential
+      # is passed per command, so the checkout keeps none.
       - run: |
           git init --quiet .
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
@@ -56,12 +47,6 @@ jobs:
           git -c "http.extraheader=AUTHORIZATION: basic $auth" \
             fetch --quiet --depth=1 origin "$GITHUB_SHA"
           git checkout --quiet FETCH_HEAD
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - run: |
-          gh extension install github/gh-stack --pin "$GH_STACK_VERSION"
-          echo "$GH_STACK_SHA256  $HOME/.local/share/gh/extensions/gh-stack/gh-stack" |
-            sha256sum --check
         env:
           GH_TOKEN: ${{ github.token }}
       - id: app-token

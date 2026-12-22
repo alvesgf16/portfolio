@@ -27,9 +27,9 @@ query($owner: String!, $name: String!) {
   }
 }`;
 
-// gh stack merge pins no heads and the recheck cannot see what changes while
-// a stack merges, so these default-branch protection settings are what
-// refuse a head pushed or a review thread opened in that window.
+// A merge pins only the top head and the recheck cannot see what changes
+// while a stack merges, so these default-branch protection settings are what
+// refuse a head pushed, a base moved, or a review thread opened in that window.
 const protectionRequirements = [
   {
     name: "a required approval",
@@ -44,8 +44,11 @@ const protectionRequirements = [
   },
   {
     name: "required status checks",
-    isMet: (protection) =>
-      (protection.required_status_checks?.checks?.length ?? 0) > 0,
+    isMet: (protection) => requiredCheckCountOf(protection) > 0,
+  },
+  {
+    name: "required up-to-date branches",
+    isMet: (protection) => protection.required_status_checks?.strict === true,
   },
   {
     name: "required conversation resolution",
@@ -60,6 +63,13 @@ const mergeStateBlockers = {
   BEHIND: "behind its base: rebase the stack",
   BLOCKED: "blocked by a merge requirement",
 };
+
+// A stack merge runs in the background; it is polled until it settles.
+const mergePolling = { pauseMilliseconds: 2000, attempts: 150 };
+
+// What each settled merge status means for the stack. Any other status
+// (failed, or still pending after polling) is a failure.
+const settledOutcomes = { merged: "merged", enqueued: "queued" };
 
 // Each check returns a blocker description, or undefined when it passes.
 const blockerChecks = [
@@ -85,8 +95,9 @@ const blockerChecks = [
 // repository whose pull requests are all ready, and returns the exit code.
 // `variables` are the environment variables; `gh(command, fields)` runs a
 // GitHub CLI command, passing each field as `-f name=value`, and returns its
-// output; `output` reports progress and failures.
-export function runMergeStack({ variables, gh, output }) {
+// output; `pause(milliseconds)` waits between polls of a running merge;
+// `output` reports progress and failures.
+export function runMergeStack({ variables, gh, pause, output }) {
   const repository = variables.GITHUB_REPOSITORY;
 
   if (!repository) {
@@ -95,12 +106,12 @@ export function runMergeStack({ variables, gh, output }) {
     return exitCodes.failure;
   }
 
-  return mergeReadyStacks({ repository, gh, output });
+  return mergeReadyStacks({ repository, gh, pause, output });
 }
 
-function mergeReadyStacks({ repository, gh, output }) {
+function mergeReadyStacks({ repository, gh, pause, output }) {
   const settings = repositorySettingsOf({ repository, gh });
-  const mergeRun = { repository, gh, ...settings };
+  const mergeRun = { repository, gh, pause, ...settings };
   const refusal = protectionRefusalOf(mergeRun);
 
   if (refusal !== undefined) {
@@ -123,14 +134,24 @@ function mergeReadyStacks({ repository, gh, output }) {
 // Undefined when the default branch has every protection setting a merge
 // relies on.
 function protectionRefusalOf(mergeRun) {
+  const gap = protectionGapOf(mergeRun);
+
+  return gap === undefined
+    ? undefined
+    : `${gap}, which refuse changes made while a stack merges; merge by hand.`;
+}
+
+// Undefined when no protection setting a merge relies on is missing.
+function protectionGapOf(mergeRun) {
   const protection = branchProtectionOf(mergeRun);
   const isMissing = (requirement) =>
     protection === undefined || !requirement.isMet(protection);
-  const missing = protectionRequirements.filter(isMissing);
+  const toName = (requirement) => requirement.name;
+  const missing = protectionRequirements.filter(isMissing).map(toName);
 
   return missing.length === 0
     ? undefined
-    : `${mergeRun.defaultBranch} protection lacks ${missing.map(({ name }) => name).join(", ")}, which refuse changes made while a stack merges; merge by hand.`;
+    : `${mergeRun.defaultBranch} protection lacks ${missing.join(", ")}`;
 }
 
 // Undefined when the branch is not protected at all.
@@ -148,6 +169,15 @@ function branchProtectionOf({ repository, gh, defaultBranch }) {
 
     throw error;
   }
+}
+
+// GitHub lists required checks by name (`contexts`) and with their source
+// app (`checks`); older protections may fill only one of the two.
+function requiredCheckCountOf(protection) {
+  const { checks = [], contexts = [] } =
+    protection.required_status_checks ?? {};
+
+  return Math.max(checks.length, contexts.length);
 }
 
 function outcomesOf(mergeRun, pullRequests) {
@@ -179,9 +209,10 @@ function holdReasonOf(mergeRun, stack) {
   );
 }
 
-// Rereads the repository settings and every pull request right before
-// merging and repeats the whole check, so anything that changed since the
-// first read holds the stack until the next run.
+// Rereads the repository settings, branch protection, every pull request,
+// and GitHub's own record of the stack right before merging and repeats the
+// whole check, so anything that changed since the first read holds the stack
+// until the next run.
 function recheckHoldReasonOf(mergeRun, stack) {
   const recheck = recheckedStackOf(mergeRun, stack);
   const reason = recheck.change ?? blockedReasonOf(recheck.stack);
@@ -191,9 +222,16 @@ function recheckHoldReasonOf(mergeRun, stack) {
 
 // Returns the reread stack, or the change that keeps it from merging now.
 function recheckedStackOf(mergeRun, stack) {
-  const change = settingsChangeOf(mergeRun, stack);
+  const change = settingsChangeOf(mergeRun, stack) ?? protectionGapOf(mergeRun);
 
-  return change === undefined ? freshStackOf(mergeRun, stack) : { change };
+  if (change !== undefined) {
+    return { change };
+  }
+
+  const fresh = freshStackOf(mergeRun, stack);
+  const freshChange = fresh.change ?? recordedStackChangeOf(mergeRun, stack);
+
+  return freshChange === undefined ? fresh : { change: freshChange };
 }
 
 function settingsChangeOf(mergeRun, stack) {
@@ -325,6 +363,34 @@ function isSameStack(freshChain, stack) {
   );
 }
 
+// A merge reaches every pull request GitHub records in the stack, not the
+// ones this run found by following bases, so the two must agree: same open
+// pull requests, same heads, same base. A lone pull request merges by itself.
+// Undefined when they agree.
+function recordedStackChangeOf({ repository, gh, defaultBranch }, stack) {
+  if (stack.length === 1) {
+    return undefined;
+  }
+
+  const [recorded] = JSON.parse(
+    gh(`api repos/${repository}/stacks?pull_request=${stack.at(-1).number}`),
+  );
+  const isRecorded =
+    recorded?.base.ref === defaultBranch && hasCheckedMembers(recorded, stack);
+
+  return isRecorded ? undefined : "GitHub records a different stack";
+}
+
+function hasCheckedMembers(recorded, stack) {
+  const isOpen = (member) => member.state === "open";
+  const members = recorded.pull_requests.filter(isOpen);
+  const isChecked = (member, index) =>
+    member.number === stack[index].number &&
+    member.head.sha === stack[index].headRefOid;
+
+  return members.length === stack.length && members.every(isChecked);
+}
+
 // Undefined when no pull request in the stack is blocked.
 function blockedReasonOf(stack) {
   const lines = blockedLinesOf(stack);
@@ -364,38 +430,63 @@ function unresolvedBlockerOf(threads) {
   return blockerIf(count > 0, `${count} unresolved ${noun}`);
 }
 
-function mergeStack({ gh }, stack) {
+function mergeStack(mergeRun, stack) {
   try {
-    const mergeOutput = gh(mergeCommandFor(stack)).trim();
+    const { status, details } = settledMergeOf(mergeRun, stack.at(-1));
+    const outcome = settledOutcomes[status];
 
-    return { status: "merged", stack, mergeOutput };
+    return outcome === undefined
+      ? { status: "failed", stack, error: failureOf({ status, details }) }
+      : { status: outcome, stack, mergeOutput: details.message };
   } catch (error) {
     return { status: "failed", stack, error: error.message };
   }
 }
 
-// gh stack merge is all-or-nothing: if any pull request cannot merge, none
-// do. Should a stack still end up partly merged, GitHub retargets the rest
-// to the default branch, where the next run picks them up; stacks are held
-// while merged head branches are kept, which would stop that retargeting.
+// GitHub's async merge API (what `gh stack merge` calls) squash-merges every
+// pull request in the stack up to the top straight into the stack's base, all
+// or nothing, and evaluates branch protection for each one as it runs.
 //
-// It takes no head commits, and the recheck cannot see what changes during
-// the merge itself, so branch protection refuses those instead: a pushed
-// head has no passing required checks and loses its approval, and a new
-// review thread is unresolved. Every run confirms that protection first
-// (protectionRefusalOf). A lone pull request is also pinned to the checked
-// head.
+// It refuses the merge unless the top head is still the checked one. Heads
+// below the top cannot be pinned, so the recheck compares GitHub's record of
+// the stack and its heads right before submitting, and protection refuses
+// what changes after that: a pushed head has no passing required checks and
+// loses its approval, a moved base needs the branch brought up to date, and a
+// new review thread is unresolved. Every run confirms that protection first
+// (protectionRefusalOf) and again in the recheck.
 //
-// No GitHub merge call pins the base branch, so a pull request retargeted
+// No merge call pins the base branch, so a lone pull request retargeted
 // after the recheck merges into its new base. Retargeting takes write
 // access, which can already merge into that base directly, so the window
 // grants nothing new.
-function mergeCommandFor(stack) {
-  const top = stack.at(-1);
+function settledMergeOf({ repository, gh, pause }, top) {
+  const path = `repos/${repository}/pulls/${top.number}/merge-async`;
+  const submitted = JSON.parse(
+    gh(`api --method PUT ${path}`, {
+      merge_method: "squash",
+      sha: top.headRefOid,
+    }),
+  );
+  let result = submitted;
 
-  return stack.length === 1
-    ? `pr merge ${top.number} --squash --match-head-commit ${top.headRefOid}`
-    : `stack merge ${top.number} --yes --squash`;
+  for (
+    let attempt = 0;
+    result.status === "pending" && attempt < mergePolling.attempts;
+    attempt += 1
+  ) {
+    pause(mergePolling.pauseMilliseconds);
+    result = JSON.parse(gh(`api ${path}/${submitted.details.uuid}`));
+  }
+
+  return result;
+}
+
+function failureOf({ status, details }) {
+  const { pauseMilliseconds, attempts } = mergePolling;
+
+  return status === "pending"
+    ? `still merging after ${(pauseMilliseconds * attempts) / 1000} seconds; check it on GitHub`
+    : details.message;
 }
 
 function reportOutcomes(output, outcomes) {
@@ -420,10 +511,12 @@ function reportOutcome(output, outcome) {
     output.log(`${labelOf(outcome.bottom)}: ${outcome.holdReason}`);
   }
 
-  if (outcome.status === "merged") {
-    const { stack, mergeOutput } = outcome;
+  if (Object.values(settledOutcomes).includes(outcome.status)) {
+    const { status, stack, mergeOutput } = outcome;
 
-    output.log(`${labelOf(stack[0])}: merged ${stack.map(labelOf).join(", ")}`);
+    output.log(
+      `${labelOf(stack[0])}: ${status} ${stack.map(labelOf).join(", ")}`,
+    );
     output.log(mergeOutput);
   }
 }
