@@ -181,6 +181,7 @@ export function factoryConfig(options) {
     productionCodeBlock(),
     typesBeforeCodeBlock(),
     javascriptModulesBlock(javascriptModules),
+    workflowScriptsBlock(),
     eslintConfigPrettier,
     paddingAfterPrettierBlock(),
   ];
@@ -282,14 +283,24 @@ function typesBeforeCodeBlock() {
 }
 
 // Plain-JS modules (by default the lint rules and workflow scripts the factory
-// ships) get the shared rules; cohesive modules are not split only to satisfy
-// the line cap
+// ships) get the shared rules; cohesive lint rule modules are not split only
+// to satisfy the line cap
 function javascriptModulesBlock(javascriptModules) {
   return {
     files: javascriptModules,
     ignores: ["**/*.spec.mjs", "**/*.harness.mjs"],
     plugins: { "@stylistic": stylistic, unicorn },
     rules: { ...sharedRules, "max-lines": "off" },
+  };
+}
+
+// Workflow scripts are application code, so unlike lint rule modules they
+// keep the line cap
+function workflowScriptsBlock() {
+  return {
+    files: ["**/.github/scripts/**/*.mjs"],
+    ignores: ["**/*.spec.mjs", "**/*.harness.mjs"],
+    rules: { "max-lines": sharedRules["max-lines"] },
   };
 }
 
