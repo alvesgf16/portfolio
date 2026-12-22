@@ -27,16 +27,19 @@ query($owner: String!, $name: String!) {
   }
 }`;
 
+// BLOCKED covers merge requirements the other checks do not name, which
+// GitHub would otherwise reject at merge time.
+const mergeStateBlockers = {
+  BEHIND: "behind its base: rebase the stack",
+  BLOCKED: "blocked by a merge requirement",
+};
+
 // Each check returns a blocker description, or undefined when it passes.
 const blockerChecks = [
   ({ isDraft }) => blockerIf(isDraft, "draft"),
   ({ mergeable }) =>
     blockerIf(mergeable !== "MERGEABLE", `mergeable ${mergeable}`),
-  ({ mergeStateStatus }) =>
-    blockerIf(
-      mergeStateStatus === "BEHIND",
-      "behind its base: rebase the stack",
-    ),
+  ({ mergeStateStatus }) => mergeStateBlockers[mergeStateStatus],
   ({ reviewDecision }) =>
     blockerIf(
       reviewDecision !== "APPROVED",
@@ -271,11 +274,15 @@ function mergeStack({ gh }, stack) {
 }
 
 // gh stack merge is all-or-nothing: if any pull request cannot merge, none
-// do, so a failed merge never strands the rest of a stack. It takes no head
-// commits, so a head pushed after the recheck is refused by branch
-// protection instead: required checks have not passed on it, and the push
-// dismissed its approval (`factory github` checks both). A lone pull request
-// is also pinned to the checked head.
+// do. Should a stack still end up partly merged, deleting merged head
+// branches makes GitHub retarget the rest to the default branch, where the
+// next run picks them up.
+//
+// It takes no head commits, and the recheck cannot see what changes during
+// the merge itself, so branch protection refuses those instead: a pushed
+// head has no passing required checks and loses its approval, and a new
+// review thread is unresolved. A lone pull request is also pinned to the
+// checked head. `factory github` checks every one of these settings.
 function mergeCommandFor(stack) {
   const top = stack.at(-1);
 

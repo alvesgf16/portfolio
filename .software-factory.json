@@ -1,9 +1,9 @@
 {
   "stack": "typescript",
-  "factoryCommit": "e0db5ab6772623cb6cf5f28624857ab604f3bbf7",
+  "factoryCommit": "a8eda6e46e3696dfffb7c7faae3a9a9a15063882",
   "files": {
     ".github/scripts/local-gh.mjs": "4e164f542b340c4ec192130519e0656561555f7467b599590155884bd89f86aa",
-    ".github/scripts/merge-ready-stacks.mjs": "a18d8f5331df7a90051ead5480bc2e7899a231d7d84f8b2db75fea66cfe61102",
+    ".github/scripts/merge-ready-stacks.mjs": "5f55e171dc8a9ad72eb53709455ed494bfa104b4becd7a1d068860857d94f455",
     ".github/scripts/merge-stack.mjs": "4b160b3144f711e5b4394695d344c3c3272285a64d8da8d72fccd16c7a74d0a5",
     ".github/workflows/merge-stack.yml": "9e91b439a92e35499bb722d1086be53605aa14188a962a8c0f941d5cf1e091ec",
     ".github/workflows/review-submitted.yml": "c5002249385b6460a81a17b925da1a3632c8e539eb0c92ca6278bacf2ce6895e",
