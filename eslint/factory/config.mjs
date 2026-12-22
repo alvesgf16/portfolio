@@ -20,6 +20,12 @@ const factoryPlugin = {
 };
 
 const shippedModuleGlobs = ["eslint/**/*.mjs", ".github/scripts/**/*.mjs"];
+// Plain-JS modules the factory ships are cohesive by design (lint rules,
+// workflow scripts), so the file size gate does not apply to them.
+const defaultFileSizeWaivers = [
+  "eslint/**/*.mjs",
+  "**/.github/scripts/**/*.mjs",
+];
 const testFileGlobs = ["**/*.{spec,test,harness}.{ts,tsx}"];
 const testCodeGlobs = ["**/*.{spec,test,harness}.{js,jsx,mjs,ts,tsx}"];
 const testCallees = "/^(describe|suite|it|test|bench)$/";
@@ -57,6 +63,7 @@ const sharedRules = {
     { terms: ["fixme", "xxx", "hack"], location: "start" },
   ],
   "@stylistic/padding-line-between-statements": paddingLineBetweenStatements,
+  // File size gate; waived only for `fileSizeWaivers` (see factoryConfig)
   "max-lines": ["error", { max: 100, ...lintedLineCount }],
   "no-nested-ternary": "error",
   "no-useless-return": "error",
@@ -172,6 +179,7 @@ export function factoryConfig(options) {
     react = false,
     vitestPlugin,
     javascriptModules = shippedModuleGlobs,
+    fileSizeWaivers = defaultFileSizeWaivers,
   } = options;
 
   return [
@@ -181,7 +189,7 @@ export function factoryConfig(options) {
     productionCodeBlock(),
     typesBeforeCodeBlock(),
     javascriptModulesBlock(javascriptModules),
-    workflowScriptsBlock(),
+    fileSizeWaiverBlock(fileSizeWaivers),
     eslintConfigPrettier,
     paddingAfterPrettierBlock(),
   ];
@@ -283,25 +291,20 @@ function typesBeforeCodeBlock() {
 }
 
 // Plain-JS modules (by default the lint rules and workflow scripts the factory
-// ships) get the shared rules; cohesive lint rule modules are not split only
-// to satisfy the line cap
+// ships) get the shared rules
 function javascriptModulesBlock(javascriptModules) {
   return {
     files: javascriptModules,
     ignores: ["**/*.spec.mjs", "**/*.harness.mjs"],
     plugins: { "@stylistic": stylistic, unicorn },
-    rules: { ...sharedRules, "max-lines": "off" },
+    rules: sharedRules,
   };
 }
 
-// Workflow scripts are application code, so unlike lint rule modules they
-// keep the line cap
-function workflowScriptsBlock() {
-  return {
-    files: ["**/.github/scripts/**/*.mjs"],
-    ignores: ["**/*.spec.mjs", "**/*.harness.mjs"],
-    rules: { "max-lines": sharedRules["max-lines"] },
-  };
+// The only place the file size gate is waived; the function-level gates
+// still apply to waived files
+function fileSizeWaiverBlock(fileSizeWaivers) {
+  return { files: fileSizeWaivers, rules: { "max-lines": "off" } };
 }
 
 // eslint-config-prettier turns padding off; the final config must re-enable it

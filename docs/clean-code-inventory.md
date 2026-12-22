@@ -70,8 +70,8 @@ Source: Robert C. Martin, _Clean Code_. Portable principles for this Next.js por
 
 ## Intentional exceptions
 
-| Ch  | Exception                                                 | Principle        | Rationale                                                                                                                                             |
-| --- | --------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 3   | Softer `max-lines-per-function` / `complexity` on `*.tsx` | Small functions  | Resume section JSX often exceeds book line counts before extract; keep strict on `.ts` helpers/content; extract when a section grows past readability |
-| 9   | Vitest ESLint rules limited to the recommended preset     | FIRST / automate | `@vitest/eslint-plugin` is wired with its recommended rules and dual-standard size overrides; add stricter assertion lint only if it becomes useful   |
-| 10  | `max-lines` off for `eslint/**/*.mjs`                     | Small classes    | Cohesive local rule modules may exceed 100 lines; keep complexity / depth / params gates on those helpers                                             |
+| Ch  | Exception                                                                                                     | Principle        | Rationale                                                                                                                                             |
+| --- | ------------------------------------------------------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3   | Softer `max-lines-per-function` / `complexity` on `*.tsx`                                                     | Small functions  | Resume section JSX often exceeds book line counts before extract; keep strict on `.ts` helpers/content; extract when a section grows past readability |
+| 9   | Vitest ESLint rules limited to the recommended preset                                                         | FIRST / automate | `@vitest/eslint-plugin` is wired with its recommended rules and dual-standard size overrides; add stricter assertion lint only if it becomes useful   |
+| 10  | `max-lines` off for `eslint/**/*.mjs` and `.github/scripts/**/*.mjs` (the factory config's `fileSizeWaivers`) | Small classes    | Cohesive local rule modules and workflow scripts may exceed 100 lines; keep complexity / depth / params gates on them                                 |

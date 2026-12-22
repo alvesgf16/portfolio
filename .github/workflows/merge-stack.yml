@@ -8,6 +8,12 @@ name: Merge stack
 # branch can deploy to, so a workflow on any other branch never sees it.
 # Reviews arrive through the secret-free "Review submitted" workflow, and
 # GitHub has no event for resolving a thread, so the schedule picks those up.
+#
+# The app needs Contents and Pull requests write to merge, and Administration
+# read so the merge script can confirm branch protection before merging.
+# The job runs no third-party actions: plain git checks out the commit, and
+# this repository's own script mints the app token, so no outside code ever
+# receives the app key.
 on:
   workflow_run:
     workflows: [CI, Review submitted]
@@ -31,16 +37,27 @@ env:
 
 jobs:
   merge:
+    # Only skips manual runs started from other branches. The key stays out of
+    # reach of any other branch's copy of this file, even one without this
+    # guard, because only the default branch can deploy to stack-merger
+    # (`factory github apply` restricts it) and the repository holds no copy.
     if: >-
       github.event_name != 'workflow_dispatch' ||
       github.ref_name == github.event.repository.default_branch
     environment: stack-merger
     runs-on: ubuntu-latest
     steps:
-      # The merge script and gh stack both read from the checkout.
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+      # The scripts and gh stack both read from a checkout of the run's commit.
+      # The credential is passed per command, so the checkout keeps none.
+      - run: |
+          git init --quiet .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 --wrap=0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" \
+            fetch --quiet --depth=1 origin "$GITHUB_SHA"
+          git checkout --quiet FETCH_HEAD
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: |
           gh extension install github/gh-stack --pin "$GH_STACK_VERSION"
           echo "$GH_STACK_SHA256  $HOME/.local/share/gh/extensions/gh-stack/gh-stack" |
@@ -48,10 +65,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - id: app-token
-        uses: actions/create-github-app-token@v2
-        with:
-          app-id: ${{ vars.STACK_MERGER_APP_ID }}
-          private-key: ${{ secrets.STACK_MERGER_PRIVATE_KEY }}
+        run: node .github/scripts/mint-app-token.mjs
+        env:
+          STACK_MERGER_APP_ID: ${{ vars.STACK_MERGER_APP_ID }}
+          STACK_MERGER_PRIVATE_KEY: ${{ secrets.STACK_MERGER_PRIVATE_KEY }}
       - run: node .github/scripts/merge-stack.mjs
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+      # Revokes the token instead of leaving it valid for the rest of its hour.
+      - if: always() && steps.app-token.outputs.token != ''
+        run: gh api --method DELETE installation/token
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
