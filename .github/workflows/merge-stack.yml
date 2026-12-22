@@ -7,9 +7,9 @@ name: Merge stack
 # Every trigger runs the default branch's copy of this file, and the app key
 # lives in the stack-merger environment, which only the default branch can
 # deploy to (`factory github apply` restricts it), so no other branch's copy
-# ever sees it. There is no manual trigger; the schedule stands in for one.
-# Reviews arrive through the secret-free "Review submitted" workflow, and
-# GitHub has no event for resolving a thread, so the schedule picks those up.
+# ever sees it. Reviews and manual requests arrive through the secret-free
+# "Review submitted" and "Request stack merge" workflows, and GitHub has no
+# event for resolving a thread, so the schedule picks those up.
 #
 # The app needs Contents and Pull requests write to merge; Checks and Commit
 # statuses read to see check results; and Administration read so the merge
@@ -19,7 +19,7 @@ name: Merge stack
 # so nothing from outside ever receives the app key or the token.
 on:
   workflow_run:
-    workflows: [CI, Review submitted]
+    workflows: [CI, Review submitted, Request stack merge]
     types: [completed]
   schedule:
     - cron: "*/15 * * * *"

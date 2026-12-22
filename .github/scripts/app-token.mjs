@@ -15,6 +15,8 @@ const apiVersion = "2022-11-28";
 
 const requestTimeoutMilliseconds = 30_000;
 
+const noContent = 204;
+
 // What the merge job needs, so the token is narrower than the app itself.
 const tokenPermissions = {
   administration: "read",
@@ -50,15 +52,55 @@ export async function runMintAppToken({ variables, fetch, clock, output }) {
 async function installationTokenOf({ variables, fetch, clock }) {
   const repository = variables.GITHUB_REPOSITORY;
   const [, name] = repository.split("/");
-  const api = apiFor({ variables, fetch, jwt: appJwtOf(variables, clock()) });
+  const credential = appJwtOf(variables, clock());
+  const api = apiFor({ variables, fetch, credential });
   const installation = await api("GET", `/repos/${repository}/installation`);
-  const { token } = await api(
+  const minted = await api(
     "POST",
     `/app/installations/${installation.id}/access_tokens`,
     { repositories: [name], permissions: tokenPermissions },
   );
+  const overreach = overreachOf(minted, name);
 
-  return token;
+  if (overreach !== undefined) {
+    const tokenApi = apiFor({ variables, fetch, credential: minted.token });
+
+    await tokenApi("DELETE", "/installation/token");
+
+    throw new Error(`GitHub minted a token ${overreach}; it was revoked.`);
+  }
+
+  return minted.token;
+}
+
+// GitHub reports the scope it actually granted, so a token that reaches
+// beyond this repository or the requested permissions is never handed on.
+// Undefined when the token stays within both.
+function overreachOf(minted, name) {
+  return repositoryOverreachOf(minted, name) ?? permissionOverreachOf(minted);
+}
+
+function repositoryOverreachOf({ repositories = [] }, name) {
+  const toName = (repository) => repository.name;
+  const names = repositories.map(toName);
+
+  return names.length === 1 && names[0] === name
+    ? undefined
+    : `for ${names.join(", ") || "every repository"}`;
+}
+
+function permissionOverreachOf({ permissions = {} }) {
+  return Object.entries(permissions).every(isRequested)
+    ? undefined
+    : `with permissions ${JSON.stringify(permissions)}`;
+}
+
+// Every token carries metadata read, requested or not.
+function isRequested([permission, level]) {
+  return (
+    tokenPermissions[permission] === level ||
+    (permission === "metadata" && level === "read")
+  );
 }
 
 function appJwtOf(variables, nowMilliseconds) {
@@ -83,13 +125,14 @@ function base64UrlJsonOf(value) {
   return Buffer.from(JSON.stringify(value)).toString("base64url");
 }
 
-function apiFor({ variables, fetch, jwt }) {
+// `credential` is the app JWT, or an installation token acting on itself.
+function apiFor({ variables, fetch, credential }) {
   const baseUrl = variables.GITHUB_API_URL ?? defaultApiUrl;
 
   return async (method, path, body) => {
     const response = await fetch(`${baseUrl}${path}`, {
       method,
-      headers: headersFor(jwt),
+      headers: headersFor(credential),
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(requestTimeoutMilliseconds),
     });
@@ -100,14 +143,14 @@ function apiFor({ variables, fetch, jwt }) {
       throw new Error(`${method} ${path}: HTTP ${response.status} ${detail}`);
     }
 
-    return response.json();
+    return response.status === noContent ? undefined : response.json();
   };
 }
 
-function headersFor(jwt) {
+function headersFor(credential) {
   return {
     accept: "application/vnd.github+json",
-    authorization: `Bearer ${jwt}`,
+    authorization: `Bearer ${credential}`,
     "content-type": "application/json",
     "x-github-api-version": apiVersion,
   };

@@ -1,0 +1,16 @@
+name: Request stack merge
+
+# Starts "Merge stack" on demand, from any branch. Runs the chosen branch's
+# copy of this file, so it gets no secrets and no write access. It exists
+# only so "Merge stack", which runs from the default branch with the merge
+# token, can follow a manual request through workflow_run.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  request:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Merge requested; Merge stack runs next."

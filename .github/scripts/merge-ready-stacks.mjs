@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from "node:util";
+
 const pageSize = 100;
 
 const exitCodes = { success: 0, failure: 1 };
@@ -30,6 +32,10 @@ query($owner: String!, $name: String!) {
 // A merge pins only the top head and the recheck cannot see what changes
 // while a stack merges, so these default-branch protection settings are what
 // refuse a head pushed, a base moved, or a review thread opened in that window.
+// Only the default branch needs them: GitHub holds every pull request in a
+// stack, mid-stack ones included, to the merge requirements of the bottom
+// pull request's base, and the recheck confirms GitHub records the stack on
+// the default branch (https://github.com/github/gh-stack, "Merging stacks").
 const protectionRequirements = [
   {
     name: "a required approval",
@@ -66,10 +72,6 @@ const mergeStateBlockers = {
 
 // A stack merge runs in the background; it is polled until it settles.
 const mergePolling = { pauseMilliseconds: 2000, attempts: 150 };
-
-// What each settled merge status means for the stack. Any other status
-// (failed, or still pending after polling) is a failure.
-const settledOutcomes = { merged: "merged", enqueued: "queued" };
 
 // Each check returns a blocker description, or undefined when it passes.
 const blockerChecks = [
@@ -111,7 +113,8 @@ export function runMergeStack({ variables, gh, pause, output }) {
 
 function mergeReadyStacks({ repository, gh, pause, output }) {
   const settings = repositorySettingsOf({ repository, gh });
-  const mergeRun = { repository, gh, pause, ...settings };
+  const protection = branchProtectionOf({ repository, gh, ...settings });
+  const mergeRun = { repository, gh, pause, ...settings, protection };
   const refusal = protectionRefusalOf(mergeRun);
 
   if (refusal !== undefined) {
@@ -142,8 +145,7 @@ function protectionRefusalOf(mergeRun) {
 }
 
 // Undefined when no protection setting a merge relies on is missing.
-function protectionGapOf(mergeRun) {
-  const protection = branchProtectionOf(mergeRun);
+function protectionGapOf({ protection, defaultBranch }) {
   const isMissing = (requirement) =>
     protection === undefined || !requirement.isMet(protection);
   const toName = (requirement) => requirement.name;
@@ -151,7 +153,7 @@ function protectionGapOf(mergeRun) {
 
   return missing.length === 0
     ? undefined
-    : `${mergeRun.defaultBranch} protection lacks ${missing.join(", ")}`;
+    : `${defaultBranch} protection lacks ${missing.join(", ")}`;
 }
 
 // Undefined when the branch is not protected at all.
@@ -202,11 +204,7 @@ function mergeStackFrom(mergeRun, bottom, pullRequests) {
 
 // Hold reasons are undefined when nothing holds the stack.
 function holdReasonOf(mergeRun, stack) {
-  return (
-    strandingReasonOf(mergeRun, stack) ??
-    blockedReasonOf(stack) ??
-    recheckHoldReasonOf(mergeRun, stack)
-  );
+  return blockedReasonOf(stack) ?? recheckHoldReasonOf(mergeRun, stack);
 }
 
 // Rereads the repository settings, branch protection, every pull request,
@@ -222,7 +220,7 @@ function recheckHoldReasonOf(mergeRun, stack) {
 
 // Returns the reread stack, or the change that keeps it from merging now.
 function recheckedStackOf(mergeRun, stack) {
-  const change = settingsChangeOf(mergeRun, stack) ?? protectionGapOf(mergeRun);
+  const change = settingsChangeOf(mergeRun) ?? protectionChangeOf(mergeRun);
 
   if (change !== undefined) {
     return { change };
@@ -234,12 +232,22 @@ function recheckedStackOf(mergeRun, stack) {
   return freshChange === undefined ? fresh : { change: freshChange };
 }
 
-function settingsChangeOf(mergeRun, stack) {
-  const settings = repositorySettingsOf(mergeRun);
+function settingsChangeOf(mergeRun) {
+  const { defaultBranch } = repositorySettingsOf(mergeRun);
 
-  return settings.defaultBranch === mergeRun.defaultBranch
-    ? strandingReasonOf(settings, stack)
-    : `default branch changed to ${settings.defaultBranch}`;
+  return defaultBranch === mergeRun.defaultBranch
+    ? undefined
+    : `default branch changed to ${defaultBranch}`;
+}
+
+// Any change holds the stack, not only one that drops a requirement: the
+// first read is what this run checked. Undefined when nothing changed.
+function protectionChangeOf(mergeRun) {
+  const protection = branchProtectionOf(mergeRun);
+
+  return isDeepStrictEqual(protection, mergeRun.protection)
+    ? undefined
+    : `${mergeRun.defaultBranch} protection changed`;
 }
 
 function freshStackOf(mergeRun, stack) {
@@ -274,27 +282,13 @@ function bottomChangeOf(freshBottom, defaultBranch) {
     : "bottom no longer targets the default branch";
 }
 
-// The repository settings a merge depends on: where stacks merge to, and
-// whether GitHub deletes a merged pull request's head branch.
+// The repository settings a merge depends on: where stacks merge to.
 function repositorySettingsOf({ repository, gh }) {
   const settings = JSON.parse(
-    gh(`repo view ${repository} --json defaultBranchRef,deleteBranchOnMerge`),
+    gh(`repo view ${repository} --json defaultBranchRef`),
   );
 
-  return {
-    defaultBranch: settings.defaultBranchRef.name,
-    deletesMergedBranches: settings.deleteBranchOnMerge,
-  };
-}
-
-// GitHub retargets what is left of a partly merged stack to the default
-// branch only when it deletes merged head branches; otherwise the rest would
-// stay based on a merged branch, where no merge run finds it. Undefined when
-// the stack cannot strand.
-function strandingReasonOf({ deletesMergedBranches }, stack) {
-  return stack.length > 1 && !deletesMergedBranches
-    ? "merged head branches are kept, so a partly merged stack would strand"
-    : undefined;
+  return { defaultBranch: settings.defaultBranchRef.name };
 }
 
 // A partial list could hide a stack member, so a list over one page of pull
@@ -433,11 +427,10 @@ function unresolvedBlockerOf(threads) {
 function mergeStack(mergeRun, stack) {
   try {
     const { status, details } = settledMergeOf(mergeRun, stack.at(-1));
-    const outcome = settledOutcomes[status];
 
-    return outcome === undefined
-      ? { status: "failed", stack, error: failureOf({ status, details }) }
-      : { status: outcome, stack, mergeOutput: details.message };
+    return status === "merged"
+      ? { status, stack, mergeOutput: details.message }
+      : { status: "failed", stack, error: failureOf({ status, details }) };
   } catch (error) {
     return { status: "failed", stack, error: error.message };
   }
@@ -445,7 +438,9 @@ function mergeStack(mergeRun, stack) {
 
 // GitHub's async merge API (what `gh stack merge` calls) squash-merges every
 // pull request in the stack up to the top straight into the stack's base, all
-// or nothing, and evaluates branch protection for each one as it runs.
+// or nothing, and evaluates branch protection for each one as it runs. A
+// merge queue could land a stack in separate groups, so the merge is always
+// direct; a branch that requires a queue fails it instead.
 //
 // It refuses the merge unless the top head is still the checked one. Heads
 // below the top cannot be pinned, so the recheck compares GitHub's record of
@@ -464,6 +459,7 @@ function settledMergeOf({ repository, gh, pause }, top) {
   const submitted = JSON.parse(
     gh(`api --method PUT ${path}`, {
       merge_method: "squash",
+      merge_action: "direct_merge",
       sha: top.headRefOid,
     }),
   );
@@ -511,12 +507,10 @@ function reportOutcome(output, outcome) {
     output.log(`${labelOf(outcome.bottom)}: ${outcome.holdReason}`);
   }
 
-  if (Object.values(settledOutcomes).includes(outcome.status)) {
-    const { status, stack, mergeOutput } = outcome;
+  if (outcome.status === "merged") {
+    const { stack, mergeOutput } = outcome;
 
-    output.log(
-      `${labelOf(stack[0])}: ${status} ${stack.map(labelOf).join(", ")}`,
-    );
+    output.log(`${labelOf(stack[0])}: merged ${stack.map(labelOf).join(", ")}`);
     output.log(mergeOutput);
   }
 }
