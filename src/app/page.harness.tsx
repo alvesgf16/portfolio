@@ -3,13 +3,13 @@ import { render, within } from "@testing-library/react";
 import {
   contactDestination,
   resumeSections,
+  selectedProjectFor,
   stickyNavAnchorsFor,
 } from "@/content/page-ia/page-ia";
 import { resume } from "@/content/resume/resume";
 
 import Home from "@/app/page";
 
-import type { ProjectEntry } from "@/types/domain/project-entry";
 import type { ResumeSection } from "@/types/ui/resume-section";
 import type { StickyNavAnchor } from "@/types/ui/sticky-nav-anchor";
 
@@ -47,9 +47,7 @@ function projectSectionIn(container: HTMLElement): HTMLElement {
 }
 
 function selectedProject() {
-  const isSelected = (candidate: ProjectEntry) =>
-    candidate.id === resume.selectedProjectId;
-  const project = resume.projects.find(isSelected);
+  const project = selectedProjectFor(resume);
 
   if (project === undefined) {
     throw new Error(

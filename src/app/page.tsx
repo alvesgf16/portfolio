@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { ResumeSectionId } from "@/content/page-ia/page-ia";
 import {
   contactDestination,
+  selectedProjectFor,
   stickyNavAnchorsFor,
   visibleResumeSections,
 } from "@/content/page-ia/page-ia";
@@ -20,15 +21,11 @@ import { SkillFilterProvider } from "@/components/shared/skill-filter/skill-filt
 import { SkillGroupsCarousel } from "@/components/skills/skill-groups-carousel";
 import { SummaryLede } from "@/components/summary/summary-lede";
 
-import { ProjectEntry } from "@/types/domain/project-entry";
-
 type PageFrameProps = {
   children: ReactNode;
 };
 
-const isSelectedProject = (project: ProjectEntry) =>
-  project.id === resume.selectedProjectId;
-const selectedProject = resume.projects.find(isSelectedProject);
+const selectedProject = selectedProjectFor(resume);
 const sections = visibleResumeSections(selectedProject);
 const anchors = stickyNavAnchorsFor(sections);
 

@@ -1,4 +1,5 @@
 import {
+  type ProjectSelection,
   type ResumeSectionId,
   resumeSections,
   stickyNavAnchorsFor,
@@ -50,4 +51,12 @@ export function projectNavAnchor(): StickyNavAnchor | undefined {
 
 export function firstProject(): ProjectEntry | undefined {
   return resume.projects[0];
+}
+
+export function contentProjectSelection(): ProjectSelection {
+  return resume;
+}
+
+export function unmatchedProjectSelection(): ProjectSelection {
+  return { projects: resume.projects, selectedProjectId: "unmatched-project" };
 }
