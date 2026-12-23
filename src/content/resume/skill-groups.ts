@@ -1,6 +1,9 @@
 import type { SkillGroup } from "@/types/domain/skill-group";
 
-/** Skill lists may include tools beyond linked entry tech stacks; evidenceIds are group-level. */
+/**
+ * Skill lists may include tools beyond linked entry tech stacks; evidenceIds are group-level.
+ * The skill filter matches entry technologies instead, so a filterable skill must appear there.
+ */
 export const skillGroups: readonly SkillGroup[] = [
   {
     id: "languages",
