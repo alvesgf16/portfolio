@@ -1,8 +1,8 @@
 import { fireEvent, render, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 
-import { SkillFilterProvider } from "@/components/shared/skill-filter-provider";
-import { useSkillFilter } from "@/components/shared/use-skill-filter";
+import { SkillFilterProvider } from "@/components/shared/skill-filter/skill-filter-provider";
+import { useSkillFilter } from "@/components/shared/skill-filter/use-skill-filter";
 
 import type { EntriesBySectionId } from "@/types/domain/technology-stack";
 
