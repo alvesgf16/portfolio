@@ -1,8 +1,14 @@
-import { render } from "@testing-library/react";
+import { render, within } from "@testing-library/react";
+import { vi } from "vitest";
 
 import { SkillGroupsList } from "@/components/skills/skill-groups-list";
 
 import type { SkillGroup, SkillGroupId } from "@/types/domain/skill-group";
+
+type SkillGroupsListOptions = {
+  selectedSkills?: ReadonlySet<string>;
+  onToggleSkill?: (skill: string) => void;
+};
 
 const expectedToneByGroupId: Record<SkillGroupId, string> = {
   languages: "bg-badge-languages text-badge-languages-fg",
@@ -57,10 +63,28 @@ export const allGroupFixtures: readonly SkillGroup[] = [
 
 export function renderSkillGroupsList(
   groups: readonly SkillGroup[] = [languagesFixture],
+  {
+    selectedSkills = new Set(),
+    onToggleSkill = vi.fn(),
+  }: SkillGroupsListOptions = {},
 ) {
-  const { container } = render(<SkillGroupsList groups={groups} />);
+  const { container } = render(
+    <SkillGroupsList
+      groups={groups}
+      selectedSkills={selectedSkills}
+      onToggleSkill={onToggleSkill}
+    />,
+  );
 
   return container;
+}
+
+export function skillToggle(container: HTMLElement, skill: string) {
+  return within(container).getByRole("button", { name: skill });
+}
+
+export function skillToggleCount(container: HTMLElement): number {
+  return within(container).queryAllByRole("button").length;
 }
 
 export function renderedGroupLabels(container: HTMLElement): string[] {
@@ -86,7 +110,9 @@ export function skillsWithLogo(container: HTMLElement): string[] {
 
 export function renderedLogos(container: HTMLElement): SVGSVGElement[] {
   return [
-    ...container.querySelectorAll<SVGSVGElement>("ul > li > ul > li > svg"),
+    ...container.querySelectorAll<SVGSVGElement>(
+      "ul > li > ul > li > button > svg",
+    ),
   ];
 }
 
@@ -111,7 +137,7 @@ function badgeClassNamesForGroup(
   const group = groupRowByLabel(container, groupLabel);
   const toClassName = (badge: Element) => badge.className;
 
-  return [...group.querySelectorAll("ul > li")].map(toClassName);
+  return [...group.querySelectorAll("ul > li > button")].map(toClassName);
 }
 
 function groupRowByLabel(container: HTMLElement, groupLabel: string): Element {

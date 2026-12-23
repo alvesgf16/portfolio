@@ -13,6 +13,8 @@ import {
   renderedLogos,
   renderSkillGroupsList,
   skillsWithLogo,
+  skillToggle,
+  skillToggleCount,
 } from "@/components/skills/skill-groups-list.harness";
 
 describe("SkillGroupsList", () => {
@@ -89,10 +91,15 @@ describe("SkillGroupsList", () => {
     expect(brandColors).toEqual(["#3178C6", "#F7DF1E"]);
   });
 
-  it("renders no buttons or links", () => {
-    const container = renderSkillGroupsList();
+  it("renders every badge as a toggle button and no links", () => {
+    const container = renderSkillGroupsList(allGroupFixtures);
+    const skillCount = allGroupFixtures.flatMap((group) => group.skills).length;
 
-    expect(within(container).queryByRole("button")).toBeNull();
+    expect(skillToggleCount(container)).toBe(skillCount);
+    expect(skillToggle(container, "TypeScript")).toHaveAttribute(
+      "type",
+      "button",
+    );
     expect(within(container).queryByRole("link")).toBeNull();
   });
 
