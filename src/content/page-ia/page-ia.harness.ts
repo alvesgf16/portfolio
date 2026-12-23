@@ -6,9 +6,9 @@ import {
 } from "@/content/page-ia/page-ia";
 import { resume } from "@/content/resume/resume";
 
-import { ProjectEntry } from "@/types/domain/project-entry";
+import type { ProjectEntry } from "@/types/domain/project-entry";
 import type { ResumeSection } from "@/types/ui/resume-section";
-import { StickyNavAnchor } from "@/types/ui/sticky-nav-anchor";
+import type { StickyNavAnchor } from "@/types/ui/sticky-nav-anchor";
 
 type ResumeSectionList = readonly ResumeSection<ResumeSectionId>[];
 

@@ -36,12 +36,11 @@ function reportIndexKey(context, attribute) {
     return;
   }
 
-  const toIndexUse = (reference) => indexUseOf(reference);
   const isIndexUse = (indexUse) => indexUse !== undefined;
   const report = (indexUse) => reportIndexUse(context, indexUse);
 
   referencesWithin(context.sourceCode.getScope(attribute), attribute.value)
-    .map(toIndexUse)
+    .map(indexUseOf)
     .filter(isIndexUse)
     .forEach(report);
 }
@@ -72,6 +71,7 @@ function isWithin(node, container) {
   );
 }
 
+// Undefined means the reference is not a map / flatMap index.
 function indexUseOf(reference) {
   const definition = definitionOf(reference);
 

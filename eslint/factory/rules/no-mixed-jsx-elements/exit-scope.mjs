@@ -13,14 +13,14 @@ function isTopScope(scopeStack, node) {
   return topScopeOf(scopeStack)?.node === node;
 }
 
-function reportMixedElementsIfNeeded(context, component, node) {
-  if (hasMixedElements(component)) {
-    reportMixedElements(context, component, node);
+function reportMixedElementsIfNeeded(context, scope, node) {
+  if (hasMixedElements(scope)) {
+    reportMixedElements(context, scope, node);
   }
 }
 
-function hasMixedElements(component) {
-  const { intrinsic, custom } = component;
+function hasMixedElements(scope) {
+  const { intrinsic, custom } = scope;
 
   return hasElements(intrinsic) && hasElements(custom);
 }
@@ -29,19 +29,19 @@ function hasElements(elements) {
   return elements.size > 0;
 }
 
-function reportMixedElements(context, component, node) {
+function reportMixedElements(context, scope, node) {
   context.report({
     node,
     messageId: "mixed",
-    data: mixedElementsMessageData(component),
+    data: mixedElementsMessageData(scope),
   });
 }
 
-function mixedElementsMessageData(component) {
+function mixedElementsMessageData(scope) {
   return {
-    name: component.name,
-    intrinsic: formattedElements(component.intrinsic),
-    custom: formattedElements(component.custom),
+    name: scope.name,
+    intrinsic: formattedElements(scope.intrinsic),
+    custom: formattedElements(scope.custom),
   };
 }
 
