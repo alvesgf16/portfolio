@@ -14,8 +14,8 @@ import { SiteFooter } from "@/components/contact/site-footer";
 import { EducationList } from "@/components/education/education-list";
 import { ExperienceTimeline } from "@/components/experience/experience-timeline";
 import { Hero } from "@/components/hero/hero";
-import { ResumeMain } from "@/components/layout/resume-main";
-import { StickyNav } from "@/components/layout/sticky-nav";
+import { FilteredResumeMain } from "@/components/layout/filtered-resume-main";
+import { FilteredStickyNav } from "@/components/layout/filtered-sticky-nav";
 import { ProjectSpotlight } from "@/components/project/project-spotlight";
 import { SkillFilterProvider } from "@/components/shared/skill-filter/skill-filter-provider";
 import { SkillGroupsCarousel } from "@/components/skills/skill-groups-carousel";
@@ -28,6 +28,10 @@ type PageFrameProps = {
 const selectedProject = selectedProjectFor(resume);
 const sections = visibleResumeSections(selectedProject);
 const anchors = stickyNavAnchorsFor(sections);
+const entriesBySectionId = {
+  experience: resume.experience,
+  ...(selectedProject && { project: [selectedProject] }),
+};
 
 // Every section id needs an entry; `undefined` marks a section still awaiting content.
 const sectionContent = {
@@ -41,11 +45,14 @@ const sectionContent = {
 
 export default function Home() {
   return (
-    <SkillFilterProvider>
+    <SkillFilterProvider entriesBySectionId={entriesBySectionId}>
       <PageFrame>
-        <StickyNav anchors={anchors} />
+        <FilteredStickyNav anchors={anchors} />
         <Hero intro={resume.intro} contact={resume.contact} />
-        <ResumeMain sections={sections} sectionContent={sectionContent} />
+        <FilteredResumeMain
+          sections={sections}
+          sectionContent={sectionContent}
+        />
         <SiteFooter id={contactDestination.id} contact={resume.contact} />
       </PageFrame>
     </SkillFilterProvider>
