@@ -15,8 +15,32 @@ describe("sectionIdsWithoutMatches", () => {
     ]).toEqual([]);
   });
 
+  it("keeps a section without entries while no skill is selected", () => {
+    const withEmptySection = { ...entriesBySectionId, education: [] };
+
+    expect([...sectionIdsWithoutMatches(withEmptySection, new Set())]).toEqual(
+      [],
+    );
+  });
+
   it("hides only sections with no entry using a selected skill", () => {
     const selectedSkills = new Set(["Supabase"]);
+
+    expect([
+      ...sectionIdsWithoutMatches(entriesBySectionId, selectedSkills),
+    ]).toEqual(["experience"]);
+  });
+
+  it("hides no section when no entry uses any selected skill", () => {
+    const selectedSkills = new Set(["Python"]);
+
+    expect([
+      ...sectionIdsWithoutMatches(entriesBySectionId, selectedSkills),
+    ]).toEqual([]);
+  });
+
+  it("ignores selected skills that no entry uses", () => {
+    const selectedSkills = new Set(["Python", "Supabase"]);
 
     expect([
       ...sectionIdsWithoutMatches(entriesBySectionId, selectedSkills),
