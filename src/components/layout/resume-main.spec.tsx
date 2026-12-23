@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   emptySectionPlaceholder,
+  headingAccessoryFixture,
+  headingRowOf,
   renderResumeMain,
   skillsSectionFixture,
   summaryBodyFixture,
@@ -25,5 +27,20 @@ describe("ResumeMain", () => {
     });
 
     expect(screen.getByText(emptySectionPlaceholder)).toBeInTheDocument();
+  });
+
+  it("renders a heading accessory beside its section title", () => {
+    const { container } = renderResumeMain(
+      [summarySectionFixture, skillsSectionFixture],
+      { summary: undefined, skills: undefined },
+      { skills: <span>{headingAccessoryFixture}</span> },
+    );
+
+    expect(
+      headingRowOf(container, skillsSectionFixture.title),
+    ).toHaveTextContent(headingAccessoryFixture);
+    expect(
+      headingRowOf(container, summarySectionFixture.title),
+    ).not.toHaveTextContent(headingAccessoryFixture);
   });
 });
