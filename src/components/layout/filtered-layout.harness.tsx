@@ -12,6 +12,7 @@ const filterSkills = ["React", "Go"];
 
 const entriesBySectionId = {
   skills: [{ technologies: ["React"] }],
+  project: [{ technologies: ["Go"] }],
 };
 
 const anchors = [
