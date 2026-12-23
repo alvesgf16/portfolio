@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 
 import { useSkillFilter } from "@/components/shared/skill-filter/use-skill-filter";
+import { FilterHint } from "@/components/skills/filter-hint";
 
 type ControlsRowProps = {
   children: ReactNode;
@@ -17,7 +18,7 @@ export function SkillFilterControls() {
 
   return (
     <ControlsRow>
-      <FilterHintText />
+      <FilterHint />
       {selectedSkills.size > 0 && <ClearFiltersButton onClear={clearSkills} />}
     </ControlsRow>
   );
@@ -26,14 +27,6 @@ export function SkillFilterControls() {
 function ControlsRow({ children }: ControlsRowProps) {
   return (
     <div className="flex items-center justify-between gap-4">{children}</div>
-  );
-}
-
-function FilterHintText() {
-  return (
-    <p className="text-muted text-small">
-      Select skills to filter experience and projects.
-    </p>
   );
 }
 
