@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import { useSkillFilter } from "@/components/shared/use-skill-filter";
+import { useSkillFilter } from "@/components/shared/skill-filter/use-skill-filter";
 
 type ControlsRowProps = {
   children: ReactNode;
