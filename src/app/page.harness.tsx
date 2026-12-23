@@ -1,4 +1,4 @@
-import { render, within } from "@testing-library/react";
+import { fireEvent, render, within } from "@testing-library/react";
 
 import {
   contactDestination,
@@ -31,19 +31,9 @@ export function unmountedSectionIds(container: HTMLElement): string[] {
 }
 
 export function selectedProjectHeadingIn(container: HTMLElement) {
-  return within(projectSectionIn(container)).getByRole("heading", {
+  return within(sectionIn(container, "project")).getByRole("heading", {
     name: selectedProject().name,
   });
-}
-
-function projectSectionIn(container: HTMLElement): HTMLElement {
-  const projectSection = container.querySelector("#project");
-
-  if (!(projectSection instanceof HTMLElement)) {
-    throw new Error("Missing project section");
-  }
-
-  return projectSection;
 }
 
 function selectedProject() {
@@ -56,6 +46,52 @@ function selectedProject() {
   }
 
   return project;
+}
+
+export function selectSkillOnlyInSelectedProject(container: HTMLElement) {
+  const skillsSection = sectionIn(container, "skills");
+
+  fireEvent.click(
+    within(skillsSection).getByRole("button", {
+      name: skillOnlyInSelectedProject(),
+    }),
+  );
+}
+
+export function navLinkTo(container: HTMLElement, href: string) {
+  const nav = within(container).getByRole("navigation", { name: "Page" });
+
+  return nav.querySelector(`a[href="${href}"]`);
+}
+
+function skillOnlyInSelectedProject(): string {
+  const experienceSkills = new Set(
+    resume.experience.flatMap((entry) => entry.technologies),
+  );
+  const skill = selectedProject().technologies.find(
+    (technology) =>
+      !experienceSkills.has(technology) && isOfferedSkill(technology),
+  );
+
+  if (skill === undefined) {
+    throw new Error("No skill is used by the selected project alone");
+  }
+
+  return skill;
+}
+
+function isOfferedSkill(skill: string): boolean {
+  return resume.skillGroups.some((group) => group.skills.includes(skill));
+}
+
+function sectionIn(container: HTMLElement, id: string): HTMLElement {
+  const section = container.querySelector(`section#${id}`);
+
+  if (!(section instanceof HTMLElement)) {
+    throw new Error(`Missing ${id} section`);
+  }
+
+  return section;
 }
 
 export function unlinkedNavHrefs(container: HTMLElement): string[] {

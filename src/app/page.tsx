@@ -22,6 +22,8 @@ import { SkillFilterBar } from "@/components/skills/skill-filter-bar";
 import { SkillFilterControls } from "@/components/skills/skill-filter-controls";
 import { SummaryLede } from "@/components/summary/summary-lede";
 
+import { skillGroupsUsedBy } from "@/lib/skill-groups-used-by";
+
 type PageFrameProps = {
   children: ReactNode;
 };
@@ -33,11 +35,15 @@ const entriesBySectionId = {
   experience: resume.experience,
   ...(selectedProject && { project: [selectedProject] }),
 };
+const filterableSkillGroups = skillGroupsUsedBy(
+  resume.skillGroups,
+  Object.values(entriesBySectionId).flat(),
+);
 
 // Every section id needs an entry; `undefined` marks a section still awaiting content.
 const sectionContent = {
   summary: <SummaryLede summary={resume.summary} />,
-  skills: <SkillFilterBar groups={resume.skillGroups} />,
+  skills: <SkillFilterBar groups={filterableSkillGroups} />,
   experience: <ExperienceTimeline entries={resume.experience} />,
   project: selectedProject && <ProjectSpotlight project={selectedProject} />,
   education: <EducationList entries={resume.education} />,
