@@ -1,7 +1,7 @@
 import { fireEvent, within } from "@testing-library/react";
 import { expect } from "vitest";
 
-import { bulletTextsFrom } from "@/components/shared/bullet-texts.harness";
+import { bulletTextsFrom } from "@/components/shared/bullets/bullet-texts.harness";
 
 import type { ExperienceBullet } from "@/types/domain/experience-bullet";
 

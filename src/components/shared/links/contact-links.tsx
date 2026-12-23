@@ -1,4 +1,4 @@
-import { ExternalLink } from "@/components/shared/external-link";
+import { ExternalLink } from "@/components/shared/links/external-link";
 
 import type { ContactDetails } from "@/types/domain/contact-details";
 

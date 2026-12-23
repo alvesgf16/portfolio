@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-import { BulletList } from "@/components/shared/bullet-list";
-import { ExpandedBullets } from "@/components/shared/expanded-bullets";
-import { ExternalLink } from "@/components/shared/external-link";
+import { BulletList } from "@/components/shared/bullets/bullet-list";
+import { ExpandedBullets } from "@/components/shared/bullets/expanded-bullets";
+import { ExternalLink } from "@/components/shared/links/external-link";
 import { TechnologyLine } from "@/components/shared/technology-line";
 
 import type { ExperienceEntry } from "@/types/domain/experience-entry";

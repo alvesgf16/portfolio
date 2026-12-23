@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { ContactLinks } from "@/components/shared/contact-links";
-import { InlineLinks } from "@/components/shared/inline-links";
+import { ContactLinks } from "@/components/shared/links/contact-links";
+import { InlineLinks } from "@/components/shared/links/inline-links";
 
 import type { ContactDetails } from "@/types/domain/contact-details";
 

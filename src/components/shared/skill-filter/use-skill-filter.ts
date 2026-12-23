@@ -2,7 +2,7 @@
 
 import { use } from "react";
 
-import { SkillFilterContext } from "@/components/shared/skill-filter-context";
+import { SkillFilterContext } from "@/components/shared/skill-filter/skill-filter-context";
 
 import type { SkillFilter } from "@/types/ui/skill-filter";
 

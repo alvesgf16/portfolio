@@ -2,7 +2,7 @@
 
 import { type ReactNode, useState } from "react";
 
-import { SkillFilterContext } from "@/components/shared/skill-filter-context";
+import { SkillFilterContext } from "@/components/shared/skill-filter/skill-filter-context";
 
 import { withSkillToggled } from "@/lib/with-skill-toggled";
 

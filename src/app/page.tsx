@@ -16,7 +16,7 @@ import { Hero } from "@/components/hero/hero";
 import { ResumeMain } from "@/components/layout/resume-main";
 import { StickyNav } from "@/components/layout/sticky-nav";
 import { ProjectSpotlight } from "@/components/project/project-spotlight";
-import { SkillFilterProvider } from "@/components/shared/skill-filter-provider";
+import { SkillFilterProvider } from "@/components/shared/skill-filter/skill-filter-provider";
 import { SkillGroupsCarousel } from "@/components/skills/skill-groups-carousel";
 import { SummaryLede } from "@/components/summary/summary-lede";
 

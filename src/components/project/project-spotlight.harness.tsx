@@ -4,7 +4,7 @@ import { ProjectSpotlight } from "@/components/project/project-spotlight";
 import {
   bulletTextsFrom,
   renderedBulletTexts,
-} from "@/components/shared/bullet-texts.harness";
+} from "@/components/shared/bullets/bullet-texts.harness";
 
 import type { ProjectEntry } from "@/types/domain/project-entry";
 

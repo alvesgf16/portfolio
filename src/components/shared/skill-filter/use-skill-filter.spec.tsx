@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useSkillFilter } from "@/components/shared/use-skill-filter";
+import { useSkillFilter } from "@/components/shared/skill-filter/use-skill-filter";
 
 function OrphanConsumer() {
   useSkillFilter();
