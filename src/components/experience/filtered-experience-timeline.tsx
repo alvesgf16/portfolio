@@ -1,7 +1,7 @@
 "use client";
 
 import { ExperienceTimeline } from "@/components/experience/experience-timeline";
-import { useSkillFilter } from "@/components/shared/use-skill-filter";
+import { useSkillFilter } from "@/components/shared/skill-filter/use-skill-filter";
 
 import { usesAnySelectedSkill } from "@/lib/uses-any-selected-skill";
 
