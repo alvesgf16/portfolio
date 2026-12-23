@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import { resume } from "@/content/resume/resume";
 
 import {
+  navLinkTo,
   renderHome,
   selectedProjectHeadingIn,
+  selectSkillOnlyInSelectedProject,
   unlinkedNavHrefs,
   unmountedSectionIds,
 } from "@/app/page.harness";
@@ -28,6 +30,15 @@ describe("home page composition", () => {
     const container = renderHome();
 
     expect(selectedProjectHeadingIn(container)).toBeInTheDocument();
+  });
+
+  it("hides the experience section and its nav link when no entry matches", () => {
+    const container = renderHome();
+
+    selectSkillOnlyInSelectedProject(container);
+
+    expect(container.querySelector("section#experience")).toBeNull();
+    expect(navLinkTo(container, "#experience")).toBeNull();
   });
 
   it("links every sticky nav item to its section", () => {

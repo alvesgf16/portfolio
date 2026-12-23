@@ -21,6 +21,8 @@ import { SkillFilterProvider } from "@/components/shared/skill-filter/skill-filt
 import { SkillFilterBar } from "@/components/skills/skill-filter-bar";
 import { SummaryLede } from "@/components/summary/summary-lede";
 
+import { skillGroupsUsedBy } from "@/lib/skill-groups-used-by";
+
 import type { TechnologyStack } from "@/types/domain/technology-stack";
 
 type PageFrameProps = {
@@ -34,11 +36,15 @@ const entriesBySectionId = {
   experience: resume.experience,
   ...(selectedProject && { project: [selectedProject] }),
 } satisfies Partial<Record<ResumeSectionId, readonly TechnologyStack[]>>;
+const filterableSkillGroups = skillGroupsUsedBy(
+  resume.skillGroups,
+  Object.values(entriesBySectionId).flat(),
+);
 
 // Every section id needs an entry; `undefined` marks a section still awaiting content.
 const sectionContent = {
   summary: <SummaryLede summary={resume.summary} />,
-  skills: <SkillFilterBar groups={resume.skillGroups} />,
+  skills: <SkillFilterBar groups={filterableSkillGroups} />,
   experience: <ExperienceTimeline entries={resume.experience} />,
   project: selectedProject && <ProjectSpotlight project={selectedProject} />,
   education: <EducationList entries={resume.education} />,
