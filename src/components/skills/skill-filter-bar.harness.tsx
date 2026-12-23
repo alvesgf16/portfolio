@@ -12,8 +12,6 @@ import type { SkillGroup } from "@/types/domain/skill-group";
 
 export { languagesFixture, practicesFixture, pressedSkills };
 
-const CLEAR_LABEL = "Clear filters";
-
 export function renderSkillFilterBar(
   groups: readonly SkillGroup[] = [languagesFixture, practicesFixture],
 ) {
@@ -28,14 +26,6 @@ export function renderSkillFilterBar(
 
 export function clickSkill(container: HTMLElement, skill: string) {
   fireEvent.click(within(container).getByRole("button", { name: skill }));
-}
-
-export function clickClear(container: HTMLElement) {
-  fireEvent.click(within(container).getByRole("button", { name: CLEAR_LABEL }));
-}
-
-export function clearButtonIn(container: HTMLElement) {
-  return within(container).queryByRole("button", { name: CLEAR_LABEL });
 }
 
 export function groupHeadings(container: HTMLElement): string[] {

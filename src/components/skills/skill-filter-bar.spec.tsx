@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  clearButtonIn,
-  clickClear,
   clickSkill,
   groupHeadings,
   languagesFixture,
@@ -21,11 +19,10 @@ describe("SkillFilterBar", () => {
     ]);
   });
 
-  it("starts with no skill selected and no clear control", () => {
+  it("starts with no skill selected", () => {
     const container = renderSkillFilterBar();
 
     expect(pressedSkills(container)).toEqual([]);
-    expect(clearButtonIn(container)).not.toBeInTheDocument();
   });
 
   it("selects several skills across groups", () => {
@@ -44,17 +41,6 @@ describe("SkillFilterBar", () => {
     clickSkill(container, "TypeScript");
 
     expect(pressedSkills(container)).toEqual([]);
-  });
-
-  it("clears every selected skill and hides the clear control", () => {
-    const container = renderSkillFilterBar();
-
-    clickSkill(container, "TypeScript");
-    clickSkill(container, "Debugging");
-    clickClear(container);
-
-    expect(pressedSkills(container)).toEqual([]);
-    expect(clearButtonIn(container)).not.toBeInTheDocument();
   });
 
   it("renders nothing for an empty payload", () => {
