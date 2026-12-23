@@ -11,7 +11,7 @@ import { EducationEntry } from "@/types/domain/education-entry";
 import { ExperienceBullet } from "@/types/domain/experience-bullet";
 import { ExperienceEntry } from "@/types/domain/experience-entry";
 import { ProjectEntry } from "@/types/domain/project-entry";
-import { SkillGroup, skillGroupIds } from "@/types/domain/skill-group";
+import { SkillGroup } from "@/types/domain/skill-group";
 import { YearMonth } from "@/types/domain/year-month";
 
 type DatedEntry = ExperienceEntry | ProjectEntry;
@@ -293,11 +293,4 @@ function hasUnknownEvidence(group: SkillGroup): boolean {
   const isUnknown = (id: string) => !evidenceSourceIds.has(id);
 
   return group.evidenceIds.some(isUnknown);
-}
-
-export function skillGroupIdsWithoutBadgeTone(): string[] {
-  const supportedIds = new Set<string>(skillGroupIds);
-  const lacksBadgeTone = (group: SkillGroup) => !supportedIds.has(group.id);
-
-  return idsFor(resume.skillGroups.filter(lacksBadgeTone));
 }

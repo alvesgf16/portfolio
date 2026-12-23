@@ -11,11 +11,3 @@ export type SkillGroup = {
    */
   evidenceIds: readonly string[];
 };
-
-export const skillGroupIds: readonly SkillGroupId[] = [
-  "languages",
-  "front-end",
-  "back-end-data",
-  "platforms-tools",
-  "practices",
-];
