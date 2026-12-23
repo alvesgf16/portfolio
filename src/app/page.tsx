@@ -19,6 +19,7 @@ import { FilteredStickyNav } from "@/components/layout/filtered-sticky-nav";
 import { ProjectSpotlight } from "@/components/project/project-spotlight";
 import { SkillFilterProvider } from "@/components/shared/skill-filter/skill-filter-provider";
 import { SkillFilterBar } from "@/components/skills/skill-filter-bar";
+import { SkillFilterControls } from "@/components/skills/skill-filter-controls";
 import { SummaryLede } from "@/components/summary/summary-lede";
 
 import { skillGroupsUsedBy } from "@/lib/skill-groups-used-by";
@@ -50,6 +51,9 @@ const sectionContent = {
   education: <EducationList entries={resume.education} />,
   additional: <AdditionalList entries={resume.additional} />,
 } satisfies Record<ResumeSectionId, ReactNode>;
+const headingAccessories = {
+  skills: <SkillFilterControls />,
+} satisfies Partial<Record<ResumeSectionId, ReactNode>>;
 
 export default function Home() {
   return (
@@ -60,6 +64,7 @@ export default function Home() {
         <FilteredResumeMain
           sections={sections}
           sectionContent={sectionContent}
+          headingAccessories={headingAccessories}
         />
         <SiteFooter id={contactDestination.id} contact={resume.contact} />
       </PageFrame>
