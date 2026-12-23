@@ -1,6 +1,6 @@
 import { fireEvent, render, within } from "@testing-library/react";
 
-import { SkillFilterProvider } from "@/components/shared/skill-filter-provider";
+import { SkillFilterProvider } from "@/components/shared/skill-filter/skill-filter-provider";
 import { SkillFilterBar } from "@/components/skills/skill-filter-bar";
 import {
   languagesFixture,
