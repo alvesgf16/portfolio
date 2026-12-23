@@ -3,7 +3,6 @@ import type { CSSProperties, ReactNode } from "react";
 import { type SkillLogo, skillLogoFor } from "@/lib/skill-logo";
 
 import type { SkillGroup, SkillGroupId } from "@/types/domain/skill-group";
-import { skillGroupIds } from "@/types/domain/skill-group";
 
 type SkillGroupsListProps = {
   groups: readonly SkillGroup[];
@@ -52,7 +51,7 @@ function GroupList({ children }: GroupListProps) {
 }
 
 function SkillGroupRow({ group }: SkillGroupRowProps) {
-  const toneClassName = skillBadgeToneForGroupId(group.id);
+  const toneClassName = skillBadgeToneByGroupId[group.id];
   const toBadge = (skill: string) => (
     <Badge key={skill} skill={skill} toneClassName={toneClassName} />
   );
@@ -65,18 +64,6 @@ function SkillGroupRow({ group }: SkillGroupRowProps) {
       </ul>
     </li>
   );
-}
-
-function skillBadgeToneForGroupId(groupId: string): string {
-  if (!isSkillGroupId(groupId)) {
-    throw new Error(`Unknown skill group id: ${groupId}`);
-  }
-
-  return skillBadgeToneByGroupId[groupId];
-}
-
-function isSkillGroupId(groupId: string): groupId is SkillGroupId {
-  return (skillGroupIds as readonly string[]).includes(groupId);
 }
 
 function Badge({ skill, toneClassName }: BadgeProps) {

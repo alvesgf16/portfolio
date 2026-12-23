@@ -8,9 +8,9 @@ import {
 } from "../../lib/ast-node-type.mjs";
 import { topScopeOf } from "../../lib/top-scope-of.mjs";
 
-const STARTS_WITH_LOWERCASE = /^[a-z]/;
+const lowercaseStart = /^[a-z]/;
 
-const ElementKind = Object.freeze({
+const elementKinds = Object.freeze({
   custom: "custom",
   intrinsic: "intrinsic",
 });
@@ -24,24 +24,25 @@ export function recordElement(context, scopeStack, node) {
   }
 }
 
+// Undefined means the tag is a fragment or not a recognized element.
 function elementKindOf(nameNode) {
   if (isFragment(nameNode)) {
-    return null;
+    return undefined;
   }
 
   if (isJsxMemberExpression(nameNode)) {
-    return ElementKind.custom;
+    return elementKinds.custom;
   }
 
   if (isJsxNamespacedName(nameNode)) {
-    return ElementKind.intrinsic;
+    return elementKinds.intrinsic;
   }
 
   if (isJsxIdentifier(nameNode)) {
     return kindOfElementName(nameNode.name);
   }
 
-  return null;
+  return undefined;
 }
 
 function isFragment(nameNode) {
@@ -64,15 +65,17 @@ function isFragmentName(nameNode) {
 }
 
 function kindOfElementName(name) {
-  return startsWithLowercase(name) ? ElementKind.intrinsic : ElementKind.custom;
+  return startsWithLowercase(name)
+    ? elementKinds.intrinsic
+    : elementKinds.custom;
 }
 
 function startsWithLowercase(name) {
-  return STARTS_WITH_LOWERCASE.test(name);
+  return lowercaseStart.test(name);
 }
 
 function canRecordElement(scope, kind) {
-  return scope !== undefined && kind !== null;
+  return scope !== undefined && kind !== undefined;
 }
 
 function addElementTo(scope, kind, elementName) {

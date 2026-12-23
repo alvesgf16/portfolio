@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { ResumeSectionId } from "@/content/page-ia/page-ia";
 import {
   contactDestination,
+  selectedProjectFor,
   stickyNavAnchorsFor,
   visibleResumeSections,
 } from "@/content/page-ia/page-ia";
@@ -16,18 +17,15 @@ import { Hero } from "@/components/hero/hero";
 import { ResumeMain } from "@/components/layout/resume-main";
 import { StickyNav } from "@/components/layout/sticky-nav";
 import { ProjectSpotlight } from "@/components/project/project-spotlight";
+import { SkillFilterProvider } from "@/components/shared/skill-filter/skill-filter-provider";
 import { SkillGroupsCarousel } from "@/components/skills/skill-groups-carousel";
 import { SummaryLede } from "@/components/summary/summary-lede";
-
-import { ProjectEntry } from "@/types/domain/project-entry";
 
 type PageFrameProps = {
   children: ReactNode;
 };
 
-const isSelectedProject = (project: ProjectEntry) =>
-  project.id === resume.selectedProjectId;
-const selectedProject = resume.projects.find(isSelectedProject);
+const selectedProject = selectedProjectFor(resume);
 const sections = visibleResumeSections(selectedProject);
 const anchors = stickyNavAnchorsFor(sections);
 
@@ -43,12 +41,14 @@ const sectionContent = {
 
 export default function Home() {
   return (
-    <PageFrame>
-      <StickyNav anchors={anchors} />
-      <Hero intro={resume.intro} contact={resume.contact} />
-      <ResumeMain sections={sections} sectionContent={sectionContent} />
-      <SiteFooter id={contactDestination.id} contact={resume.contact} />
-    </PageFrame>
+    <SkillFilterProvider>
+      <PageFrame>
+        <StickyNav anchors={anchors} />
+        <Hero intro={resume.intro} contact={resume.contact} />
+        <ResumeMain sections={sections} sectionContent={sectionContent} />
+        <SiteFooter id={contactDestination.id} contact={resume.contact} />
+      </PageFrame>
+    </SkillFilterProvider>
   );
 }
 

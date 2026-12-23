@@ -1,13 +1,14 @@
 import {
+  type ProjectSelection,
   type ResumeSectionId,
   resumeSections,
   stickyNavAnchorsFor,
 } from "@/content/page-ia/page-ia";
 import { resume } from "@/content/resume/resume";
 
-import { ProjectEntry } from "@/types/domain/project-entry";
+import type { ProjectEntry } from "@/types/domain/project-entry";
 import type { ResumeSection } from "@/types/ui/resume-section";
-import { StickyNavAnchor } from "@/types/ui/sticky-nav-anchor";
+import type { StickyNavAnchor } from "@/types/ui/sticky-nav-anchor";
 
 type ResumeSectionList = readonly ResumeSection<ResumeSectionId>[];
 
@@ -50,4 +51,12 @@ export function projectNavAnchor(): StickyNavAnchor | undefined {
 
 export function firstProject(): ProjectEntry | undefined {
   return resume.projects[0];
+}
+
+export function contentProjectSelection(): ProjectSelection {
+  return resume;
+}
+
+export function unmatchedProjectSelection(): ProjectSelection {
+  return { projects: resume.projects, selectedProjectId: "unmatched-project" };
 }

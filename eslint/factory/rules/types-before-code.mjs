@@ -49,14 +49,13 @@ function reportMisplacedTypes(context, program) {
     return;
   }
 
-  const toTypeDeclaration = (statement) => typeDeclarationOf(statement);
   const isDefined = (declaration) => declaration !== undefined;
   const reportMisplacedDeclaration = (declaration) =>
     reportMisplaced(context, declaration);
 
   statements
     .slice(firstCodeIndex)
-    .map(toTypeDeclaration)
+    .map(typeDeclarationOf)
     .filter(isDefined)
     .forEach(reportMisplacedDeclaration);
 }
@@ -110,6 +109,7 @@ function isNotFound(index) {
   return index === -1;
 }
 
+// Undefined means the statement declares no type.
 function typeDeclarationOf(statement) {
   const declaration = unwrapExportedDeclaration(statement);
 

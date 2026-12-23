@@ -1,5 +1,6 @@
-// A scope renders native HTML or composes custom components, not both. Module-level JSX (e.g. section maps) uses the same
-// rule so custom-only trees stay legal and mixes still report.
+// A scope renders native HTML or composes custom components, not both.
+// Module-level JSX (e.g. section maps) uses the same rule so custom-only trees
+// stay legal and mixes still report.
 
 import { enterFunction, enterModule } from "./enter-scope.mjs";
 import { exitScope } from "./exit-scope.mjs";

@@ -13,7 +13,6 @@ import {
   renderedLogos,
   renderSkillGroupsList,
   skillsWithLogo,
-  unknownGroupFixture,
 } from "@/components/skills/skill-groups-list.harness";
 
 describe("SkillGroupsList", () => {
@@ -109,11 +108,5 @@ describe("SkillGroupsList", () => {
     const container = renderSkillGroupsList(allGroupFixtures);
 
     expect(everyBadgeListWraps(container, allGroupFixtures)).toBe(true);
-  });
-
-  it("throws for an unknown skill group id", () => {
-    expect(() => renderSkillGroupsList([unknownGroupFixture])).toThrow(
-      "Unknown skill group id: unknown-group",
-    );
   });
 });
