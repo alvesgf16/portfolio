@@ -117,6 +117,15 @@ export function expectedPressedStateBySkill(
   return Object.fromEntries(skillsInOrder(groups).map(toEntry));
 }
 
+export function pressedSkills(container: HTMLElement): string[] {
+  const pressedButtons = within(container).queryAllByRole("button", {
+    pressed: true,
+  });
+  const toText = (button: HTMLElement) => button.textContent ?? "";
+
+  return pressedButtons.map(toText);
+}
+
 export function renderedGroupLabels(container: HTMLElement): string[] {
   const toText = (heading: Element) => heading.textContent ?? "";
 
