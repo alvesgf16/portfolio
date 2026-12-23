@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 
 import { ResumeMain } from "@/components/layout/resume-main";
-import { useSkillFilter } from "@/components/shared/use-skill-filter";
+import { useSkillFilter } from "@/components/shared/skill-filter/use-skill-filter";
 
 import type { ResumeSection } from "@/types/ui/resume-section";
 

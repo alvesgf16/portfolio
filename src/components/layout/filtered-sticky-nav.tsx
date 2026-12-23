@@ -1,7 +1,7 @@
 "use client";
 
 import { StickyNav } from "@/components/layout/sticky-nav";
-import { useSkillFilter } from "@/components/shared/use-skill-filter";
+import { useSkillFilter } from "@/components/shared/skill-filter/use-skill-filter";
 
 import type { StickyNavAnchor } from "@/types/ui/sticky-nav-anchor";
 
