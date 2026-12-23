@@ -8,9 +8,9 @@ export type ProjectSelection = Pick<Resume, "projects" | "selectedProjectId">;
 
 export const resumeSections = [
   { id: "summary", title: "Summary", navLabel: "Summary" },
+  { id: "skills", title: "Skills", navLabel: "Skills" },
   { id: "experience", title: "Experience", navLabel: "Experience" },
   { id: "project", title: "Selected project", navLabel: "Project" },
-  { id: "skills", title: "Skills", navLabel: "Skills" },
   { id: "education", title: "Education", navLabel: "Education" },
   { id: "additional", title: "Additional", navLabel: "Additional" },
 ] as const satisfies readonly ResumeSection[];
