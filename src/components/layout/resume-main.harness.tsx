@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 
 import { ResumeMain } from "@/components/layout/resume-main";
@@ -21,11 +21,25 @@ export const summaryBodyFixture = "Summary body";
 
 export const emptySectionPlaceholder = "Section foundation placeholder.";
 
+export const headingAccessoryFixture = "Heading accessory";
+
 export function renderResumeMain<SectionId extends string>(
   sections: readonly ResumeSection<SectionId>[],
   sectionContent: Readonly<Record<SectionId, ReactNode>>,
+  headingAccessories?: Readonly<Partial<Record<SectionId, ReactNode>>>,
 ) {
   return render(
-    <ResumeMain sections={sections} sectionContent={sectionContent} />,
+    <ResumeMain
+      sections={sections}
+      sectionContent={sectionContent}
+      headingAccessories={headingAccessories}
+    />,
   );
+}
+
+export function headingRowOf(
+  container: HTMLElement,
+  title: string,
+): HTMLElement | null {
+  return within(container).getByRole("heading", { name: title }).parentElement;
 }
