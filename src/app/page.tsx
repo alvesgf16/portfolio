@@ -12,7 +12,7 @@ import { resume } from "@/content/resume/resume";
 import { AdditionalList } from "@/components/additional/additional-list";
 import { SiteFooter } from "@/components/contact/site-footer";
 import { EducationList } from "@/components/education/education-list";
-import { ExperienceTimeline } from "@/components/experience/experience-timeline";
+import { FilteredExperienceTimeline } from "@/components/experience/filtered-experience-timeline";
 import { Hero } from "@/components/hero/hero";
 import { ResumeMain } from "@/components/layout/resume-main";
 import { StickyNav } from "@/components/layout/sticky-nav";
@@ -46,7 +46,7 @@ const filterableSkillGroups = skillGroupsUsedBy(
 const sectionContent = {
   summary: <SummaryLede summary={resume.summary} />,
   skills: <SkillGroupsList groups={filterableSkillGroups} />,
-  experience: <ExperienceTimeline entries={resume.experience} />,
+  experience: <FilteredExperienceTimeline entries={resume.experience} />,
   project: selectedProject && <ProjectSpotlight project={selectedProject} />,
   education: <EducationList entries={resume.education} />,
   additional: <AdditionalList entries={resume.additional} />,
