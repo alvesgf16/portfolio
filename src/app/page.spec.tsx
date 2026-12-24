@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import { resume } from "@/content/resume/resume";
 
 import {
+  backedSkillGroups,
+  offeredGroupLabels,
+  offeredSkills,
   renderHome,
   selectedProjectHeadingIn,
   unlinkedNavHrefs,
@@ -28,6 +31,18 @@ describe("home page composition", () => {
     const container = renderHome();
 
     expect(selectedProjectHeadingIn(container)).toBeInTheDocument();
+  });
+
+  it("offers only skills backed by an experience entry or the selected project", () => {
+    const container = renderHome();
+    const groups = backedSkillGroups();
+
+    expect(offeredGroupLabels(container)).toEqual(
+      groups.map((group) => group.label),
+    );
+    expect(offeredSkills(container)).toEqual(
+      groups.flatMap((group) => group.skills),
+    );
   });
 
   it("links every sticky nav item to its section", () => {

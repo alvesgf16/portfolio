@@ -22,6 +22,10 @@ import { SkillFilterControls } from "@/components/skills/skill-filter-controls";
 import { SkillGroupsList } from "@/components/skills/skill-groups-list";
 import { SummaryLede } from "@/components/summary/summary-lede";
 
+import { skillGroupsUsedBy } from "@/lib/skill-groups-used-by";
+
+import type { TechnologyStack } from "@/types/domain/technology-stack";
+
 type PageFrameProps = {
   children: ReactNode;
 };
@@ -29,11 +33,19 @@ type PageFrameProps = {
 const selectedProject = selectedProjectFor(resume);
 const sections = visibleResumeSections(selectedProject);
 const anchors = stickyNavAnchorsFor(sections);
+const entriesBySectionId = {
+  experience: resume.experience,
+  ...(selectedProject && { project: [selectedProject] }),
+} satisfies Partial<Record<ResumeSectionId, readonly TechnologyStack[]>>;
+const filterableSkillGroups = skillGroupsUsedBy(
+  resume.skillGroups,
+  Object.values(entriesBySectionId).flat(),
+);
 
 // Every section id needs an entry; `undefined` marks a section still awaiting content.
 const sectionContent = {
   summary: <SummaryLede summary={resume.summary} />,
-  skills: <SkillGroupsList groups={resume.skillGroups} />,
+  skills: <SkillGroupsList groups={filterableSkillGroups} />,
   experience: <ExperienceTimeline entries={resume.experience} />,
   project: selectedProject && <ProjectSpotlight project={selectedProject} />,
   education: <EducationList entries={resume.education} />,

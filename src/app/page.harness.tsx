@@ -10,6 +10,7 @@ import { resume } from "@/content/resume/resume";
 
 import Home from "@/app/page";
 
+import type { SkillGroup } from "@/types/domain/skill-group";
 import type { ResumeSection } from "@/types/ui/resume-section";
 import type { StickyNavAnchor } from "@/types/ui/sticky-nav-anchor";
 
@@ -31,19 +32,51 @@ export function unmountedSectionIds(container: HTMLElement): string[] {
 }
 
 export function selectedProjectHeadingIn(container: HTMLElement) {
-  return within(projectSectionIn(container)).getByRole("heading", {
+  return within(sectionIn(container, "project")).getByRole("heading", {
     name: selectedProject().name,
   });
 }
 
-function projectSectionIn(container: HTMLElement): HTMLElement {
-  const projectSection = container.querySelector("#project");
+export function offeredSkills(container: HTMLElement): string[] {
+  const toText = (toggle: HTMLElement) => toggle.textContent ?? "";
 
-  if (!(projectSection instanceof HTMLElement)) {
-    throw new Error("Missing project section");
+  return within(sectionIn(container, "skills"))
+    .getAllByRole("button", { pressed: false })
+    .map(toText);
+}
+
+export function offeredGroupLabels(container: HTMLElement): string[] {
+  const toText = (heading: HTMLElement) => heading.textContent ?? "";
+
+  return within(sectionIn(container, "skills"))
+    .getAllByRole("heading", { level: 3 })
+    .map(toText);
+}
+
+export function backedSkillGroups() {
+  const backedSkills = new Set(
+    [...resume.experience, selectedProject()].flatMap(
+      (entry) => entry.technologies,
+    ),
+  );
+  const toBackedGroup = (group: SkillGroup) => ({
+    label: group.label,
+    skills: group.skills.filter((skill) => backedSkills.has(skill)),
+  });
+
+  return resume.skillGroups
+    .map(toBackedGroup)
+    .filter((group) => group.skills.length > 0);
+}
+
+function sectionIn(container: HTMLElement, id: string): HTMLElement {
+  const section = container.querySelector(`section#${id}`);
+
+  if (!(section instanceof HTMLElement)) {
+    throw new Error(`Missing ${id} section`);
   }
 
-  return projectSection;
+  return section;
 }
 
 function selectedProject() {
