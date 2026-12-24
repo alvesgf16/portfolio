@@ -1,4 +1,7 @@
+import { within } from "@testing-library/react";
+
 import { FilteredResumeMain } from "@/components/layout/filtered-resume-main";
+import { FilteredStickyNav } from "@/components/layout/filtered-sticky-nav";
 import {
   skillsSectionFixture,
   summarySectionFixture,
@@ -12,6 +15,12 @@ const entriesBySectionId = {
   project: [{ technologies: ["Go"] }],
 };
 
+const anchors = [
+  { href: "#summary", label: "Summary" },
+  { href: "#skills", label: "Skills" },
+  { href: "#contact", label: "Contact" },
+];
+
 export function renderFilteredResumeMain() {
   return renderWithSkillFilter(
     <FilteredResumeMain
@@ -23,8 +32,23 @@ export function renderFilteredResumeMain() {
   );
 }
 
+export function renderFilteredStickyNav() {
+  return renderWithSkillFilter(
+    <FilteredStickyNav anchors={anchors} />,
+    filterSkills,
+    entriesBySectionId,
+  );
+}
+
 export function renderedSectionIds(container: HTMLElement): string[] {
   const toId = (section: Element) => section.id;
 
   return [...container.querySelectorAll("section")].map(toId);
+}
+
+export function navHrefs(container: HTMLElement): string[] {
+  const nav = within(container).getByRole("navigation", { name: "Page" });
+  const toHref = (link: HTMLElement) => link.getAttribute("href") ?? "";
+
+  return within(nav).getAllByRole("link").map(toHref);
 }
