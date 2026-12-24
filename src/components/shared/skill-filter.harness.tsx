@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { SkillFilterProvider } from "@/components/shared/skill-filter/skill-filter-provider";
 import { useSkillFilter } from "@/components/shared/skill-filter/use-skill-filter";
 
+import type { EntriesBySectionId } from "@/types/domain/technology-stack";
+
 type SkillToggleProps = {
   skill: string;
 };
@@ -11,10 +13,11 @@ type SkillToggleProps = {
 export function renderWithSkillFilter(
   ui: ReactNode,
   skills: readonly string[],
+  entriesBySectionId?: EntriesBySectionId,
 ) {
   const toToggle = (skill: string) => <SkillToggle key={skill} skill={skill} />;
   const { container } = render(
-    <SkillFilterProvider>
+    <SkillFilterProvider entriesBySectionId={entriesBySectionId}>
       {skills.map(toToggle)}
       {ui}
     </SkillFilterProvider>,

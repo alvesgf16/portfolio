@@ -14,7 +14,7 @@ import { SiteFooter } from "@/components/contact/site-footer";
 import { EducationList } from "@/components/education/education-list";
 import { FilteredExperienceTimeline } from "@/components/experience/filtered-experience-timeline";
 import { Hero } from "@/components/hero/hero";
-import { ResumeMain } from "@/components/layout/resume-main";
+import { FilteredResumeMain } from "@/components/layout/filtered-resume-main";
 import { StickyNav } from "@/components/layout/sticky-nav";
 import { ProjectSpotlight } from "@/components/project/project-spotlight";
 import { SkillFilterProvider } from "@/components/shared/skill-filter/skill-filter-provider";
@@ -57,11 +57,11 @@ const headingAccessories = {
 
 export default function Home() {
   return (
-    <SkillFilterProvider>
+    <SkillFilterProvider entriesBySectionId={entriesBySectionId}>
       <PageFrame>
         <StickyNav anchors={anchors} />
         <Hero intro={resume.intro} contact={resume.contact} />
-        <ResumeMain
+        <FilteredResumeMain
           sections={sections}
           sectionContent={sectionContent}
           headingAccessories={headingAccessories}
