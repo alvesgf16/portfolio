@@ -1,20 +1,23 @@
 import { within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   allGroupFixtures,
   badgeTonesByGroup,
+  clickEverySkillToggle,
   everyBadgeListWraps,
   expectedBadgeTonesByGroup,
+  expectedPressedStateBySkill,
   languagesFixture,
   practicesFixture,
+  pressedStateBySkill,
   renderedBadgesInFirstGroup,
   renderedGroupLabels,
   renderedLogos,
   renderSkillGroupsList,
+  skillsInOrder,
   skillsWithLogo,
-  skillToggle,
-  skillToggleCount,
+  skillToggleTypes,
 } from "@/components/skills/skill-groups-list.harness";
 
 describe("SkillGroupsList", () => {
@@ -93,14 +96,34 @@ describe("SkillGroupsList", () => {
 
   it("renders every badge as a toggle button and no links", () => {
     const container = renderSkillGroupsList(allGroupFixtures);
-    const skillCount = allGroupFixtures.flatMap((group) => group.skills).length;
+    const skills = skillsInOrder(allGroupFixtures);
 
-    expect(skillToggleCount(container)).toBe(skillCount);
-    expect(skillToggle(container, "TypeScript")).toHaveAttribute(
-      "type",
-      "button",
-    );
+    expect(skillToggleTypes(container)).toEqual(skills.map(() => "button"));
     expect(within(container).queryByRole("link")).toBeNull();
+  });
+
+  it("reports each clicked skill to the toggle handler", () => {
+    const onToggleSkill = vi.fn();
+    const container = renderSkillGroupsList(allGroupFixtures, {
+      onToggleSkill,
+    });
+
+    clickEverySkillToggle(container);
+
+    expect(onToggleSkill.mock.calls).toEqual(
+      skillsInOrder(allGroupFixtures).map((skill) => [skill]),
+    );
+  });
+
+  it("marks only the selected skills as pressed", () => {
+    const selectedSkills = new Set(["JavaScript", "Docker"]);
+    const container = renderSkillGroupsList(allGroupFixtures, {
+      selectedSkills,
+    });
+
+    expect(pressedStateBySkill(container)).toEqual(
+      expectedPressedStateBySkill(allGroupFixtures, selectedSkills),
+    );
   });
 
   it("applies each group's badge tone to every badge in that group", () => {

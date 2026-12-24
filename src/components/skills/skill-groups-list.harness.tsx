@@ -1,4 +1,4 @@
-import { render, within } from "@testing-library/react";
+import { fireEvent, render, within } from "@testing-library/react";
 import { vi } from "vitest";
 
 import { SkillGroupsList } from "@/components/skills/skill-groups-list";
@@ -79,12 +79,42 @@ export function renderSkillGroupsList(
   return container;
 }
 
-export function skillToggle(container: HTMLElement, skill: string) {
-  return within(container).getByRole("button", { name: skill });
+export function skillToggleTypes(container: HTMLElement): (string | null)[] {
+  const toType = (toggle: HTMLElement) => toggle.getAttribute("type");
+
+  return skillToggles(container).map(toType);
 }
 
-export function skillToggleCount(container: HTMLElement): number {
-  return within(container).queryAllByRole("button").length;
+export function clickEverySkillToggle(container: HTMLElement): void {
+  skillToggles(container).forEach((toggle) => fireEvent.click(toggle));
+}
+
+function skillToggles(container: HTMLElement): HTMLElement[] {
+  return within(container).queryAllByRole("button");
+}
+
+export function skillsInOrder(groups: readonly SkillGroup[]): string[] {
+  return groups.flatMap((group) => group.skills);
+}
+
+export function pressedStateBySkill(
+  container: HTMLElement,
+): Record<string, string | null> {
+  const toEntry = (toggle: HTMLElement) => [
+    toggle.textContent ?? "",
+    toggle.getAttribute("aria-pressed"),
+  ];
+
+  return Object.fromEntries(skillToggles(container).map(toEntry));
+}
+
+export function expectedPressedStateBySkill(
+  groups: readonly SkillGroup[],
+  selectedSkills: ReadonlySet<string>,
+): Record<string, string> {
+  const toEntry = (skill: string) => [skill, String(selectedSkills.has(skill))];
+
+  return Object.fromEntries(skillsInOrder(groups).map(toEntry));
 }
 
 export function renderedGroupLabels(container: HTMLElement): string[] {
