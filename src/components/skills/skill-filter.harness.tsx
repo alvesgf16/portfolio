@@ -8,7 +8,7 @@ import type { SkillGroup } from "@/types/domain/skill-group";
 
 const CLEAR_LABEL = "Clear filters";
 
-export function renderWithSkillFilter(skills: readonly string[]) {
+export function renderSkillFilterControls(skills: readonly string[]) {
   const group: SkillGroup = {
     id: "languages",
     label: "Filter skills",

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 
 import { useSkillFilter } from "@/components/shared/skill-filter/use-skill-filter";
+import { FilterHint } from "@/components/skills/filter-hint";
 
 type ControlsRowProps = {
   children: ReactNode;
@@ -17,6 +18,7 @@ export function SkillFilterControls() {
 
   return (
     <ControlsRow>
+      <FilterHint />
       {selectedSkills.size > 0 && <ClearFiltersButton onClear={clearSkills} />}
     </ControlsRow>
   );
@@ -24,7 +26,9 @@ export function SkillFilterControls() {
 
 function ControlsRow({ children }: ControlsRowProps) {
   return (
-    <div className="flex flex-1 items-center justify-end gap-4">{children}</div>
+    <div className="flex flex-1 items-center justify-between gap-4">
+      {children}
+    </div>
   );
 }
 
