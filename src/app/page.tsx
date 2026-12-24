@@ -15,7 +15,7 @@ import { EducationList } from "@/components/education/education-list";
 import { FilteredExperienceTimeline } from "@/components/experience/filtered-experience-timeline";
 import { Hero } from "@/components/hero/hero";
 import { FilteredResumeMain } from "@/components/layout/filtered-resume-main";
-import { StickyNav } from "@/components/layout/sticky-nav";
+import { FilteredStickyNav } from "@/components/layout/filtered-sticky-nav";
 import { ProjectSpotlight } from "@/components/project/project-spotlight";
 import { SkillFilterProvider } from "@/components/shared/skill-filter/skill-filter-provider";
 import { SkillFilterControls } from "@/components/skills/skill-filter-controls";
@@ -59,7 +59,7 @@ export default function Home() {
   return (
     <SkillFilterProvider entriesBySectionId={entriesBySectionId}>
       <PageFrame>
-        <StickyNav anchors={anchors} />
+        <FilteredStickyNav anchors={anchors} />
         <Hero intro={resume.intro} contact={resume.contact} />
         <FilteredResumeMain
           sections={sections}
