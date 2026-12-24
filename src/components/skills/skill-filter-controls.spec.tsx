@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { hintTriggerIn } from "@/components/skills/filter-hint.harness";
 import {
   clearButtonIn,
   clearSkills,
@@ -11,9 +12,10 @@ import { pressedSkills } from "@/components/skills/skill-groups-list.harness";
 const skills = ["TypeScript", "React"];
 
 describe("SkillFilterControls", () => {
-  it("shows no clear control without a selection", () => {
+  it("shows the filter hint and no clear control without a selection", () => {
     const container = renderSkillFilterControls(skills);
 
+    expect(hintTriggerIn(container)).toBeInTheDocument();
     expect(clearButtonIn(container)).not.toBeInTheDocument();
   });
 
