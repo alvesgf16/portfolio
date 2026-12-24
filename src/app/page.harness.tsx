@@ -1,4 +1,4 @@
-import { render, within } from "@testing-library/react";
+import { fireEvent, render, within } from "@testing-library/react";
 
 import {
   contactDestination,
@@ -67,6 +67,29 @@ export function backedSkillGroups() {
   return resume.skillGroups
     .map(toBackedGroup)
     .filter((group) => group.skills.length > 0);
+}
+
+export function selectSkillOnlyInSelectedProject(container: HTMLElement) {
+  const experienceSkills = new Set(
+    resume.experience.flatMap((entry) => entry.technologies),
+  );
+  const skill = offeredSkills(container).find(
+    (offered) => !experienceSkills.has(offered),
+  );
+
+  if (skill === undefined) {
+    throw new Error("No offered skill is used by the selected project alone");
+  }
+
+  fireEvent.click(
+    within(sectionIn(container, "skills")).getByRole("button", { name: skill }),
+  );
+}
+
+export function navLinkTo(container: HTMLElement, href: string) {
+  const nav = within(container).getByRole("navigation", { name: "Page" });
+
+  return nav.querySelector(`a[href="${href}"]`);
 }
 
 function sectionIn(container: HTMLElement, id: string): HTMLElement {
