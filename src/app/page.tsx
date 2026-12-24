@@ -21,6 +21,8 @@ import { SkillFilterProvider } from "@/components/shared/skill-filter/skill-filt
 import { SkillFilterBar } from "@/components/skills/skill-filter-bar";
 import { SummaryLede } from "@/components/summary/summary-lede";
 
+import type { TechnologyStack } from "@/types/domain/technology-stack";
+
 type PageFrameProps = {
   children: ReactNode;
 };
@@ -31,7 +33,7 @@ const anchors = stickyNavAnchorsFor(sections);
 const entriesBySectionId = {
   experience: resume.experience,
   ...(selectedProject && { project: [selectedProject] }),
-};
+} satisfies Partial<Record<ResumeSectionId, readonly TechnologyStack[]>>;
 
 // Every section id needs an entry; `undefined` marks a section still awaiting content.
 const sectionContent = {
