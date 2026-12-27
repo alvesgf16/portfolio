@@ -10,6 +10,7 @@ import {
   languagesFixture,
   practicesFixture,
   pressedSkills,
+  providerSelectedSkills,
   renderedBadgesInFirstGroup,
   renderedGroupLabels,
   renderedLogos,
@@ -17,6 +18,7 @@ import {
   skillsInOrder,
   skillsWithLogo,
   skillToggleLabels,
+  skillTogglesAreNativeButtons,
 } from "@/components/skills/skill-groups-list.harness";
 
 describe("SkillGroupsList", () => {
@@ -99,6 +101,7 @@ describe("SkillGroupsList", () => {
     expect(skillToggleLabels(container)).toEqual(
       skillsInOrder(allGroupFixtures),
     );
+    expect(skillTogglesAreNativeButtons(container)).toBe(true);
     expect(within(container).queryByRole("link")).toBeNull();
   });
 
@@ -106,6 +109,7 @@ describe("SkillGroupsList", () => {
     const container = renderSkillGroupsList(allGroupFixtures);
 
     expect(pressedSkills(container)).toEqual([]);
+    expect(providerSelectedSkills(container)).toEqual([]);
   });
 
   it("selects every clicked skill across groups", () => {
@@ -115,6 +119,7 @@ describe("SkillGroupsList", () => {
     clickSkills(container, skills);
 
     expect(pressedSkills(container)).toEqual(skills);
+    expect(providerSelectedSkills(container)).toEqual(skills);
   });
 
   it("deselects a skill on a second click", () => {
@@ -123,6 +128,7 @@ describe("SkillGroupsList", () => {
     clickSkills(container, ["TypeScript", "Docker", "TypeScript"]);
 
     expect(pressedSkills(container)).toEqual(["Docker"]);
+    expect(providerSelectedSkills(container)).toEqual(["Docker"]);
   });
 
   it("applies each group's badge tone to every badge in that group", () => {

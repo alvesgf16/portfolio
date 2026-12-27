@@ -1,9 +1,14 @@
-import { fireEvent, render, within } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 
 import { SkillFilterProvider } from "@/components/shared/skill-filter/skill-filter-provider";
+import { useSkillFilter } from "@/components/shared/skill-filter/use-skill-filter";
 import { SkillGroupsList } from "@/components/skills/skill-groups-list";
 
 import type { SkillGroup, SkillGroupId } from "@/types/domain/skill-group";
+
+type SelectedSkillsProbeProps = {
+  onSelectedSkills: (skills: readonly string[]) => void;
+};
 
 const expectedToneByGroupId: Record<SkillGroupId, string> = {
   languages: "bg-badge-languages text-badge-languages-fg",
@@ -56,37 +61,92 @@ export const allGroupFixtures: readonly SkillGroup[] = [
   practicesFixture,
 ];
 
+const providerSkillsByContainer = new WeakMap<
+  HTMLElement,
+  () => readonly string[]
+>();
+
 export function renderSkillGroupsList(
   groups: readonly SkillGroup[] = [languagesFixture],
 ) {
+  let selectedSkills: readonly string[] = [];
+  const rememberSelectedSkills = (skills: readonly string[]) => {
+    selectedSkills = skills;
+  };
   const { container } = render(
     <SkillFilterProvider>
+      <SelectedSkillsProbe onSelectedSkills={rememberSelectedSkills} />
       <SkillGroupsList groups={groups} />
     </SkillFilterProvider>,
   );
 
+  providerSkillsByContainer.set(container, () => selectedSkills);
+
   return container;
+}
+
+function SelectedSkillsProbe({ onSelectedSkills }: SelectedSkillsProbeProps) {
+  const { selectedSkills } = useSkillFilter();
+
+  onSelectedSkills([...selectedSkills]);
+
+  return null;
+}
+
+export function providerSelectedSkills(container: HTMLElement): string[] {
+  const readSelectedSkills = providerSkillsByContainer.get(container);
+
+  if (readSelectedSkills === undefined) {
+    throw new Error("Missing skill filter probe");
+  }
+
+  return [...readSelectedSkills()];
 }
 
 export function skillsInOrder(groups: readonly SkillGroup[]): string[] {
   return groups.flatMap((group) => group.skills);
 }
 
+function skillToggleButtons(container: HTMLElement): HTMLButtonElement[] {
+  return [...container.querySelectorAll("button")];
+}
+
 export function skillToggleLabels(container: HTMLElement): string[] {
-  return within(container).queryAllByRole("button").map(textOf);
+  return skillToggleButtons(container).map(textOf);
+}
+
+export function skillTogglesAreNativeButtons(container: HTMLElement): boolean {
+  const toggles = skillToggleButtons(container);
+
+  return (
+    toggles.length > 0 &&
+    toggles.every((toggle) => toggle.getAttribute("type") === "button")
+  );
 }
 
 export function pressedSkills(container: HTMLElement): string[] {
-  return within(container)
-    .queryAllByRole("button", { pressed: true })
+  return skillToggleButtons(container)
+    .filter((toggle) => toggle.getAttribute("aria-pressed") === "true")
     .map(textOf);
 }
 
 export function clickSkills(container: HTMLElement, skills: readonly string[]) {
   const click = (skill: string) =>
-    fireEvent.click(within(container).getByRole("button", { name: skill }));
+    fireEvent.click(skillToggle(container, skill));
 
   skills.forEach(click);
+}
+
+function skillToggle(container: HTMLElement, skill: string): HTMLButtonElement {
+  const match = skillToggleButtons(container).find(
+    (toggle) => textOf(toggle) === skill,
+  );
+
+  if (match === undefined) {
+    throw new Error(`Missing skill toggle: ${skill}`);
+  }
+
+  return match;
 }
 
 function textOf(element: Element): string {
