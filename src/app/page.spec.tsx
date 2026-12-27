@@ -4,8 +4,7 @@ import { resume } from "@/content/resume/resume";
 
 import {
   backedSkillGroups,
-  offeredGroupLabels,
-  offeredSkills,
+  offeredSkillGroups,
   renderHome,
   selectedProjectHeadingIn,
   unlinkedNavHrefs,
@@ -37,12 +36,8 @@ describe("home page composition", () => {
     const container = renderHome();
     const groups = backedSkillGroups();
 
-    expect(offeredGroupLabels(container)).toEqual(
-      groups.map((group) => group.label),
-    );
-    expect(offeredSkills(container)).toEqual(
-      groups.flatMap((group) => group.skills),
-    );
+    expect(groups.length).toBeGreaterThan(0);
+    expect(offeredSkillGroups(container)).toEqual(groups);
   });
 
   it("links every sticky nav item to its section", () => {
