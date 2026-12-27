@@ -57,7 +57,7 @@ const headingAccessories = {
 
 export default function Home() {
   return (
-    <SkillFilterProvider>
+    <SkillFilterProvider entriesBySectionId={entriesBySectionId}>
       <PageFrame>
         <StickyNav anchors={anchors} />
         <Hero intro={resume.intro} contact={resume.contact} />
