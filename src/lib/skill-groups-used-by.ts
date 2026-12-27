@@ -1,6 +1,10 @@
 import type { SkillGroup } from "@/types/domain/skill-group";
 import type { TechnologyStack } from "@/types/domain/technology-stack";
 
+/**
+ * Offers only skills listed in the given entries' technologies, so every offered filter matches
+ * an entry. A group's evidenceIds only links that group to related entries.
+ */
 export function skillGroupsUsedBy(
   groups: readonly SkillGroup[],
   entries: readonly TechnologyStack[],
