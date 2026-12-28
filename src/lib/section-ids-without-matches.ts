@@ -1,3 +1,5 @@
+import { usesAnySelectedSkill } from "@/lib/uses-any-selected-skill";
+
 import type { TechnologyStack } from "@/types/domain/technology-stack";
 
 type EntriesBySectionId = Readonly<Record<string, readonly TechnologyStack[]>>;
@@ -8,15 +10,14 @@ export function sectionIdsWithoutMatches(
   selectedSkills: ReadonlySet<string>,
 ): ReadonlySet<string> {
   const sections = Object.entries(entriesBySectionId);
-  const isSelected = (technology: string) => selectedSkills.has(technology);
   const matches = (entry: TechnologyStack) =>
-    entry.technologies.some(isSelected);
+    usesAnySelectedSkill(entry, selectedSkills);
   const isHidden = ([, entries]: [string, readonly TechnologyStack[]]) =>
     !entries.some(matches);
   const hiddenSections = sections.filter(isHidden);
 
   return new Set(
-    hiddenSections.length === sections.length
+    selectedSkills.size === 0 || hiddenSections.length === sections.length
       ? []
       : hiddenSections.map(([id]) => id),
   );
