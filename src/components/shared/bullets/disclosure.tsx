@@ -66,7 +66,7 @@ function DisclosurePanel({ expanded, children }: DisclosurePanelProps) {
       inert={!expanded}
     >
       <div
-        className="overflow-hidden"
+        className="disclosure-panel-body overflow-hidden"
         style={{ visibility: expanded ? "visible" : "hidden" }}
       >
         {children}
