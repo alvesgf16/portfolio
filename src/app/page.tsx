@@ -18,7 +18,7 @@ import { ResumeMain } from "@/components/layout/resume-main";
 import { StickyNav } from "@/components/layout/sticky-nav";
 import { ProjectSpotlight } from "@/components/project/project-spotlight";
 import { SkillFilterProvider } from "@/components/shared/skill-filter/skill-filter-provider";
-import { SkillGroupsCarousel } from "@/components/skills/skill-groups-carousel";
+import { SkillGroupsList } from "@/components/skills/skill-groups-list";
 import { SummaryLede } from "@/components/summary/summary-lede";
 
 type PageFrameProps = {
@@ -32,9 +32,9 @@ const anchors = stickyNavAnchorsFor(sections);
 // Every section id needs an entry; `undefined` marks a section still awaiting content.
 const sectionContent = {
   summary: <SummaryLede summary={resume.summary} />,
+  skills: <SkillGroupsList groups={resume.skillGroups} />,
   experience: <ExperienceTimeline entries={resume.experience} />,
   project: selectedProject && <ProjectSpotlight project={selectedProject} />,
-  skills: <SkillGroupsCarousel groups={resume.skillGroups} />,
   education: <EducationList entries={resume.education} />,
   additional: <AdditionalList entries={resume.additional} />,
 } satisfies Record<ResumeSectionId, ReactNode>;
