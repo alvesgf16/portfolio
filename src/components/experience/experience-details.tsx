@@ -70,7 +70,7 @@ function CompanyLine({ company, url, location }: CompanyLineProps) {
 }
 
 function CompanyRow({ children }: CompanyRowProps) {
-  return <p className="text-body">{children}</p>;
+  return <p className="text-lead">{children}</p>;
 }
 
 function CompanyLocation({ location }: CompanyLocationProps) {

@@ -16,6 +16,14 @@ type SpotlightPanelProps = {
   children: ReactNode;
 };
 
+type ProjectHeadingRowProps = {
+  project: ProjectEntry;
+};
+
+type HeadingRowFrameProps = {
+  children: ReactNode;
+};
+
 type ProjectHeadingProps = {
   name: string;
 };
@@ -31,12 +39,7 @@ type ProjectLinkProps = {
 export function ProjectSpotlight({ project }: ProjectSpotlightProps) {
   return (
     <SpotlightPanel>
-      <ProjectHeading name={project.name} />
-      <DateRange
-        start={project.start}
-        end={project.end}
-        className="text-muted text-small"
-      />
+      <ProjectHeadingRow project={project} />
       <ProjectSummary summary={project.summary} />
       <ProjectLink url={project.url} />
       <TechnologyLine technologies={project.technologies} />
@@ -49,6 +52,27 @@ export function ProjectSpotlight({ project }: ProjectSpotlightProps) {
 function SpotlightPanel({ children }: SpotlightPanelProps) {
   return (
     <div className="bg-spotlight border-border rounded-none border p-4">
+      {children}
+    </div>
+  );
+}
+
+function ProjectHeadingRow({ project }: ProjectHeadingRowProps) {
+  return (
+    <HeadingRowFrame>
+      <ProjectHeading name={project.name} />
+      <DateRange
+        start={project.start}
+        end={project.end}
+        className="text-muted text-small whitespace-nowrap"
+      />
+    </HeadingRowFrame>
+  );
+}
+
+function HeadingRowFrame({ children }: HeadingRowFrameProps) {
+  return (
+    <div className="md:flex md:items-baseline md:justify-between md:gap-4">
       {children}
     </div>
   );
