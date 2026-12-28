@@ -37,14 +37,35 @@ type RoleProseProps = {
   entry: VolunteerEntry;
 };
 
-export function AdditionalRow({ entry }: AdditionalRowProps) {
-  switch (entry.kind) {
-    case "volunteer":
-      return <VolunteerRow entry={entry} />;
+type EntryKind = AdditionalEntry["kind"];
 
-    case "languages":
-      return <LanguagesRow entry={entry} />;
-  }
+type RowRenderers = {
+  [Kind in EntryKind]: (
+    entry: Extract<AdditionalEntry, { kind: Kind }>,
+  ) => ReactNode;
+};
+
+const rowRenderers: RowRenderers = {
+  volunteer: renderVolunteerRow,
+  languages: renderLanguagesRow,
+};
+
+export function AdditionalRow({ entry }: AdditionalRowProps) {
+  return renderRow(entry);
+}
+
+function renderRow<Kind extends EntryKind>(
+  entry: Extract<AdditionalEntry, { kind: Kind }> & { kind: Kind },
+): ReactNode {
+  return rowRenderers[entry.kind](entry);
+}
+
+function renderVolunteerRow(entry: VolunteerEntry): ReactNode {
+  return <VolunteerRow entry={entry} />;
+}
+
+function renderLanguagesRow(entry: LanguagesEntry): ReactNode {
+  return <LanguagesRow entry={entry} />;
 }
 
 function VolunteerRow({ entry }: VolunteerRowProps) {
