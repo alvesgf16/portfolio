@@ -7,21 +7,30 @@ import eslintConfigPrettier from "eslint-config-prettier";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 import unicorn from "eslint-plugin-unicorn";
 
+import { configModuleParser } from "./config-module-parser.mjs";
+import noDiscriminantDispatch from "./rules/no-discriminant-dispatch.mjs";
 import noIndexKeys from "./rules/no-index-keys.mjs";
 import noMixedJsxElements from "./rules/no-mixed-jsx-elements/index.mjs";
 import typesBeforeCode from "./rules/types-before-code.mjs";
 
 const factoryPlugin = {
   rules: {
+    "no-discriminant-dispatch": noDiscriminantDispatch,
     "no-index-keys": noIndexKeys,
     "no-mixed-jsx-elements": noMixedJsxElements,
     "types-before-code": typesBeforeCode,
   },
 };
 
+const typescriptExtensions = "ts,tsx,mts,cts";
+const javascriptExtensions = "js,jsx,mjs,cjs";
+const typescriptGlobs = [`**/*.{${typescriptExtensions}}`];
+const sourceGlobs = [`**/*.{${javascriptExtensions},${typescriptExtensions}}`];
 const shippedModuleGlobs = ["eslint/**/*.mjs"];
-const testFileGlobs = ["**/*.{spec,test,harness}.{ts,tsx}"];
-const testCodeGlobs = ["**/*.{spec,test,harness}.{js,jsx,mjs,ts,tsx}"];
+const testFileGlobs = [`**/*.{spec,test,harness}.{${typescriptExtensions}}`];
+const testCodeGlobs = [
+  `**/*.{spec,test,harness}.{${javascriptExtensions},${typescriptExtensions}}`,
+];
 const testCallees = "/^(describe|suite|it|test|bench)$/";
 const lintedLineCount = { skipBlankLines: true, skipComments: true };
 
@@ -44,6 +53,11 @@ const paddingLineBetweenStatements = [
     next: ["type", "interface", "enum"],
   },
 ];
+
+const structuredControlFlowRules = {
+  "no-labels": "error",
+  "no-extra-label": "error",
+};
 
 const sharedRules = {
   "id-length": ["error", { min: 2, exceptions: ["_", "i", "j", "k"] }],
@@ -131,7 +145,8 @@ const testCodeRestrictions = [
       "Write each case as its own named test instead of a parameterized .each / .for table.",
   },
   {
-    selector: ":matches(ForStatement, ForInStatement, ForOfStatement)",
+    selector:
+      ":matches(ForStatement, ForInStatement, ForOfStatement, WhileStatement, DoWhileStatement)",
     message:
       "Avoid loops in test code; use array methods with named callbacks or separate tests.",
   },
@@ -152,6 +167,10 @@ const typescriptRules = {
   "@typescript-eslint/await-thenable": "error",
   "@typescript-eslint/require-await": "error",
   "@typescript-eslint/consistent-type-imports": "error",
+  "@typescript-eslint/switch-exhaustiveness-check": [
+    "error",
+    { considerDefaultExhaustiveForUnions: false },
+  ],
   "max-classes-per-file": ["error", 1],
   "unicorn/no-useless-fallback-in-spread": "error",
   "unicorn/no-useless-length-check": "error",
@@ -167,19 +186,27 @@ const testFileSizeOffs = {
   "max-classes-per-file": "off",
 };
 
+// Off unless the option is set; these blocks must precede the test-file blocks
+const optInBlocks = {
+  react: () => reactBlocks(),
+  banDiscriminantDispatch: () => [discriminantDispatchBlock()],
+};
+
 export function factoryConfig(options) {
   const {
     rootDir,
-    react = false,
     vitestPlugin,
     javascriptModules = shippedModuleGlobs,
   } = options;
 
   return [
     typescriptBlock(rootDir),
-    ...(react ? reactBlocks() : []),
+    createConfigModuleBlock(),
+    ...optInBlocksFor(options),
     ...testFileBlocks(vitestPlugin),
     productionCodeBlock(),
+    createTypescriptDispatchBlock(),
+    structuredControlFlowBlock(),
     typesBeforeCodeBlock(),
     javascriptModulesBlock(javascriptModules),
     eslintConfigPrettier,
@@ -189,10 +216,8 @@ export function factoryConfig(options) {
 
 function typescriptBlock(rootDir) {
   return {
-    files: ["**/*.{ts,tsx}"],
-    languageOptions: {
-      parserOptions: { projectService: true, tsconfigRootDir: rootDir },
-    },
+    files: typescriptGlobs,
+    languageOptions: { parserOptions: parserOptionsFor(rootDir) },
     plugins: {
       "@stylistic": stylistic,
       unicorn,
@@ -200,6 +225,27 @@ function typescriptBlock(rootDir) {
     },
     rules: typescriptRules,
   };
+}
+
+function parserOptionsFor(rootDir) {
+  return {
+    projectService: true,
+    tsconfigRootDir: rootDir,
+  };
+}
+
+function createConfigModuleBlock() {
+  return {
+    files: ["**/*.config.{mts,cts}"],
+    languageOptions: { parser: configModuleParser },
+  };
+}
+
+function optInBlocksFor(options) {
+  const isSet = ([option]) => Boolean(options[option]);
+  const blocksOf = ([, blocks]) => blocks();
+
+  return Object.entries(optInBlocks).filter(isSet).flatMap(blocksOf);
 }
 
 function reactBlocks() {
@@ -224,11 +270,6 @@ function reactBlocks() {
 }
 
 function testFileBlocks(vitestPlugin) {
-  const sizeOffsBlock = {
-    files: [...testFileGlobs, "eslint/**/*.spec.mjs"],
-    rules: testFileSizeOffs,
-  };
-
   const restrictionsBlock = {
     files: testCodeGlobs,
     rules: {
@@ -241,8 +282,18 @@ function testFileBlocks(vitestPlugin) {
   };
 
   return vitestPlugin
-    ? [sizeOffsBlock, restrictionsBlock, vitestBlock(vitestPlugin)]
-    : [sizeOffsBlock, restrictionsBlock];
+    ? [createTestFileOffsBlock(), restrictionsBlock, vitestBlock(vitestPlugin)]
+    : [createTestFileOffsBlock(), restrictionsBlock];
+}
+
+function createTestFileOffsBlock() {
+  return {
+    files: [...testFileGlobs, "eslint/**/*.spec.mjs"],
+    rules: {
+      ...testFileSizeOffs,
+      "@typescript-eslint/switch-exhaustiveness-check": "off",
+    },
+  };
 }
 
 function vitestBlock(vitestPlugin) {
@@ -255,7 +306,7 @@ function vitestBlock(vitestPlugin) {
 
 function productionCodeBlock() {
   return {
-    files: ["**/*.{js,jsx,mjs,ts,tsx}"],
+    files: sourceGlobs,
     ignores: testCodeGlobs,
     rules: {
       "no-restricted-imports": [
@@ -273,10 +324,37 @@ function productionCodeBlock() {
   };
 }
 
+function discriminantDispatchBlock() {
+  return {
+    files: [`**/*.{${javascriptExtensions}}`],
+    ignores: testCodeGlobs,
+    plugins: { factory: factoryPlugin },
+    rules: { "factory/no-discriminant-dispatch": "error" },
+  };
+}
+
+function createTypescriptDispatchBlock() {
+  return {
+    files: typescriptGlobs,
+    ignores: testCodeGlobs,
+    plugins: { factory: factoryPlugin },
+    rules: {
+      "factory/no-discriminant-dispatch": "error",
+    },
+  };
+}
+
+function structuredControlFlowBlock() {
+  return {
+    files: sourceGlobs,
+    rules: structuredControlFlowRules,
+  };
+}
+
 function typesBeforeCodeBlock() {
   return {
-    files: ["**/*.{ts,tsx}"],
-    ignores: ["**/*.d.ts"],
+    files: typescriptGlobs,
+    ignores: [`**/*.d.{${typescriptExtensions}}`],
     plugins: { factory: factoryPlugin },
     rules: { "factory/types-before-code": "error" },
   };
