@@ -1,4 +1,5 @@
 import { fireEvent, render } from "@testing-library/react";
+import { expect } from "vitest";
 
 import { SkillFilterProvider } from "@/components/shared/skill-filter/skill-filter-provider";
 import { useSkillFilter } from "@/components/shared/skill-filter/use-skill-filter";
@@ -128,6 +129,62 @@ export function pressedSkills(container: HTMLElement): string[] {
   return skillToggleButtons(container)
     .filter((toggle) => toggle.getAttribute("aria-pressed") === "true")
     .map(textOf);
+}
+
+export function printHiddenSkills(container: HTMLElement): string[] {
+  return skillLabelsMatchingPrintHidden(container, true);
+}
+
+export function skillsKeptForPrint(container: HTMLElement): string[] {
+  return skillLabelsMatchingPrintHidden(container, false);
+}
+
+export function printHiddenGroupLabels(container: HTMLElement): string[] {
+  return groupLabelsMatchingPrintHidden(container, true);
+}
+
+export function groupLabelsKeptForPrint(container: HTMLElement): string[] {
+  return groupLabelsMatchingPrintHidden(container, false);
+}
+
+function skillLabelsMatchingPrintHidden(
+  container: HTMLElement,
+  printHidden: boolean,
+): string[] {
+  const matches = (toggle: HTMLButtonElement) =>
+    (toggle.closest(".print-hidden") !== null) === printHidden;
+
+  return skillToggleButtons(container).filter(matches).map(visibleSkillLabel);
+}
+
+function groupLabelsMatchingPrintHidden(
+  container: HTMLElement,
+  printHidden: boolean,
+): string[] {
+  const matches = (row: Element) =>
+    row.classList.contains("print-hidden") === printHidden;
+
+  return [...container.querySelectorAll(":scope > ul > li")]
+    .filter(matches)
+    .map(visibleGroupLabel);
+}
+
+function visibleSkillLabel(toggle: HTMLButtonElement): string {
+  expect(toggle).toBeVisible();
+
+  return toggle.textContent ?? "";
+}
+
+function visibleGroupLabel(row: Element): string {
+  const heading = row.querySelector("h3");
+
+  if (!(heading instanceof HTMLElement)) {
+    throw new Error("Missing skill group heading");
+  }
+
+  expect(heading).toBeVisible();
+
+  return heading.textContent ?? "";
 }
 
 export function clickSkills(container: HTMLElement, skills: readonly string[]) {
