@@ -18,10 +18,10 @@ import {
   isVariableDeclarator,
 } from "../../lib/ast-node-type.mjs";
 
-const DEFAULT_EXPORT_NAME = "default export";
-const MODULE_SCOPE_NAME = "module";
+const defaultExportName = "default export";
+const moduleScopeName = "module";
 
-const TYPE_WRAPPER_TYPES = new Set([
+const typeWrapperTypes = new Set([
   "TSAsExpression",
   "TSNonNullExpression",
   "TSSatisfiesExpression",
@@ -29,7 +29,7 @@ const TYPE_WRAPPER_TYPES = new Set([
 ]);
 
 export function enterModule(scopeStack, node) {
-  scopeStack.push(emptyScope(node, MODULE_SCOPE_NAME));
+  scopeStack.push(emptyScope(node, moduleScopeName));
 }
 
 function emptyScope(node, name) {
@@ -54,7 +54,7 @@ function declaredFunctionNameOf(node) {
 
 function defaultExportNameOf(node) {
   return isExportDefaultDeclaration(node.parent)
-    ? DEFAULT_EXPORT_NAME
+    ? defaultExportName
     : undefined;
 }
 
@@ -82,7 +82,7 @@ function isCallArgument(parent, node) {
 }
 
 function isTypeWrapper(parent, node) {
-  return TYPE_WRAPPER_TYPES.has(parent?.type) && parent.expression === node;
+  return typeWrapperTypes.has(parent?.type) && parent.expression === node;
 }
 
 function variableNameOf(node) {

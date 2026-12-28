@@ -19,6 +19,7 @@ const factoryPlugin = {
   },
 };
 
+const shippedModuleGlobs = ["eslint/**/*.mjs"];
 const testFileGlobs = ["**/*.{spec,test,harness}.{ts,tsx}"];
 const testCodeGlobs = ["**/*.{spec,test,harness}.{js,jsx,mjs,ts,tsx}"];
 const testCallees = "/^(describe|suite|it|test|bench)$/";
@@ -150,6 +151,7 @@ const typescriptRules = {
   "@typescript-eslint/only-throw-error": "error",
   "@typescript-eslint/await-thenable": "error",
   "@typescript-eslint/require-await": "error",
+  "@typescript-eslint/consistent-type-imports": "error",
   "max-classes-per-file": ["error", 1],
   "unicorn/no-useless-fallback-in-spread": "error",
   "unicorn/no-useless-length-check": "error",
@@ -166,20 +168,20 @@ const testFileSizeOffs = {
 };
 
 export function factoryConfig(options) {
-  const { rootDir, react = false, vitestPlugin } = options;
+  const {
+    rootDir,
+    react = false,
+    vitestPlugin,
+    javascriptModules = shippedModuleGlobs,
+  } = options;
 
   return [
     typescriptBlock(rootDir),
     ...(react ? reactBlocks() : []),
     ...testFileBlocks(vitestPlugin),
     productionCodeBlock(),
-    {
-      files: ["**/*.{ts,tsx}"],
-      ignores: ["**/*.d.ts"],
-      plugins: { factory: factoryPlugin },
-      rules: { "factory/types-before-code": "error" },
-    },
-    lintRuleHelpersBlock(),
+    typesBeforeCodeBlock(),
+    javascriptModulesBlock(javascriptModules),
     eslintConfigPrettier,
     paddingAfterPrettierBlock(),
   ];
@@ -243,6 +245,14 @@ function testFileBlocks(vitestPlugin) {
     : [sizeOffsBlock, restrictionsBlock];
 }
 
+function vitestBlock(vitestPlugin) {
+  return {
+    files: testFileGlobs,
+    plugins: { vitest: vitestPlugin },
+    rules: { ...vitestPlugin.configs.recommended.rules },
+  };
+}
+
 function productionCodeBlock() {
   return {
     files: ["**/*.{js,jsx,mjs,ts,tsx}"],
@@ -263,19 +273,22 @@ function productionCodeBlock() {
   };
 }
 
-function vitestBlock(vitestPlugin) {
+function typesBeforeCodeBlock() {
   return {
-    files: testFileGlobs,
-    plugins: { vitest: vitestPlugin },
-    rules: { ...vitestPlugin.configs.recommended.rules },
+    files: ["**/*.{ts,tsx}"],
+    ignores: ["**/*.d.ts"],
+    plugins: { factory: factoryPlugin },
+    rules: { "factory/types-before-code": "error" },
   };
 }
 
-// Cohesive rule modules are not split only to satisfy the line cap
-function lintRuleHelpersBlock() {
+// Plain-JS modules (by default the lint rules and workflow scripts the factory
+// ships) get the shared rules; cohesive modules are not split only to satisfy
+// the line cap
+function javascriptModulesBlock(javascriptModules) {
   return {
-    files: ["eslint/**/*.mjs"],
-    ignores: ["eslint/**/*.spec.mjs", "eslint/**/*.harness.mjs"],
+    files: javascriptModules,
+    ignores: ["**/*.spec.mjs", "**/*.harness.mjs"],
     plugins: { "@stylistic": stylistic, unicorn },
     rules: { ...sharedRules, "max-lines": "off" },
   };

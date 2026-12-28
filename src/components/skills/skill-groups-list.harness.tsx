@@ -47,13 +47,6 @@ export const practicesFixture: SkillGroup = {
   evidenceIds: ["neo"],
 };
 
-export const unknownGroupFixture = {
-  id: "unknown-group",
-  label: "Unknown",
-  skills: ["Mystery"],
-  evidenceIds: [],
-} as unknown as SkillGroup;
-
 export const allGroupFixtures: readonly SkillGroup[] = [
   languagesFixture,
   frontEndFixture,

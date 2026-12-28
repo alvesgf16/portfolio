@@ -1,6 +1,6 @@
 import { render, within } from "@testing-library/react";
 
-import { ExternalLink } from "@/components/shared/external-link";
+import { ExternalLink } from "@/components/shared/links/external-link";
 
 export function renderExternalLink(className?: string) {
   const { container } = render(

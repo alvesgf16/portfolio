@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/contact/site-footer";
 import {
   contactFixture,
   expectContactLinks,
-} from "@/components/shared/contact-links.harness";
+} from "@/components/shared/links/contact-links.harness";
 
 const footerId = "contact";
 

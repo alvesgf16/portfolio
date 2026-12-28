@@ -21,7 +21,7 @@ import {
   lessControl,
   moreControl,
   toggleButton,
-} from "@/components/shared/expanded-bullets.harness";
+} from "@/components/shared/bullets/expanded-bullets.harness";
 
 describe("ExperienceTimeline", () => {
   it("renders one timeline item per entry", () => {

@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   contactDestination,
   resumeSections,
+  selectedProjectFor,
   visibleResumeSections,
 } from "@/content/page-ia/page-ia";
 import {
+  contentProjectSelection,
   firstProject,
   lastNavAnchor,
   misalignedNavLabelSectionIds,
@@ -13,6 +15,7 @@ import {
   projectNavAnchor,
   projectSection,
   sectionHrefs,
+  unmatchedProjectSelection,
 } from "@/content/page-ia/page-ia.harness";
 
 describe("page IA", () => {
@@ -42,6 +45,16 @@ describe("page IA", () => {
       href: "#project",
       label: "Project",
     });
+  });
+
+  it("resolves the project whose id matches the selected project id", () => {
+    const selection = contentProjectSelection();
+
+    expect(selectedProjectFor(selection)?.id).toBe(selection.selectedProjectId);
+  });
+
+  it("resolves no project when the selected id matches none", () => {
+    expect(selectedProjectFor(unmatchedProjectSelection())).toBeUndefined();
   });
 
   it("keeps every section when a project is selected", () => {
