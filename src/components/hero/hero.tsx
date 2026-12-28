@@ -37,7 +37,7 @@ function HeroFrame({ children }: HeroFrameProps) {
 function HeroIntro({ intro }: HeroIntroProps) {
   return (
     <>
-      <h1 className="text-display sm:text-display-lg md:text-display-xl font-serif leading-tight font-semibold tracking-tight">
+      <h1 className="text-display sm:text-display-lg md:text-display-xl font-serif leading-tight font-semibold tracking-tight break-words">
         {intro.name}
       </h1>
       <p className="text-title mt-2">{intro.title}</p>

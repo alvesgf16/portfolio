@@ -44,7 +44,10 @@ function HintAnchor({ hoverHandlers, children }: HintAnchorProps) {
 
 function HintHoverBridge() {
   return (
-    <span aria-hidden="true" className="absolute top-full left-0 h-2 w-64" />
+    <span
+      aria-hidden="true"
+      className="absolute top-full left-0 h-2 w-64 max-w-[min(16rem,calc(100vw-5rem))]"
+    />
   );
 }
 
@@ -82,7 +85,7 @@ function HintTooltip({ id, open }: HintTooltipProps) {
       hidden={!open}
       className="absolute top-full left-0 z-10 pt-2"
     >
-      <span className="bg-foreground text-background text-small block w-max max-w-64 px-2 py-1">
+      <span className="bg-foreground text-background text-small block w-max max-w-[min(16rem,calc(100vw-5rem))] px-2 py-1">
         {FILTER_HINT}
       </span>
     </span>

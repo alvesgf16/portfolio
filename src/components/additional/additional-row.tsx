@@ -75,7 +75,7 @@ function VolunteerRow({ entry }: VolunteerRowProps) {
       <DateRange
         start={start}
         end={end}
-        className="text-muted text-small whitespace-nowrap md:col-start-2 md:row-span-2 md:row-start-1"
+        className="text-muted text-small md:col-start-2 md:row-span-2 md:row-start-1 md:whitespace-nowrap"
       />
     </RowItem>
   );
