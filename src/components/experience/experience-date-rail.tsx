@@ -16,14 +16,14 @@ type RailFrameProps = {
 export function ExperienceDateRail({ start, end }: ExperienceDateRailProps) {
   return (
     <RailFrame>
-      <DateRange start={start} end={end} className="whitespace-nowrap" />
+      <DateRange start={start} end={end} className="md:whitespace-nowrap" />
     </RailFrame>
   );
 }
 
 function RailFrame({ children }: RailFrameProps) {
   return (
-    <div className="border-border text-muted text-small before:bg-foreground relative border-l pl-4 before:absolute before:top-1.5 before:-left-1.25 before:size-2.5 before:rounded-full before:content-['']">
+    <div className="text-muted text-small md:border-border md:before:bg-foreground order-2 md:relative md:order-none md:col-start-1 md:row-span-2 md:row-start-1 md:border-l md:pl-4 md:before:absolute md:before:top-1.5 md:before:-left-1.25 md:before:size-2.5 md:before:rounded-full md:before:content-['']">
       {children}
     </div>
   );
