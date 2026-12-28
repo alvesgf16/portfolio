@@ -4,7 +4,7 @@ import { ExperienceTimeline } from "@/components/experience/experience-timeline"
 import {
   bulletTextsFrom,
   renderedBulletTexts,
-} from "@/components/shared/bullet-texts.harness";
+} from "@/components/shared/bullets/bullet-texts.harness";
 
 import type { ExperienceEntry } from "@/types/domain/experience-entry";
 

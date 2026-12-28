@@ -1,7 +1,7 @@
 import { isInaccessible } from "@testing-library/dom";
 import { fireEvent, render, within } from "@testing-library/react";
 
-import { Disclosure } from "@/components/shared/disclosure";
+import { Disclosure } from "@/components/shared/bullets/disclosure";
 
 export function renderDisclosure(panelText = "Expanded details") {
   const { container } = render(

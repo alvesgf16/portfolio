@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { renderExternalLink } from "@/components/shared/external-link.harness";
+import { renderExternalLink } from "@/components/shared/links/external-link.harness";
 
 describe("ExternalLink", () => {
   it("links to the given href", () => {

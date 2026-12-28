@@ -6,7 +6,7 @@ import { introFixture } from "@/components/hero/hero.harness";
 import {
   contactFixture,
   expectContactLinks,
-} from "@/components/shared/contact-links.harness";
+} from "@/components/shared/links/contact-links.harness";
 
 describe("Hero", () => {
   it("renders intro and contact from props", () => {

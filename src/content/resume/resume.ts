@@ -33,6 +33,7 @@ export const resume: Resume = {
         "TypeScript",
         "Supabase",
         "Material UI",
+        "CSS",
         "CSS preprocessors",
       ],
       visibleBullets: [

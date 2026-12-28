@@ -1,5 +1,5 @@
-import { BulletList } from "@/components/shared/bullet-list";
-import { Disclosure } from "@/components/shared/disclosure";
+import { BulletList } from "@/components/shared/bullets/bullet-list";
+import { Disclosure } from "@/components/shared/bullets/disclosure";
 
 import type { ExperienceBullet } from "@/types/domain/experience-bullet";
 

@@ -4,16 +4,21 @@ import { describe, expect, it } from "vitest";
 import {
   allGroupFixtures,
   badgeTonesByGroup,
+  clickSkills,
   everyBadgeListWraps,
   expectedBadgeTonesByGroup,
   languagesFixture,
   practicesFixture,
+  pressedSkills,
+  providerSelectedSkills,
   renderedBadgesInFirstGroup,
   renderedGroupLabels,
   renderedLogos,
   renderSkillGroupsList,
+  skillsInOrder,
   skillsWithLogo,
-  unknownGroupFixture,
+  skillToggleLabels,
+  skillTogglesAreNativeButtons,
 } from "@/components/skills/skill-groups-list.harness";
 
 describe("SkillGroupsList", () => {
@@ -90,11 +95,40 @@ describe("SkillGroupsList", () => {
     expect(brandColors).toEqual(["#3178C6", "#F7DF1E"]);
   });
 
-  it("renders no buttons or links", () => {
-    const container = renderSkillGroupsList();
+  it("renders every badge as a toggle button and no links", () => {
+    const container = renderSkillGroupsList(allGroupFixtures);
 
-    expect(within(container).queryByRole("button")).toBeNull();
+    expect(skillToggleLabels(container)).toEqual(
+      skillsInOrder(allGroupFixtures),
+    );
+    expect(skillTogglesAreNativeButtons(container)).toBe(true);
     expect(within(container).queryByRole("link")).toBeNull();
+  });
+
+  it("starts with no skill selected", () => {
+    const container = renderSkillGroupsList(allGroupFixtures);
+
+    expect(pressedSkills(container)).toEqual([]);
+    expect(providerSelectedSkills(container)).toEqual([]);
+  });
+
+  it("selects every clicked skill across groups", () => {
+    const container = renderSkillGroupsList(allGroupFixtures);
+    const skills = skillsInOrder(allGroupFixtures);
+
+    clickSkills(container, skills);
+
+    expect(pressedSkills(container)).toEqual(skills);
+    expect(providerSelectedSkills(container)).toEqual(skills);
+  });
+
+  it("deselects a skill on a second click", () => {
+    const container = renderSkillGroupsList(allGroupFixtures);
+
+    clickSkills(container, ["TypeScript", "Docker", "TypeScript"]);
+
+    expect(pressedSkills(container)).toEqual(["Docker"]);
+    expect(providerSelectedSkills(container)).toEqual(["Docker"]);
   });
 
   it("applies each group's badge tone to every badge in that group", () => {
@@ -109,11 +143,5 @@ describe("SkillGroupsList", () => {
     const container = renderSkillGroupsList(allGroupFixtures);
 
     expect(everyBadgeListWraps(container, allGroupFixtures)).toBe(true);
-  });
-
-  it("throws for an unknown skill group id", () => {
-    expect(() => renderSkillGroupsList([unknownGroupFixture])).toThrow(
-      "Unknown skill group id: unknown-group",
-    );
   });
 });

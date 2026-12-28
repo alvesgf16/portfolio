@@ -19,7 +19,7 @@ import {
   lessControl,
   moreControl,
   toggleButton,
-} from "@/components/shared/expanded-bullets.harness";
+} from "@/components/shared/bullets/expanded-bullets.harness";
 
 describe("ProjectSpotlight", () => {
   it("renders the project name as a heading", () => {

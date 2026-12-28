@@ -7,7 +7,7 @@ import {
   panelShell,
   renderDisclosure,
   toggleDisclosure,
-} from "@/components/shared/disclosure.harness";
+} from "@/components/shared/bullets/disclosure.harness";
 
 describe("Disclosure", () => {
   it("starts collapsed with More and aria-expanded false", () => {

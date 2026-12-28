@@ -1,9 +1,13 @@
-import type { CSSProperties, ReactNode } from "react";
+"use client";
 
-import { type SkillLogo, skillLogoFor } from "@/lib/skill-logo";
+import type { ReactNode } from "react";
+
+import { useSkillFilter } from "@/components/shared/skill-filter/use-skill-filter";
+import { SkillLogoIcon } from "@/components/skills/skill-logo-icon";
+
+import { skillLogoFor } from "@/lib/skill-logo";
 
 import type { SkillGroup, SkillGroupId } from "@/types/domain/skill-group";
-import { skillGroupIds } from "@/types/domain/skill-group";
 
 type SkillGroupsListProps = {
   groups: readonly SkillGroup[];
@@ -22,13 +26,11 @@ type BadgeProps = {
   toneClassName: string;
 };
 
-type BadgeItemProps = {
+type BadgeToggleProps = {
   toneClassName: string;
+  selected: boolean;
+  onToggle: () => void;
   children: ReactNode;
-};
-
-type SkillLogoIconProps = {
-  logo: SkillLogo;
 };
 
 const skillBadgeToneByGroupId: Record<SkillGroupId, string> = {
@@ -52,7 +54,7 @@ function GroupList({ children }: GroupListProps) {
 }
 
 function SkillGroupRow({ group }: SkillGroupRowProps) {
-  const toneClassName = skillBadgeToneForGroupId(group.id);
+  const toneClassName = skillBadgeToneByGroupId[group.id];
   const toBadge = (skill: string) => (
     <Badge key={skill} skill={skill} toneClassName={toneClassName} />
   );
@@ -67,51 +69,38 @@ function SkillGroupRow({ group }: SkillGroupRowProps) {
   );
 }
 
-function skillBadgeToneForGroupId(groupId: string): string {
-  if (!isSkillGroupId(groupId)) {
-    throw new Error(`Unknown skill group id: ${groupId}`);
-  }
-
-  return skillBadgeToneByGroupId[groupId];
-}
-
-function isSkillGroupId(groupId: string): groupId is SkillGroupId {
-  return (skillGroupIds as readonly string[]).includes(groupId);
-}
-
 function Badge({ skill, toneClassName }: BadgeProps) {
+  const { selectedSkills, toggleSkill } = useSkillFilter();
   const logo = skillLogoFor(skill);
 
   return (
-    <BadgeItem toneClassName={toneClassName}>
+    <BadgeToggle
+      toneClassName={toneClassName}
+      selected={selectedSkills.has(skill)}
+      onToggle={() => toggleSkill(skill)}
+    >
       {logo && <SkillLogoIcon logo={logo} />}
       {skill}
-    </BadgeItem>
+    </BadgeToggle>
   );
 }
 
-function BadgeItem({ toneClassName, children }: BadgeItemProps) {
+function BadgeToggle({
+  toneClassName,
+  selected,
+  onToggle,
+  children,
+}: BadgeToggleProps) {
   return (
-    <li
-      className={`${toneClassName} text-small group inline-flex list-none items-center gap-1.5 px-2 py-0.5`}
-    >
-      {children}
+    <li className="list-none">
+      <button
+        type="button"
+        aria-pressed={selected}
+        onClick={onToggle}
+        className={`${toneClassName} text-small group aria-pressed:ring-foreground inline-flex cursor-pointer items-center gap-1.5 px-2 py-0.5 aria-pressed:font-semibold aria-pressed:ring-2 aria-pressed:ring-inset`}
+      >
+        {children}
+      </button>
     </li>
-  );
-}
-
-function SkillLogoIcon({ logo }: SkillLogoIconProps) {
-  const brandColorStyle = { "--brand-color": logo.brandColor } as CSSProperties;
-
-  return (
-    <svg
-      aria-hidden="true"
-      focusable="false"
-      viewBox="0 0 24 24"
-      style={brandColorStyle}
-      className="size-3.5 shrink-0 fill-current transition-colors group-hover:text-(--brand-color) motion-reduce:transition-none"
-    >
-      <path d={logo.svgPath} />
-    </svg>
   );
 }
