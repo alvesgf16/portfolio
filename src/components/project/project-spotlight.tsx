@@ -64,7 +64,7 @@ function ProjectHeadingRow({ project }: ProjectHeadingRowProps) {
       <DateRange
         start={project.start}
         end={project.end}
-        className="text-muted text-small whitespace-nowrap"
+        className="text-muted text-small md:whitespace-nowrap"
       />
     </HeadingRowFrame>
   );
@@ -88,7 +88,10 @@ function ProjectSummary({ summary }: ProjectSummaryProps) {
 
 function ProjectLink({ url }: ProjectLinkProps) {
   return (
-    <ExternalLink href={url} className="text-small mt-1 block underline">
+    <ExternalLink
+      href={url}
+      className="text-small mt-1 block break-all underline"
+    >
       {url}
     </ExternalLink>
   );

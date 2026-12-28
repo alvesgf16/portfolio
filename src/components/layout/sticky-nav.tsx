@@ -25,7 +25,7 @@ export function StickyNav({ anchors }: StickyNavProps) {
   return (
     <nav
       aria-label="Page"
-      className="border-border bg-background text-nav h-nav sticky top-0 z-10 flex items-center gap-3 overflow-x-auto border-b"
+      className="border-border bg-background text-nav min-h-nav sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 border-b py-2"
     >
       {anchors.filter(isShown).map(toAnchorLink)}
     </nav>

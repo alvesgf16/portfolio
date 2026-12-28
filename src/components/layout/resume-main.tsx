@@ -57,7 +57,7 @@ function SectionBlock({
 }: SectionBlockProps) {
   return (
     <section id={id} className="border-border py-section border-t">
-      <div className="mb-3 flex items-center gap-2">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
         <h2 className="text-muted text-small tracking-heading font-semibold uppercase">
           {title}
         </h2>

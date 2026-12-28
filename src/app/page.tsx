@@ -74,7 +74,7 @@ export default function Home() {
 
 function PageFrame({ children }: PageFrameProps) {
   return (
-    <div className="max-w-content px-page-x md:px-page-x-lg mx-auto">
+    <div className="max-w-content px-page-x md:px-page-x-lg mx-auto min-w-0">
       {children}
     </div>
   );

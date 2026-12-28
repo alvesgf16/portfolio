@@ -52,7 +52,7 @@ function EducationItem({ entry }: EducationItemProps) {
       <DateRange
         start={entry.start}
         end={entry.end}
-        className="text-muted text-small whitespace-nowrap md:col-start-2 md:row-span-3 md:row-start-1"
+        className="text-muted text-small md:col-start-2 md:row-span-3 md:row-start-1 md:whitespace-nowrap"
       />
       {entry.detail && <DetailLine detail={entry.detail} />}
     </RowItem>

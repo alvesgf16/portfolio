@@ -7,11 +7,19 @@ import { TechnologyLine } from "@/components/shared/technology-line";
 
 import type { ExperienceEntry } from "@/types/domain/experience-entry";
 
-type ExperienceDetailsProps = {
+type ExperienceIntroProps = {
   entry: ExperienceEntry;
 };
 
-type DetailsColumnProps = {
+type ExperienceBodyProps = {
+  entry: ExperienceEntry;
+};
+
+type IntroFrameProps = {
+  children: ReactNode;
+};
+
+type BodyFrameProps = {
   children: ReactNode;
 };
 
@@ -33,24 +41,43 @@ type CompanyLocationProps = {
   location: string;
 };
 
-export function ExperienceDetails({ entry }: ExperienceDetailsProps) {
+export function ExperienceIntro({ entry }: ExperienceIntroProps) {
   return (
-    <DetailsColumn>
+    <IntroFrame>
       <RoleHeading role={entry.role} />
       <CompanyLine
         company={entry.company}
         url={entry.url}
         location={entry.location}
       />
-      <TechnologyLine technologies={entry.technologies} />
-      <BulletList bullets={entry.visibleBullets} />
-      <ExpandedBullets bullets={entry.expandedBullets} />
-    </DetailsColumn>
+    </IntroFrame>
   );
 }
 
-function DetailsColumn({ children }: DetailsColumnProps) {
-  return <div>{children}</div>;
+export function ExperienceBody({ entry }: ExperienceBodyProps) {
+  return (
+    <BodyFrame>
+      <TechnologyLine technologies={entry.technologies} />
+      <BulletList bullets={entry.visibleBullets} />
+      <ExpandedBullets bullets={entry.expandedBullets} />
+    </BodyFrame>
+  );
+}
+
+function IntroFrame({ children }: IntroFrameProps) {
+  return (
+    <div className="order-1 min-w-0 md:order-none md:col-start-2">
+      {children}
+    </div>
+  );
+}
+
+function BodyFrame({ children }: BodyFrameProps) {
+  return (
+    <div className="order-3 min-w-0 md:order-none md:col-start-2">
+      {children}
+    </div>
+  );
 }
 
 function RoleHeading({ role }: RoleHeadingProps) {
@@ -63,7 +90,7 @@ function CompanyLine({ company, url, location }: CompanyLineProps) {
       <ExternalLink href={url} className="underline">
         {company}
       </ExternalLink>
-      {" · "}
+      <CompanySeparator />
       <CompanyLocation location={location} />
     </CompanyRow>
   );
@@ -74,5 +101,9 @@ function CompanyRow({ children }: CompanyRowProps) {
 }
 
 function CompanyLocation({ location }: CompanyLocationProps) {
-  return <span className="text-muted">{location}</span>;
+  return <span className="text-muted block md:inline">{location}</span>;
+}
+
+function CompanySeparator() {
+  return <span className="hidden md:inline"> · </span>;
 }

@@ -65,7 +65,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: var(--sticky-nav-height);
+    scroll-padding-top: 6rem;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -78,6 +78,7 @@
     background: var(--color-bg);
     color: var(--color-text);
     font-family: var(--font-source-sans), ui-sans-serif, sans-serif;
+    overflow-wrap: anywhere;
   }
 
   :focus-visible {
