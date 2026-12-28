@@ -25,8 +25,10 @@ const projectPlugin = {
 };
 
 // Next.js reads several named exports (metadata, config) from route files
-const nextRouteFiles =
-  "src/app/**/{layout,page,template,default,loading,error,global-error,not-found,route}.{ts,tsx}";
+const nextRouteFiles = [
+  "src/app/**/{layout,page,template,default,loading,error,global-error,not-found,route}.{ts,tsx}",
+  "src/app/**/{icon,apple-icon,opengraph-image,twitter-image}?(+([0-9])).{ts,tsx}",
+];
 
 // TODO: split these modules, which predate the one-export rule
 const legacyMultiExportModules = [
@@ -55,7 +57,7 @@ const eslintConfig = defineConfig([
     ignores: [
       "**/*.{spec,test,harness}.{ts,tsx}",
       "**/*.d.ts",
-      nextRouteFiles,
+      ...nextRouteFiles,
       ...legacyMultiExportModules,
     ],
     plugins: { project: projectPlugin },
