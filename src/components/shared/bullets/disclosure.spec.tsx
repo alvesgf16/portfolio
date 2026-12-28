@@ -58,6 +58,12 @@ describe("Disclosure", () => {
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
+  it("marks the toggle screen-only so print hides it", () => {
+    const toggle = disclosureToggle(renderDisclosure(), "More");
+
+    expect(toggle).toHaveClass("screen-only");
+  });
+
   it("uses a real button so keyboard can activate it", () => {
     const toggle = disclosureToggle(renderDisclosure(), "More");
 

@@ -47,7 +47,7 @@ function DisclosureToggle({ expanded, onToggle }: DisclosureToggleProps) {
   return (
     <button
       type="button"
-      className="text-muted text-small order-2 mt-2 underline"
+      className="text-muted text-small screen-only order-2 mt-2 underline"
       aria-expanded={expanded}
       onClick={onToggle}
     >

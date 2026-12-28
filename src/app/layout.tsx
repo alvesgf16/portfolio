@@ -7,6 +7,7 @@ import { resume } from "@/content/resume/resume";
 import type { Intro } from "@/types/domain/intro";
 
 import "./globals.css";
+import "./print.css";
 
 function documentMetadataFromIntro(intro: Intro) {
   return {
