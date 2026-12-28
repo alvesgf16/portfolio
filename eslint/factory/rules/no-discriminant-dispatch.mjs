@@ -35,6 +35,15 @@ const nestedBodyTypes = [
   "FunctionExpression",
   "ClassExpression",
 ];
+// Type-only nodes can hold names such as EntryKind; only these TS nodes wrap
+// a runtime expression that the discriminant walk should still enter.
+const runtimeTsNodeTypes = [
+  "TSAsExpression",
+  "TSInstantiationExpression",
+  "TSNonNullExpression",
+  "TSSatisfiesExpression",
+  "TSTypeAssertion",
+];
 
 // An else block's ifs belong to the enclosing decision
 const decisionContainers =
@@ -291,7 +300,12 @@ function childrenOf(node, visitorKeys) {
   return (visitorKeys[node.type] ?? [])
     .flatMap(valuesAt)
     .filter(isNode)
+    .filter(isRuntimeNode)
     .filter(isOutsideNestedBody);
+}
+
+function isRuntimeNode(node) {
+  return !node.type.startsWith("TS") || runtimeTsNodeTypes.includes(node.type);
 }
 
 function report(context, node) {

@@ -6,8 +6,8 @@ import typescript from "typescript";
 
 const requireFromFactory = createRequire(import.meta.url);
 
-// Config modules outside every TypeScript project still get typed linting,
-// at any directory depth, without overriding the project of included modules.
+// TypeScript modules outside every project still get typed linting, at any
+// directory depth, without overriding the project of included modules.
 export const configModuleParser = {
   meta: { name: "factory/config-module-parser" },
   parseForESLint(code, options) {
@@ -78,7 +78,7 @@ function parseOutsideProject({ parser, code, options }) {
     options.tsconfigRootDir,
   );
   const host = hostFor({ filePath, code, compilerOptions });
-  // Project root files supply global declarations that the config module may use
+  // Project root files supply global declarations that the module may use
   const program = typescript.createProgram(
     [filePath, ...fileNames],
     compilerOptions,
@@ -115,6 +115,12 @@ function failConfigRead(diagnostic) {
   );
 }
 
+function scriptKindOf(filePath) {
+  return filePath.endsWith(".tsx")
+    ? typescript.ScriptKind.TSX
+    : typescript.ScriptKind.TS;
+}
+
 function hostFor({ filePath, code, compilerOptions }) {
   const host = typescript.createCompilerHost(compilerOptions);
   const readSourceFile = host.getSourceFile.bind(host);
@@ -128,7 +134,7 @@ function hostFor({ filePath, code, compilerOptions }) {
           code,
           languageVersion,
           true,
-          typescript.ScriptKind.TS,
+          scriptKindOf(name),
         )
       : readSourceFile(name, languageVersion, ...remaining);
 

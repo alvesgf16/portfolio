@@ -201,7 +201,6 @@ export function factoryConfig(options) {
 
   return [
     typescriptBlock(rootDir),
-    createConfigModuleBlock(),
     ...optInBlocksFor(options),
     ...testFileBlocks(vitestPlugin),
     productionCodeBlock(),
@@ -217,7 +216,10 @@ export function factoryConfig(options) {
 function typescriptBlock(rootDir) {
   return {
     files: typescriptGlobs,
-    languageOptions: { parserOptions: parserOptionsFor(rootDir) },
+    languageOptions: {
+      parser: configModuleParser,
+      parserOptions: parserOptionsFor(rootDir),
+    },
     plugins: {
       "@stylistic": stylistic,
       unicorn,
@@ -231,13 +233,6 @@ function parserOptionsFor(rootDir) {
   return {
     projectService: true,
     tsconfigRootDir: rootDir,
-  };
-}
-
-function createConfigModuleBlock() {
-  return {
-    files: ["**/*.config.{mts,cts}"],
-    languageOptions: { parser: configModuleParser },
   };
 }
 
