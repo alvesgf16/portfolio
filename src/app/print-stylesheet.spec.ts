@@ -94,12 +94,69 @@ describe("print stylesheet", () => {
     expect(
       declares(
         stylesheet,
-        'button[aria-pressed="true"]',
+        'button[type="button"][aria-pressed="true"]',
         "font-weight: inherit",
       ),
     ).toBe(true);
     expect(
-      declares(stylesheet, 'button[aria-pressed="true"]', "box-shadow: none"),
+      declares(
+        stylesheet,
+        'button[type="button"][aria-pressed="true"]',
+        "box-shadow: none",
+      ),
     ).toBe(true);
+  });
+
+  it("fails when a later print rule overrides a checked declaration", () => {
+    const overridden = `${stylesheet}
+@media print {
+  nav, .screen-only, .print-hidden, .disclosure-panel {
+    display: block;
+  }
+
+  button[type="button"][aria-pressed="true"] {
+    font-weight: 600;
+    box-shadow: 0 0 0 2px #000000;
+  }
+}`;
+
+    expect(
+      declares(
+        overridden,
+        "nav, .screen-only, .print-hidden, .disclosure-panel",
+        "display: none",
+      ),
+    ).toBe(false);
+    expect(
+      declares(
+        overridden,
+        'button[type="button"][aria-pressed="true"]',
+        "font-weight: inherit",
+      ),
+    ).toBe(false);
+    expect(
+      declares(
+        overridden,
+        'button[type="button"][aria-pressed="true"]',
+        "box-shadow: none",
+      ),
+    ).toBe(false);
+  });
+
+  it("fails when a later print rule overrides one selector from a list", () => {
+    const overridden = `${stylesheet}
+@media print {
+  .print-hidden {
+    display: block;
+  }
+}`;
+
+    expect(
+      declares(
+        overridden,
+        "nav, .screen-only, .print-hidden, .disclosure-panel",
+        "display: none",
+      ),
+    ).toBe(false);
   });
 });
