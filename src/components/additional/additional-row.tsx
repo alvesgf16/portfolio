@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
+import { ChipList } from "@/components/additional/chip-list";
 import { DateRange } from "@/components/shared/date-range";
 
 import type {
   AdditionalEntry,
   LanguagesEntry,
-  SpokenLanguage,
   VolunteerEntry,
 } from "@/types/domain/additional-entry";
 
@@ -21,12 +21,9 @@ type LanguagesRowProps = {
   entry: LanguagesEntry;
 };
 
-type ChipListProps = {
-  languages: readonly SpokenLanguage[];
-};
-
 type RowItemProps = {
   children: ReactNode;
+  className?: string;
 };
 
 type RowLabelProps = {
@@ -72,10 +69,14 @@ function VolunteerRow({ entry }: VolunteerRowProps) {
   const { label, start, end } = entry;
 
   return (
-    <RowItem>
+    <RowItem className="md:grid md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-6">
       <RowLabel label={label} />
       <RoleProse entry={entry} />
-      <DateRange start={start} end={end} className="text-muted text-small" />
+      <DateRange
+        start={start}
+        end={end}
+        className="text-muted text-small whitespace-nowrap md:col-start-2 md:row-span-2 md:row-start-1"
+      />
     </RowItem>
   );
 }
@@ -89,34 +90,17 @@ function LanguagesRow({ entry }: LanguagesRowProps) {
   );
 }
 
-function ChipList({ languages }: ChipListProps) {
-  const toChip = (language: SpokenLanguage) => (
-    <li
-      key={language.id}
-      className="text-nav text-muted border-border list-none border px-1.5 py-0.5"
-    >
-      {language.name}
-    </li>
-  );
-
-  return (
-    <ul className="flex list-none flex-wrap gap-1.5 p-0">
-      {languages.map(toChip)}
-    </ul>
-  );
-}
-
-function RowItem({ children }: RowItemProps) {
-  return <li>{children}</li>;
+function RowItem({ children, className }: RowItemProps) {
+  return <li className={className}>{children}</li>;
 }
 
 function RowLabel({ label }: RowLabelProps) {
-  return <h3 className="text-muted text-small">{label}</h3>;
+  return <h3 className="text-muted text-small md:col-start-1">{label}</h3>;
 }
 
 function RoleProse({ entry }: RoleProseProps) {
   return (
-    <p className="text-body">
+    <p className="text-body md:col-start-1">
       {entry.title}, {entry.organization}. {entry.summary}
     </p>
   );
