@@ -12,10 +12,21 @@
     --color-border: #000000;
     --color-spotlight-bg: #ffffff;
     --focus-ring: transparent;
+    --badge-languages-bg: #ffffff;
+    --badge-languages-fg: #000000;
+    --badge-frontend-bg: #ffffff;
+    --badge-frontend-fg: #000000;
+    --badge-backend-bg: #ffffff;
+    --badge-backend-fg: #000000;
+    --badge-platforms-bg: #ffffff;
+    --badge-platforms-fg: #000000;
+    --badge-practices-bg: #ffffff;
+    --badge-practices-fg: #000000;
   }
 
   nav,
-  .screen-only {
+  .screen-only,
+  .disclosure-panel {
     display: none;
   }
 

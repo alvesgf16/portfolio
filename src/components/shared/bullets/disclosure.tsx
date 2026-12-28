@@ -61,7 +61,7 @@ function DisclosurePanel({ expanded, children }: DisclosurePanelProps) {
 
   return (
     <div
-      className={`order-1 ${PANEL_MOTION_CLASS} ${rowClass}`}
+      className={`disclosure-panel order-1 ${PANEL_MOTION_CLASS} ${rowClass}`}
       aria-hidden={!expanded}
       inert={!expanded}
     >

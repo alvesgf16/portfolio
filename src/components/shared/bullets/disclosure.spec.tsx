@@ -64,6 +64,12 @@ describe("Disclosure", () => {
     expect(toggle).toHaveClass("screen-only");
   });
 
+  it("marks the panel so print can collapse expanded bullets", () => {
+    const shell = panelShell(renderDisclosure());
+
+    expect(shell).toHaveClass("disclosure-panel");
+  });
+
   it("uses a real button so keyboard can activate it", () => {
     const toggle = disclosureToggle(renderDisclosure(), "More");
 

@@ -5,10 +5,14 @@ import { declares, printStylesheet } from "@/app/print-stylesheet.harness";
 describe("print stylesheet", () => {
   const stylesheet = printStylesheet();
 
-  it("hides navigation and screen-only controls", () => {
-    expect(declares(stylesheet, "nav, .screen-only", "display: none")).toBe(
-      true,
-    );
+  it("hides navigation, screen-only controls, and disclosure panels", () => {
+    expect(
+      declares(
+        stylesheet,
+        "nav, .screen-only, .disclosure-panel",
+        "display: none",
+      ),
+    ).toBe(true);
   });
 
   it("sets a page margin and black text on white", () => {
@@ -16,6 +20,48 @@ describe("print stylesheet", () => {
     expect(declares(stylesheet, ":root", "--color-text: #000000")).toBe(true);
     expect(declares(stylesheet, ":root", "--color-bg: #ffffff")).toBe(true);
     expect(declares(stylesheet, "body", "background: #ffffff")).toBe(true);
+  });
+
+  it("prints skill badges in black on white", () => {
+    expect(declares(stylesheet, ":root", "--badge-languages-bg: #ffffff")).toBe(
+      true,
+    );
+    expect(declares(stylesheet, ":root", "--badge-languages-fg: #000000")).toBe(
+      true,
+    );
+    expect(declares(stylesheet, ":root", "--badge-frontend-bg: #ffffff")).toBe(
+      true,
+    );
+    expect(declares(stylesheet, ":root", "--badge-frontend-fg: #000000")).toBe(
+      true,
+    );
+    expect(declares(stylesheet, ":root", "--badge-backend-bg: #ffffff")).toBe(
+      true,
+    );
+    expect(declares(stylesheet, ":root", "--badge-backend-fg: #000000")).toBe(
+      true,
+    );
+    expect(declares(stylesheet, ":root", "--badge-platforms-bg: #ffffff")).toBe(
+      true,
+    );
+    expect(declares(stylesheet, ":root", "--badge-platforms-fg: #000000")).toBe(
+      true,
+    );
+    expect(declares(stylesheet, ":root", "--badge-practices-bg: #ffffff")).toBe(
+      true,
+    );
+    expect(declares(stylesheet, ":root", "--badge-practices-fg: #000000")).toBe(
+      true,
+    );
+  });
+
+  it("ignores the same declarations when they sit outside @media print", () => {
+    const leaked = stylesheet.replace("@media print", "@media screen");
+
+    expect(
+      declares(leaked, "nav, .screen-only, .disclosure-panel", "display: none"),
+    ).toBe(false);
+    expect(declares(leaked, "body", "background: #ffffff")).toBe(false);
   });
 
   it("keeps headings with what follows and avoids splitting list items", () => {
