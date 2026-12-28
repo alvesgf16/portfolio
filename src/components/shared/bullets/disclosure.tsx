@@ -47,7 +47,7 @@ function DisclosureToggle({ expanded, onToggle }: DisclosureToggleProps) {
   return (
     <button
       type="button"
-      className="text-muted text-small order-2 mt-2 underline"
+      className="text-muted text-small screen-only order-2 mt-2 underline"
       aria-expanded={expanded}
       onClick={onToggle}
     >
@@ -61,7 +61,7 @@ function DisclosurePanel({ expanded, children }: DisclosurePanelProps) {
 
   return (
     <div
-      className={`order-1 ${PANEL_MOTION_CLASS} ${rowClass}`}
+      className={`disclosure-panel order-1 ${PANEL_MOTION_CLASS} ${rowClass}`}
       aria-hidden={!expanded}
       inert={!expanded}
     >

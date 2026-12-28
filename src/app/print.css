@@ -1,0 +1,118 @@
+/* Black-and-white resume: hide navigation and controls, keep hierarchy. */
+
+@media print {
+  @page {
+    margin: 0.7in;
+  }
+
+  :root {
+    --color-bg: #ffffff;
+    --color-text: #000000;
+    --color-text-muted: #222222;
+    --color-border: #000000;
+    --color-spotlight-bg: #ffffff;
+    --focus-ring: transparent;
+    --badge-languages-bg: #ffffff;
+    --badge-languages-fg: #000000;
+    --badge-frontend-bg: #ffffff;
+    --badge-frontend-fg: #000000;
+    --badge-backend-bg: #ffffff;
+    --badge-backend-fg: #000000;
+    --badge-platforms-bg: #ffffff;
+    --badge-platforms-fg: #000000;
+    --badge-practices-bg: #ffffff;
+    --badge-practices-fg: #000000;
+  }
+
+  nav,
+  .screen-only,
+  .disclosure-panel {
+    display: none;
+  }
+
+  html {
+    color-scheme: light;
+    scroll-padding-top: 0;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .max-w-content {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  h1 {
+    font-size: 22pt;
+    line-height: 1.15;
+  }
+  h2.text-small {
+    font-size: 9pt;
+    break-after: avoid;
+  }
+  h3,
+  header {
+    break-after: avoid;
+  }
+  header {
+    padding-top: 0;
+    padding-bottom: 0.75rem;
+  }
+  section {
+    padding-top: 0.85rem;
+    padding-bottom: 0.7rem;
+  }
+  footer {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0;
+  }
+  .text-body {
+    font-size: 11pt;
+  }
+  .text-lead,
+  .text-title {
+    font-size: 12pt;
+  }
+  .text-small,
+  .text-nav {
+    font-size: 10pt;
+  }
+
+  p,
+  li {
+    orphans: 3;
+    widows: 3;
+  }
+
+  a {
+    color: #000000;
+    text-decoration: underline;
+    text-underline-offset: 0.12em;
+  }
+
+  button {
+    background: transparent;
+    color: inherit;
+    font-weight: inherit;
+    box-shadow: none;
+    outline: none;
+    border: 0;
+    padding: 0;
+  }
+
+  .bg-spotlight,
+  header,
+  li {
+    break-inside: avoid;
+  }
+
+  ol > li > div::before {
+    background: #000000;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

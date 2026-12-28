@@ -26,7 +26,7 @@ export function SkillFilterControls() {
 
 function ControlsRow({ children }: ControlsRowProps) {
   return (
-    <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
+    <div className="screen-only flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
       {children}
     </div>
   );

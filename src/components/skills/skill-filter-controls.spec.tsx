@@ -4,6 +4,7 @@ import { hintTriggerIn } from "@/components/skills/filter-hint.harness";
 import {
   clearButtonIn,
   clearSkills,
+  isScreenOnly,
   renderWithSkillFilter,
   toggleSkill,
 } from "@/components/skills/skill-filter.harness";
@@ -12,6 +13,15 @@ import { pressedSkills } from "@/components/skills/skill-groups-list.harness";
 const skills = ["TypeScript", "React"];
 
 describe("SkillFilterControls", () => {
+  it("marks the filter hint and clear control screen-only", () => {
+    const container = renderWithSkillFilter(skills);
+
+    toggleSkill(container, "React");
+
+    expect(isScreenOnly(hintTriggerIn(container))).toBe(true);
+    expect(isScreenOnly(clearButtonIn(container))).toBe(true);
+  });
+
   it("shows the filter hint and no clear control without a selection", () => {
     const container = renderWithSkillFilter(skills);
 

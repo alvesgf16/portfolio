@@ -36,3 +36,7 @@ export function clearSkills(container: HTMLElement) {
 export function clearButtonIn(container: HTMLElement) {
   return within(container).queryByRole("button", { name: CLEAR_LABEL });
 }
+
+export function isScreenOnly(control: Element | null): boolean {
+  return control?.closest(".screen-only") != null;
+}
