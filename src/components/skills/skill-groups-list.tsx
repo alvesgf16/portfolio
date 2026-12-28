@@ -3,6 +3,10 @@
 import type { ReactNode } from "react";
 
 import { useSkillFilter } from "@/components/shared/skill-filter/use-skill-filter";
+import {
+  badgeItemClassName,
+  groupRowClassName,
+} from "@/components/skills/filtered-print-class-names";
 import { SkillLogoIcon } from "@/components/skills/skill-logo-icon";
 
 import { skillLogoFor } from "@/lib/skill-logo";
@@ -29,6 +33,7 @@ type BadgeProps = {
 type BadgeToggleProps = {
   toneClassName: string;
   selected: boolean;
+  itemClassName: string;
   onToggle: () => void;
   children: ReactNode;
 };
@@ -54,13 +59,14 @@ function GroupList({ children }: GroupListProps) {
 }
 
 function SkillGroupRow({ group }: SkillGroupRowProps) {
+  const { selectedSkills } = useSkillFilter();
   const toneClassName = skillBadgeToneByGroupId[group.id];
   const toBadge = (skill: string) => (
     <Badge key={skill} skill={skill} toneClassName={toneClassName} />
   );
 
   return (
-    <li className="space-y-2">
+    <li className={groupRowClassName(group, selectedSkills)}>
       <h3 className="text-body font-semibold">{group.label}</h3>
       <ul className="flex list-none flex-wrap gap-2 p-0">
         {group.skills.map(toBadge)}
@@ -72,11 +78,13 @@ function SkillGroupRow({ group }: SkillGroupRowProps) {
 function Badge({ skill, toneClassName }: BadgeProps) {
   const { selectedSkills, toggleSkill } = useSkillFilter();
   const logo = skillLogoFor(skill);
+  const selected = selectedSkills.has(skill);
 
   return (
     <BadgeToggle
       toneClassName={toneClassName}
-      selected={selectedSkills.has(skill)}
+      selected={selected}
+      itemClassName={badgeItemClassName(selectedSkills, selected)}
       onToggle={() => toggleSkill(skill)}
     >
       {logo && <SkillLogoIcon logo={logo} />}
@@ -88,11 +96,12 @@ function Badge({ skill, toneClassName }: BadgeProps) {
 function BadgeToggle({
   toneClassName,
   selected,
+  itemClassName,
   onToggle,
   children,
 }: BadgeToggleProps) {
   return (
-    <li className="list-none">
+    <li className={itemClassName}>
       <button
         type="button"
         aria-pressed={selected}

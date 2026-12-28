@@ -26,6 +26,7 @@
 
   nav,
   .screen-only,
+  .print-hidden,
   .disclosure-panel {
     display: none;
   }
@@ -102,6 +103,11 @@
     outline: none;
     border: 0;
     padding: 0;
+  }
+
+  button[type="button"][aria-pressed="true"] {
+    font-weight: inherit;
+    box-shadow: none;
   }
 
   .bg-spotlight,
