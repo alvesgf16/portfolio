@@ -7,15 +7,19 @@ import {
   clickSkills,
   everyBadgeListWraps,
   expectedBadgeTonesByGroup,
+  groupLabelsKeptForPrint,
   languagesFixture,
   practicesFixture,
   pressedSkills,
+  printHiddenGroupLabels,
+  printHiddenSkills,
   providerSelectedSkills,
   renderedBadgesInFirstGroup,
   renderedGroupLabels,
   renderedLogos,
   renderSkillGroupsList,
   skillsInOrder,
+  skillsKeptForPrint,
   skillsWithLogo,
   skillToggleLabels,
   skillTogglesAreNativeButtons,
@@ -143,5 +147,62 @@ describe("SkillGroupsList", () => {
     const container = renderSkillGroupsList(allGroupFixtures);
 
     expect(everyBadgeListWraps(container, allGroupFixtures)).toBe(true);
+  });
+
+  it("keeps every skill and group on screen after a selection", () => {
+    const container = renderSkillGroupsList(allGroupFixtures);
+
+    clickSkills(container, ["TypeScript"]);
+
+    expect(skillToggleLabels(container)).toEqual(
+      skillsInOrder(allGroupFixtures),
+    );
+    expect(renderedGroupLabels(container)).toEqual(
+      allGroupFixtures.map((group) => group.label),
+    );
+  });
+
+  it("marks no skill or group print-hidden while no skill is selected", () => {
+    const container = renderSkillGroupsList(allGroupFixtures);
+
+    expect(printHiddenSkills(container)).toEqual([]);
+    expect(printHiddenGroupLabels(container)).toEqual([]);
+    expect(skillsKeptForPrint(container)).toEqual(
+      skillsInOrder(allGroupFixtures),
+    );
+    expect(groupLabelsKeptForPrint(container)).toEqual(
+      allGroupFixtures.map((group) => group.label),
+    );
+  });
+
+  it("marks unselected skills and empty groups print-hidden after a selection", () => {
+    const container = renderSkillGroupsList(allGroupFixtures);
+
+    clickSkills(container, ["TypeScript"]);
+
+    expect(skillsKeptForPrint(container)).toEqual(["TypeScript"]);
+    expect(printHiddenSkills(container)).toEqual(
+      skillsInOrder(allGroupFixtures).filter((skill) => skill !== "TypeScript"),
+    );
+    expect(groupLabelsKeptForPrint(container)).toEqual([
+      languagesFixture.label,
+    ]);
+    expect(printHiddenGroupLabels(container)).toEqual(
+      allGroupFixtures
+        .filter((group) => group.id !== languagesFixture.id)
+        .map((group) => group.label),
+    );
+  });
+
+  it("clears print-hidden marks when the selected skill is toggled off", () => {
+    const container = renderSkillGroupsList(allGroupFixtures);
+
+    clickSkills(container, ["TypeScript", "TypeScript"]);
+
+    expect(printHiddenSkills(container)).toEqual([]);
+    expect(printHiddenGroupLabels(container)).toEqual([]);
+    expect(skillsKeptForPrint(container)).toEqual(
+      skillsInOrder(allGroupFixtures),
+    );
   });
 });

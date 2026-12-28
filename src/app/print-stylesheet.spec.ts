@@ -5,11 +5,11 @@ import { declares, printStylesheet } from "@/app/print-stylesheet.harness";
 describe("print stylesheet", () => {
   const stylesheet = printStylesheet();
 
-  it("hides navigation, screen-only controls, and disclosure panels", () => {
+  it("hides navigation, screen-only controls, print-hidden skills, and disclosure panels", () => {
     expect(
       declares(
         stylesheet,
-        "nav, .screen-only, .disclosure-panel",
+        "nav, .screen-only, .print-hidden, .disclosure-panel",
         "display: none",
       ),
     ).toBe(true);
@@ -59,7 +59,11 @@ describe("print stylesheet", () => {
     const leaked = stylesheet.replace("@media print", "@media screen");
 
     expect(
-      declares(leaked, "nav, .screen-only, .disclosure-panel", "display: none"),
+      declares(
+        leaked,
+        "nav, .screen-only, .print-hidden, .disclosure-panel",
+        "display: none",
+      ),
     ).toBe(false);
     expect(declares(leaked, "body", "background: #ffffff")).toBe(false);
   });
@@ -84,5 +88,18 @@ describe("print stylesheet", () => {
       true,
     );
     expect(declares(stylesheet, "button", "box-shadow: none")).toBe(true);
+  });
+
+  it("prints pressed skill badges as plain chips", () => {
+    expect(
+      declares(
+        stylesheet,
+        'button[aria-pressed="true"]',
+        "font-weight: inherit",
+      ),
+    ).toBe(true);
+    expect(
+      declares(stylesheet, 'button[aria-pressed="true"]', "box-shadow: none"),
+    ).toBe(true);
   });
 });
