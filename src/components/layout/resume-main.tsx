@@ -1,4 +1,8 @@
+"use client";
+
 import type { ReactNode } from "react";
+
+import { useHiddenSectionIds } from "@/components/shared/skill-filter/use-hidden-section-ids";
 
 import type { ResumeSection } from "@/types/ui/resume-section";
 
@@ -24,6 +28,9 @@ export function ResumeMain<SectionId extends string>({
   sectionContent,
   headingAccessories,
 }: ResumeMainProps<SectionId>) {
+  const hiddenSectionIds = useHiddenSectionIds();
+  const isShown = (section: ResumeSection<SectionId>) =>
+    !hiddenSectionIds.has(section.id);
   const toSectionBlock = (section: ResumeSection<SectionId>) => (
     <SectionBlock
       key={section.id}
@@ -35,7 +42,7 @@ export function ResumeMain<SectionId extends string>({
     </SectionBlock>
   );
 
-  return <PageMain>{sections.map(toSectionBlock)}</PageMain>;
+  return <PageMain>{sections.filter(isShown).map(toSectionBlock)}</PageMain>;
 }
 
 function PageMain({ children }: PageMainProps) {
