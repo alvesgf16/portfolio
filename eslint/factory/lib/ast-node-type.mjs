@@ -2,6 +2,8 @@
 
 export const isAssignmentExpression = isNodeOfType("AssignmentExpression");
 export const isAssignmentPattern = isNodeOfType("AssignmentPattern");
+export const isBinaryExpression = isNodeOfType("BinaryExpression");
+export const isBlockStatement = isNodeOfType("BlockStatement");
 export const isCallExpression = isNodeOfType("CallExpression");
 export const isExportAllDeclaration = isNodeOfType("ExportAllDeclaration");
 export const isExportDefaultDeclaration = isNodeOfType(
@@ -10,6 +12,7 @@ export const isExportDefaultDeclaration = isNodeOfType(
 export const isExportNamedDeclaration = isNodeOfType("ExportNamedDeclaration");
 export const isExpressionStatement = isNodeOfType("ExpressionStatement");
 export const isIdentifier = isNodeOfType("Identifier");
+export const isIfStatement = isNodeOfType("IfStatement");
 export const isImportDeclaration = isNodeOfType("ImportDeclaration");
 export const isJsxIdentifier = isNodeOfType("JSXIdentifier");
 export const isJsxMemberExpression = isNodeOfType("JSXMemberExpression");
@@ -24,6 +27,7 @@ export const isTsImportEqualsDeclaration = isNodeOfType(
 );
 export const isTsInterfaceDeclaration = isNodeOfType("TSInterfaceDeclaration");
 export const isTsModuleDeclaration = isNodeOfType("TSModuleDeclaration");
+export const isTemplateLiteral = isNodeOfType("TemplateLiteral");
 export const isTsTypeAliasDeclaration = isNodeOfType("TSTypeAliasDeclaration");
 export const isVariableDeclarator = isNodeOfType("VariableDeclarator");
 
