@@ -15,6 +15,12 @@ describe("print stylesheet", () => {
     expect(declares(stylesheet, ".screen-only", "display: none")).toBe(true);
   });
 
+  it("shows print-only content in print", () => {
+    expect(
+      declares(stylesheet, ".print-only", "display: inline !important"),
+    ).toBe(true);
+  });
+
   it("shows collapsed disclosure panels in print", () => {
     expect(declares(stylesheet, ".disclosure-panel", "display: block")).toBe(
       true,

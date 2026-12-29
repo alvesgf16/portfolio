@@ -30,6 +30,10 @@
     display: none;
   }
 
+  .print-only {
+    display: inline !important;
+  }
+
   .disclosure-panel {
     display: block;
   }

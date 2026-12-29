@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { PrintButton } from "@/components/hero/print-button";
 import { ContactLinks } from "@/components/shared/links/contact-links";
 import { InlineLinks } from "@/components/shared/links/inline-links";
 
@@ -26,6 +27,7 @@ export function Hero({ intro, contact }: HeroProps) {
       <InlineLinks className="text-body mt-3">
         <ContactLinks contact={contact} />
       </InlineLinks>
+      <PrintButton />
     </HeroFrame>
   );
 }
