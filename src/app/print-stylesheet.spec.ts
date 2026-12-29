@@ -163,4 +163,49 @@ describe("print stylesheet", () => {
       declares(overridden, "nav, .screen-only, .print-hidden", "display: none"),
     ).toBe(false);
   });
+
+  it("fails when a more-specific print rule hides disclosure panels", () => {
+    const overridden = `${stylesheet}
+@media print {
+  .disclosure-panel.order-1 {
+    display: none;
+  }
+}`;
+
+    expect(declares(overridden, ".disclosure-panel", "display: block")).toBe(
+      false,
+    );
+  });
+
+  it("fails when disclosure body visibility is not important", () => {
+    const weakened = stylesheet.replace(
+      "visibility: visible !important",
+      "visibility: visible",
+    );
+
+    expect(
+      declares(
+        weakened,
+        ".disclosure-panel-body",
+        "visibility: visible !important",
+      ),
+    ).toBe(false);
+  });
+
+  it("keeps a more-specific print declaration over a later weaker rule", () => {
+    const weakerLater = `${stylesheet}
+@media print {
+  button {
+    font-weight: 600;
+  }
+}`;
+
+    expect(
+      declares(
+        weakerLater,
+        'button[type="button"][aria-pressed="true"]',
+        "font-weight: inherit",
+      ),
+    ).toBe(true);
+  });
 });
