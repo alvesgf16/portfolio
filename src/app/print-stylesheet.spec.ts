@@ -5,13 +5,29 @@ import { declares, printStylesheet } from "@/app/print-stylesheet.harness";
 describe("print stylesheet", () => {
   const stylesheet = printStylesheet();
 
-  it("hides navigation, screen-only controls, print-hidden skills, and disclosure panels", () => {
+  it("hides navigation, screen-only controls, and print-hidden skills", () => {
+    expect(
+      declares(stylesheet, "nav, .screen-only, .print-hidden", "display: none"),
+    ).toBe(true);
+  });
+
+  it("hides the More and Less control in print", () => {
+    expect(declares(stylesheet, ".screen-only", "display: none")).toBe(true);
+  });
+
+  it("shows collapsed disclosure panels in print", () => {
+    expect(declares(stylesheet, ".disclosure-panel", "display: block")).toBe(
+      true,
+    );
     expect(
       declares(
         stylesheet,
-        "nav, .screen-only, .print-hidden, .disclosure-panel",
-        "display: none",
+        ".disclosure-panel-body",
+        "visibility: visible !important",
       ),
+    ).toBe(true);
+    expect(
+      declares(stylesheet, ".disclosure-panel-body", "overflow: visible"),
     ).toBe(true);
   });
 
@@ -59,11 +75,7 @@ describe("print stylesheet", () => {
     const leaked = stylesheet.replace("@media print", "@media screen");
 
     expect(
-      declares(
-        leaked,
-        "nav, .screen-only, .print-hidden, .disclosure-panel",
-        "display: none",
-      ),
+      declares(leaked, "nav, .screen-only, .print-hidden", "display: none"),
     ).toBe(false);
     expect(declares(leaked, "body", "background: #ffffff")).toBe(false);
   });
@@ -110,7 +122,7 @@ describe("print stylesheet", () => {
   it("fails when a later print rule overrides a checked declaration", () => {
     const overridden = `${stylesheet}
 @media print {
-  nav, .screen-only, .print-hidden, .disclosure-panel {
+  nav, .screen-only, .print-hidden {
     display: block;
   }
 
@@ -121,11 +133,7 @@ describe("print stylesheet", () => {
 }`;
 
     expect(
-      declares(
-        overridden,
-        "nav, .screen-only, .print-hidden, .disclosure-panel",
-        "display: none",
-      ),
+      declares(overridden, "nav, .screen-only, .print-hidden", "display: none"),
     ).toBe(false);
     expect(
       declares(
@@ -152,11 +160,52 @@ describe("print stylesheet", () => {
 }`;
 
     expect(
+      declares(overridden, "nav, .screen-only, .print-hidden", "display: none"),
+    ).toBe(false);
+  });
+
+  it("fails when a more-specific print rule hides disclosure panels", () => {
+    const overridden = `${stylesheet}
+@media print {
+  .disclosure-panel.order-1 {
+    display: none;
+  }
+}`;
+
+    expect(declares(overridden, ".disclosure-panel", "display: block")).toBe(
+      false,
+    );
+  });
+
+  it("fails when disclosure body visibility is not important", () => {
+    const weakened = stylesheet.replace(
+      "visibility: visible !important",
+      "visibility: visible",
+    );
+
+    expect(
       declares(
-        overridden,
-        "nav, .screen-only, .print-hidden, .disclosure-panel",
-        "display: none",
+        weakened,
+        ".disclosure-panel-body",
+        "visibility: visible !important",
       ),
     ).toBe(false);
+  });
+
+  it("keeps a more-specific print declaration over a later weaker rule", () => {
+    const weakerLater = `${stylesheet}
+@media print {
+  button {
+    font-weight: 600;
+  }
+}`;
+
+    expect(
+      declares(
+        weakerLater,
+        'button[type="button"][aria-pressed="true"]',
+        "font-weight: inherit",
+      ),
+    ).toBe(true);
   });
 });

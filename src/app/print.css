@@ -26,9 +26,17 @@
 
   nav,
   .screen-only,
-  .print-hidden,
-  .disclosure-panel {
+  .print-hidden {
     display: none;
+  }
+
+  .disclosure-panel {
+    display: block;
+  }
+
+  .disclosure-panel-body {
+    overflow: visible;
+    visibility: visible !important;
   }
 
   html {
