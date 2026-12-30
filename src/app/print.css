@@ -1,3 +1,13 @@
+@media screen {
+  .print-only {
+    display: none;
+  }
+
+  .disclosure-panel[aria-hidden="true"] .disclosure-panel-body {
+    visibility: hidden;
+  }
+}
+
 /* Black-and-white resume: hide navigation and controls, keep hierarchy. */
 
 @media print {
@@ -36,7 +46,6 @@
 
   .disclosure-panel-body {
     overflow: visible;
-    visibility: visible !important;
   }
 
   html {

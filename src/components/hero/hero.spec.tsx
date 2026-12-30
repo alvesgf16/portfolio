@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { Hero } from "@/components/hero/hero";
@@ -18,5 +18,15 @@ describe("Hero", () => {
     expect(screen.getByText(introFixture.title)).toBeInTheDocument();
     expect(screen.getByText(introFixture.location)).toBeInTheDocument();
     expectContactLinks(contactFixture);
+  });
+
+  it("offers the Download / Print button", () => {
+    const { container } = render(
+      <Hero intro={introFixture} contact={contactFixture} />,
+    );
+
+    expect(
+      within(container).getByRole("button", { name: "Download / Print" }),
+    ).toBeVisible();
   });
 });

@@ -10,6 +10,10 @@ type EmailLinkProps = {
   email: string;
 };
 
+type PrintOnlyPhoneProps = {
+  phone: string;
+};
+
 const profileLinkLabels = {
   linkedin: "LinkedIn",
   github: "GitHub",
@@ -25,10 +29,15 @@ export function ContactLinks({ contact }: ContactLinksProps) {
       <ExternalLink href={contact.github}>
         {profileLinkLabels.github}
       </ExternalLink>
+      <PrintOnlyPhone phone={contact.phone} />
     </>
   );
 }
 
 function EmailLink({ email }: EmailLinkProps) {
   return <a href={`mailto:${email}`}>{email}</a>;
+}
+
+function PrintOnlyPhone({ phone }: PrintOnlyPhoneProps) {
+  return <span className="print-only">{phone}</span>;
 }

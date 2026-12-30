@@ -49,6 +49,10 @@ describe("resume content", () => {
     expect(isHttpsUrlWithHost(resume.contact.github)).toBe(true);
   });
 
+  it("keeps the print phone number non-blank", () => {
+    expect(resume.contact.phone.trim()).not.toBe("");
+  });
+
   it("rejects malformed urls without throwing", () => {
     expect(isHttpsUrlWithHost("not-a-url")).toBe(false);
   });

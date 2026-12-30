@@ -1,5 +1,7 @@
-import { screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { expect } from "vitest";
+
+import { ContactLinks } from "@/components/shared/links/contact-links";
 
 import type { ContactDetails } from "@/types/domain/contact-details";
 
@@ -7,6 +9,7 @@ export const contactFixture: ContactDetails = {
   email: "ada@example.com",
   linkedin: "https://www.linkedin.com/in/ada/",
   github: "https://github.com/ada",
+  phone: "(555) 010-0100",
 };
 
 export function expectContactLinks(contact: ContactDetails) {
@@ -22,4 +25,14 @@ export function expectContactLinks(contact: ContactDetails) {
     "href",
     contact.github,
   );
+}
+
+export function renderContactLinks(contact: ContactDetails) {
+  const { container } = render(<ContactLinks contact={contact} />);
+
+  return container;
+}
+
+export function printOnlyPhone(container: HTMLElement, phone: string) {
+  return within(container).getByText(phone);
 }
