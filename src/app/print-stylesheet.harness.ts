@@ -55,7 +55,7 @@ const PRINT_MEDIA_OPEN = "@media print {";
 const ZERO_SPECIFICITY: Specificity = { ids: 0, classes: 0, types: 0 };
 
 export function printStylesheet(): string {
-  return readFileSync(path.join(process.cwd(), "src/app/print.css"), "utf8");
+  return readFileSync(path.join(import.meta.dirname, "print.css"), "utf8");
 }
 
 export function declares(
