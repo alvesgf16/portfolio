@@ -19,3 +19,18 @@ export function formatMonth(yearMonth: string): MonthLabel {
     text: monthFormatter.format(new Date(`${yearMonth}-01T00:00:00Z`)),
   };
 }
+
+export function formatMonthLabel(yearMonth: string): string {
+  const label = formatMonth(yearMonth);
+
+  return label.status === "formatted" ? label.text : label.value;
+}
+
+export function formatDateRangeLabel(
+  start: string,
+  end: string | null,
+): string {
+  const endLabel = end === null ? "Present" : formatMonthLabel(end);
+
+  return `${formatMonthLabel(start)} – ${endLabel}`;
+}

@@ -1,5 +1,10 @@
+import { selectedProjectFor } from "@/content/page-ia/page-ia";
 import { resume } from "@/content/resume/resume";
 
+import {
+  experienceDisclosureSubject,
+  projectDisclosureSubject,
+} from "@/lib/disclosure-subject";
 import { formatMonth } from "@/lib/format-month";
 
 import type {
@@ -23,6 +28,9 @@ type IdentifiedEntry = Pick<
   DatedEntry | EducationEntry | AdditionalEntry | SkillGroup,
   "id"
 >;
+type ExpandableEntry = {
+  expandedBullets: readonly unknown[];
+};
 
 const datedEntries = [...resume.experience, ...resume.projects];
 
@@ -127,6 +135,27 @@ export function educationIdsEndingBeforeStart(): string[] {
 
 export function duplicateExperienceIds(): string[] {
   return repeatsIn(idsFor(resume.experience));
+}
+
+export function duplicateDisclosureSubjects(): string[] {
+  return repeatsIn(disclosureSubjects());
+}
+
+function disclosureSubjects(): string[] {
+  const experienceSubjects = resume.experience
+    .filter(hasExpandedBullets)
+    .map(experienceDisclosureSubject);
+  const project = selectedProjectFor(resume);
+
+  if (project === undefined || !hasExpandedBullets(project)) {
+    return experienceSubjects;
+  }
+
+  return [...experienceSubjects, projectDisclosureSubject(project)];
+}
+
+function hasExpandedBullets(entry: ExpandableEntry): boolean {
+  return entry.expandedBullets.length > 0;
 }
 
 export function duplicateEducationIds(): string[] {

@@ -21,6 +21,8 @@ import {
   toggleButton,
 } from "@/components/shared/bullets/expanded-bullets.harness";
 
+import { projectDisclosureSubject } from "@/lib/disclosure-subject";
+
 describe("ProjectSpotlight", () => {
   it("renders the project name as a heading", () => {
     const container = renderProjectSpotlight();
@@ -90,7 +92,9 @@ describe("ProjectSpotlight", () => {
   it("keeps only visible bullets until More is activated", () => {
     const container = renderProjectSpotlight(expandableProjectFixture);
 
-    expect(moreControl(container)).toBeInTheDocument();
+    expect(moreControl(container)).toHaveAccessibleName(
+      `More, ${projectDisclosureSubject(expandableProjectFixture)}`,
+    );
     expect(renderedBulletTexts(container)).toEqual(
       expectedBulletTexts(expandableProjectFixture),
     );

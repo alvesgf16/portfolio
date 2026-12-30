@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatMonth } from "@/lib/format-month";
+import { formatDateRangeLabel, formatMonth } from "@/lib/format-month";
 import { malformedMonths, monthsNotRejected } from "@/lib/format-month.harness";
 
 import type { YearMonth } from "@/types/domain/year-month";
@@ -25,5 +25,17 @@ describe("formatMonth", () => {
 
   it("returns an invalid outcome echoing every malformed value", () => {
     expect(monthsNotRejected(malformedMonths)).toEqual([]);
+  });
+});
+
+describe("formatDateRangeLabel", () => {
+  it("labels a closed date range with abbreviated months", () => {
+    expect(formatDateRangeLabel("2025-10", "2026-09")).toBe(
+      "Oct 2025 – Sep 2026",
+    );
+  });
+
+  it("labels an open date range through Present", () => {
+    expect(formatDateRangeLabel("2025-06", null)).toBe("Jun 2025 – Present");
   });
 });

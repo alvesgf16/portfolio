@@ -1,4 +1,4 @@
-import { formatMonth } from "@/lib/format-month";
+import { formatMonthLabel } from "@/lib/format-month";
 
 import type { YearMonth } from "@/types/domain/year-month";
 
@@ -11,15 +11,13 @@ type DateRangeProps = {
 export function DateRange({ start, end, className }: DateRangeProps) {
   return (
     <p className={className}>
-      <time dateTime={start}>{monthText(start)}</time>
+      <time dateTime={start}>{formatMonthLabel(start)}</time>
       {" – "}
-      {end === null ? "Present" : <time dateTime={end}>{monthText(end)}</time>}
+      {end === null ? (
+        "Present"
+      ) : (
+        <time dateTime={end}>{formatMonthLabel(end)}</time>
+      )}
     </p>
   );
-}
-
-function monthText(yearMonth: string) {
-  const label = formatMonth(yearMonth);
-
-  return label.status === "formatted" ? label.text : label.value;
 }

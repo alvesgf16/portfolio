@@ -16,6 +16,7 @@ describe("SiteFooter", () => {
     );
 
     expect(container.querySelector(`#${footerId}`)).not.toBeNull();
+    expect(container.querySelector("footer")).toHaveAccessibleName("Contact");
     expectContactLinks(contactFixture);
     expect(container.textContent).not.toMatch(/PORT-\d+/);
   });

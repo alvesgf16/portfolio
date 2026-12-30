@@ -10,11 +10,20 @@ export function toggleButton(container: HTMLElement) {
 }
 
 export function moreControl(container: HTMLElement) {
-  return within(container).queryByRole("button", { name: "More" });
+  return within(container).queryByRole("button", { name: /^More,/ });
+}
+
+export function moreControlNames(container: HTMLElement): string[] {
+  const toName = (button: HTMLElement) =>
+    button.getAttribute("aria-label") ?? "";
+
+  return within(container)
+    .queryAllByRole("button", { name: /^More,/ })
+    .map(toName);
 }
 
 export function lessControl(container: HTMLElement) {
-  return within(container).queryByRole("button", { name: "Less" });
+  return within(container).queryByRole("button", { name: /^Less,/ });
 }
 
 export function activateMore(container: HTMLElement) {

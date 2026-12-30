@@ -58,6 +58,26 @@ export const ongoingFixture: ExperienceEntry = {
   end: null,
 };
 
+export const earlierAcmeExpandableFixture: ExperienceEntry = {
+  ...expandableFixture,
+  id: "acme-earlier",
+  start: "2023-01",
+  end: "2023-12",
+  expandedBullets: [
+    {
+      id: "earlier-platform",
+      text: "Shipped the earlier platform work used by every customer",
+    },
+  ],
+};
+
+export const laterAcmeExpandableFixture: ExperienceEntry = {
+  ...expandableFixture,
+  id: "acme-later",
+  start: "2024-01",
+  end: "2024-12",
+};
+
 export function renderExperienceTimeline(
   entries: readonly ExperienceEntry[] = [experienceFixture],
 ) {

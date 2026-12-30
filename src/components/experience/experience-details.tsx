@@ -5,6 +5,8 @@ import { ExpandedBullets } from "@/components/shared/bullets/expanded-bullets";
 import { ExternalLink } from "@/components/shared/links/external-link";
 import { TechnologyLine } from "@/components/shared/technology-line";
 
+import { experienceDisclosureSubject } from "@/lib/disclosure-subject";
+
 import type { ExperienceEntry } from "@/types/domain/experience-entry";
 
 type ExperienceIntroProps = {
@@ -59,7 +61,10 @@ export function ExperienceBody({ entry }: ExperienceBodyProps) {
     <BodyFrame>
       <TechnologyLine technologies={entry.technologies} />
       <BulletList bullets={entry.visibleBullets} />
-      <ExpandedBullets bullets={entry.expandedBullets} />
+      <ExpandedBullets
+        bullets={entry.expandedBullets}
+        subject={experienceDisclosureSubject(entry)}
+      />
     </BodyFrame>
   );
 }
