@@ -197,11 +197,17 @@ describe("print stylesheet", () => {
   }
 }`;
 
-    expect(phonePrintStyling(hidden).header).toEqual([
+    const injected = [
       "visibility: hidden",
       "display: none !important",
       "opacity: 0",
-    ]);
+    ];
+
+    expect(phonePrintStyling(hidden)).toEqual({
+      header: injected,
+      footer: injected,
+      riskyAround: [],
+    });
   });
 
   it("catches any print declaration that targets collapsed disclosures", () => {
@@ -215,12 +221,12 @@ describe("print stylesheet", () => {
     display: none;
   }
 }`;
-    const styling = disclosurePrintStyling(hidden);
 
-    expect(styling.panels).toEqual([
-      ["display: block", "visibility: collapse"],
-    ]);
-    expect(styling.bodies).toEqual([["overflow: visible", "display: none"]]);
+    expect(disclosurePrintStyling(hidden)).toEqual({
+      panels: [["display: block", "visibility: collapse"]],
+      bodies: [["overflow: visible", "display: none"]],
+      riskyAround: [],
+    });
   });
 
   it("catches screen rules that escape @media screen", () => {
@@ -229,18 +235,36 @@ describe("print stylesheet", () => {
       "$1",
     );
     const allMedia = stylesheet.replace("@media screen", "@media all");
+    const escapedPhone = {
+      header: ["display: none"],
+      footer: ["display: none"],
+      riskyAround: [],
+    };
+    const escapedDisclosure = {
+      panels: [["display: block"]],
+      bodies: [["visibility: hidden", "overflow: visible"]],
+      riskyAround: [],
+    };
 
-    expect(phonePrintStyling(unscoped).footer).toEqual(["display: none"]);
-    expect(disclosurePrintStyling(allMedia).bodies).toEqual([
-      ["visibility: hidden", "overflow: visible"],
-    ]);
+    expect(phonePrintStyling(unscoped)).toEqual(escapedPhone);
+    expect(phonePrintStyling(allMedia)).toEqual(escapedPhone);
+    expect(disclosurePrintStyling(unscoped)).toEqual(escapedDisclosure);
+    expect(disclosurePrintStyling(allMedia)).toEqual(escapedDisclosure);
   });
 
   it("catches hiding declarations around printed content", () => {
     const hidden = `${stylesheet}
 @media print {
-  footer {
+  header {
     display: none;
+  }
+
+  footer {
+    visibility: hidden;
+  }
+
+  main {
+    content-visibility: hidden;
   }
 
   ul {
@@ -248,8 +272,16 @@ describe("print stylesheet", () => {
   }
 }`;
 
-    expect(phonePrintStyling(hidden).riskyAround).toEqual(["display: none"]);
-    expect(disclosurePrintStyling(hidden).riskyAround).toEqual(["opacity: 0"]);
+    expect(phonePrintStyling(hidden)).toEqual({
+      header: [],
+      footer: [],
+      riskyAround: ["display: none", "visibility: hidden"],
+    });
+    expect(disclosurePrintStyling(hidden)).toEqual({
+      panels: [["display: block"]],
+      bodies: [["overflow: visible"]],
+      riskyAround: ["content-visibility: hidden", "opacity: 0"],
+    });
   });
 
   it("keeps a more-specific print declaration over a later weaker rule", () => {
