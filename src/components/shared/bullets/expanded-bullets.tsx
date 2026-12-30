@@ -5,12 +5,13 @@ import type { ExperienceBullet } from "@/types/domain/experience-bullet";
 
 type ExpandedBulletsProps = {
   bullets: readonly ExperienceBullet[];
+  subject: string;
 };
 
-export function ExpandedBullets({ bullets }: ExpandedBulletsProps) {
+export function ExpandedBullets({ bullets, subject }: ExpandedBulletsProps) {
   return (
     bullets.length > 0 && (
-      <Disclosure>
+      <Disclosure subject={subject}>
         <BulletList bullets={bullets} />
       </Disclosure>
     )

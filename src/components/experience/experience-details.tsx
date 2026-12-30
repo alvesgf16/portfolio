@@ -59,7 +59,10 @@ export function ExperienceBody({ entry }: ExperienceBodyProps) {
     <BodyFrame>
       <TechnologyLine technologies={entry.technologies} />
       <BulletList bullets={entry.visibleBullets} />
-      <ExpandedBullets bullets={entry.expandedBullets} />
+      <ExpandedBullets
+        bullets={entry.expandedBullets}
+        subject={`${entry.role}, ${entry.company}`}
+      />
     </BodyFrame>
   );
 }

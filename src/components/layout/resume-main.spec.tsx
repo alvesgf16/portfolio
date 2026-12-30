@@ -29,6 +29,20 @@ describe("ResumeMain", () => {
     expect(screen.getByText(emptySectionPlaceholder)).toBeInTheDocument();
   });
 
+  it("labels each section with its heading", () => {
+    const { container } = renderResumeMain(
+      [summarySectionFixture, skillsSectionFixture],
+      { summary: undefined, skills: undefined },
+    );
+
+    expect(
+      container.querySelector(`section#${summarySectionFixture.id}`),
+    ).toHaveAccessibleName(summarySectionFixture.title);
+    expect(
+      container.querySelector(`section#${skillsSectionFixture.id}`),
+    ).toHaveAccessibleName(skillsSectionFixture.title);
+  });
+
   it("renders a heading accessory beside its section title", () => {
     const { container } = renderResumeMain(
       [summarySectionFixture, skillsSectionFixture],

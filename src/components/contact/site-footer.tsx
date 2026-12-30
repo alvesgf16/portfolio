@@ -30,6 +30,7 @@ function FooterFrame({ id, children }: FooterFrameProps) {
   return (
     <footer
       id={id}
+      aria-label="Contact"
       className="border-border text-muted text-small mt-section border-t py-6"
     >
       {children}

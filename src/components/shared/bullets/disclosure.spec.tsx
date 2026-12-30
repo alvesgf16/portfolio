@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  disclosureSubjectFixture,
   disclosureToggle,
   expandedPanel,
   isPanelInaccessible,
@@ -9,10 +10,13 @@ import {
   toggleDisclosure,
 } from "@/components/shared/bullets/disclosure.harness";
 
+const moreName = /^More,/;
+const lessName = /^Less,/;
+
 describe("Disclosure", () => {
   it("starts collapsed with More and aria-expanded false", () => {
     const container = renderDisclosure();
-    const toggle = disclosureToggle(container, "More");
+    const toggle = disclosureToggle(container, moreName);
 
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(isPanelInaccessible(container)).toBe(true);
@@ -26,7 +30,7 @@ describe("Disclosure", () => {
 
     expect(isPanelInaccessible(container)).toBe(false);
     expect(expandedPanel(container)).toBeVisible();
-    expect(disclosureToggle(container, "Less")).toHaveAttribute(
+    expect(disclosureToggle(container, lessName)).toHaveAttribute(
       "aria-expanded",
       "true",
     );
@@ -40,7 +44,7 @@ describe("Disclosure", () => {
 
     expect(isPanelInaccessible(container)).toBe(true);
     expect(expandedPanel(container)).not.toBeVisible();
-    expect(disclosureToggle(container, "More")).toHaveAttribute(
+    expect(disclosureToggle(container, moreName)).toHaveAttribute(
       "aria-expanded",
       "false",
     );
@@ -48,7 +52,7 @@ describe("Disclosure", () => {
 
   it("places the toggle before the panel in DOM for Tab order", () => {
     const container = renderDisclosure();
-    const toggle = disclosureToggle(container, "More");
+    const toggle = disclosureToggle(container, moreName);
     const shell = panelShell(container);
 
     expect(shell).not.toBeNull();
@@ -59,7 +63,7 @@ describe("Disclosure", () => {
   });
 
   it("marks the toggle screen-only so print hides it", () => {
-    const toggle = disclosureToggle(renderDisclosure(), "More");
+    const toggle = disclosureToggle(renderDisclosure(), moreName);
 
     expect(toggle).toHaveClass("screen-only");
   });
@@ -73,10 +77,23 @@ describe("Disclosure", () => {
   });
 
   it("uses a real button so keyboard can activate it", () => {
-    const toggle = disclosureToggle(renderDisclosure(), "More");
+    const toggle = disclosureToggle(renderDisclosure(), moreName);
 
     expect(toggle.tagName).toBe("BUTTON");
     expect(toggle).toHaveAttribute("type", "button");
+  });
+
+  it("names the toggle with More or Less and the subject", () => {
+    const container = renderDisclosure();
+    const collapsed = disclosureToggle(container, moreName);
+
+    expect(collapsed).toHaveAccessibleName(`More, ${disclosureSubjectFixture}`);
+
+    toggleDisclosure(container);
+
+    expect(disclosureToggle(container, lessName)).toHaveAccessibleName(
+      `Less, ${disclosureSubjectFixture}`,
+    );
   });
 
   it("animates grid rows and skips motion when reduced", () => {

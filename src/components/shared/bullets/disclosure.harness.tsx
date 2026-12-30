@@ -3,9 +3,11 @@ import { fireEvent, render, within } from "@testing-library/react";
 
 import { Disclosure } from "@/components/shared/bullets/disclosure";
 
+export const disclosureSubjectFixture = "Software Developer, Acme Corp";
+
 export function renderDisclosure(panelText = "Expanded details") {
   const { container } = render(
-    <Disclosure>
+    <Disclosure subject={disclosureSubjectFixture}>
       <p>{panelText}</p>
     </Disclosure>,
   );

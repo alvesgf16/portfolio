@@ -44,7 +44,10 @@ export function ProjectSpotlight({ project }: ProjectSpotlightProps) {
       <ProjectLink url={project.url} />
       <TechnologyLine technologies={project.technologies} />
       <BulletList bullets={project.visibleBullets} />
-      <ExpandedBullets bullets={project.expandedBullets} />
+      <ExpandedBullets
+        bullets={project.expandedBullets}
+        subject={project.name}
+      />
     </SpotlightPanel>
   );
 }
