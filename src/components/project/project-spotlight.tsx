@@ -6,6 +6,8 @@ import { DateRange } from "@/components/shared/date-range";
 import { ExternalLink } from "@/components/shared/links/external-link";
 import { TechnologyLine } from "@/components/shared/technology-line";
 
+import { projectDisclosureSubject } from "@/lib/disclosure-subject";
+
 import type { ProjectEntry } from "@/types/domain/project-entry";
 
 type ProjectSpotlightProps = {
@@ -46,7 +48,7 @@ export function ProjectSpotlight({ project }: ProjectSpotlightProps) {
       <BulletList bullets={project.visibleBullets} />
       <ExpandedBullets
         bullets={project.expandedBullets}
-        subject={project.name}
+        subject={projectDisclosureSubject(project)}
       />
     </SpotlightPanel>
   );

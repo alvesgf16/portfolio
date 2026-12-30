@@ -3,11 +3,12 @@ import { describe, expect, it } from "vitest";
 
 import { resume } from "@/content/resume/resume";
 
+import { moreControlNames } from "@/components/shared/bullets/expanded-bullets.harness";
+
 import { renderHome } from "@/app/page.harness";
 import {
   expectedMoreControlNames,
   headingLevelsIn,
-  moreControlNames,
   pageControls,
   skippedHeadingSteps,
 } from "@/app/page-semantics.harness";
@@ -54,5 +55,12 @@ describe("home page semantics and names", () => {
 
   it("names each More control with its experience or project subject", () => {
     expect(moreControlNames(renderHome())).toEqual(expectedMoreControlNames());
+  });
+
+  it("gives each More control a unique accessible name", () => {
+    const names = moreControlNames(renderHome());
+
+    expect(names.length).toBeGreaterThan(0);
+    expect(new Set(names).size).toBe(names.length);
   });
 });

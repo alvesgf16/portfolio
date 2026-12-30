@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { resume } from "@/content/resume/resume";
 import {
   duplicateAdditionalIds,
+  duplicateDisclosureSubjects,
   duplicateEducationIds,
   duplicateExpandedBulletIdFixture,
   duplicateExperienceIds,
@@ -81,6 +82,10 @@ describe("resume content", () => {
 
   it("gives every experience entry a unique id", () => {
     expect(duplicateExperienceIds()).toEqual([]);
+  });
+
+  it("gives every disclosure a unique subject", () => {
+    expect(duplicateDisclosureSubjects()).toEqual([]);
   });
 
   it("links every experience and project entry over https", () => {

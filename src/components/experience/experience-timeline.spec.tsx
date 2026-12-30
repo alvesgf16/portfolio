@@ -2,12 +2,14 @@ import { within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
+  earlierAcmeExpandableFixture,
   expandableFixture,
   expectedBulletTexts,
   expectedExpandedBulletTexts,
   experienceFixture,
   globexFixture,
   initechFixture,
+  laterAcmeExpandableFixture,
   ongoingFixture,
   renderedBulletTexts,
   renderedDatetimes,
@@ -20,8 +22,11 @@ import {
   expectExpandedBulletsVisible,
   lessControl,
   moreControl,
+  moreControlNames,
   toggleButton,
 } from "@/components/shared/bullets/expanded-bullets.harness";
+
+import { experienceDisclosureSubject } from "@/lib/disclosure-subject";
 
 describe("ExperienceTimeline", () => {
   it("renders one timeline item per entry", () => {
@@ -164,5 +169,17 @@ describe("ExperienceTimeline", () => {
     activateMore(container);
 
     expect(within(container).getByText("React · TypeScript")).toBeVisible();
+  });
+
+  it("names each More control with role, company, and dates", () => {
+    const container = renderExperienceTimeline([
+      earlierAcmeExpandableFixture,
+      laterAcmeExpandableFixture,
+    ]);
+
+    expect(moreControlNames(container)).toEqual([
+      `More, ${experienceDisclosureSubject(laterAcmeExpandableFixture)}`,
+      `More, ${experienceDisclosureSubject(earlierAcmeExpandableFixture)}`,
+    ]);
   });
 });

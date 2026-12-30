@@ -1,8 +1,18 @@
 import { within } from "@testing-library/react";
 
+import { selectedProjectFor } from "@/content/page-ia/page-ia";
 import { resume } from "@/content/resume/resume";
 
+import {
+  experienceDisclosureSubject,
+  projectDisclosureSubject,
+} from "@/lib/disclosure-subject";
+
 type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+
+type ExpandableEntry = {
+  expandedBullets: readonly unknown[];
+};
 
 export function headingLevelsIn(container: HTMLElement): HeadingLevel[] {
   const toLevel = (heading: Element) =>
@@ -31,24 +41,29 @@ export function pageControls(container: HTMLElement): HTMLElement[] {
   return [...page.queryAllByRole("link"), ...page.queryAllByRole("button")];
 }
 
-export function moreControlNames(container: HTMLElement): string[] {
-  const toName = (button: HTMLElement) =>
-    button.getAttribute("aria-label") ?? "";
-
-  return within(container)
-    .queryAllByRole("button", { name: /^More,/ })
-    .map(toName);
-}
-
 export function expectedMoreControlNames(): string[] {
   const toExperienceName = (entry: (typeof resume.experience)[number]) =>
-    `More, ${entry.role}, ${entry.company}`;
-  const project = resume.projects.find(
-    (entry) => entry.id === resume.selectedProjectId,
-  );
-  const experienceNames = resume.experience.map(toExperienceName);
+    `More, ${experienceDisclosureSubject(entry)}`;
+  const project = selectedProjectFor(resume);
+  const experienceNames = [...resume.experience]
+    .sort(byMostRecentStart)
+    .filter(hasExpandedBullets)
+    .map(toExperienceName);
 
-  return project === undefined
-    ? experienceNames
-    : [...experienceNames, `More, ${project.name}`];
+  if (project === undefined || !hasExpandedBullets(project)) {
+    return experienceNames;
+  }
+
+  return [...experienceNames, `More, ${projectDisclosureSubject(project)}`];
+}
+
+function hasExpandedBullets(entry: ExpandableEntry): boolean {
+  return entry.expandedBullets.length > 0;
+}
+
+function byMostRecentStart(
+  earlier: (typeof resume.experience)[number],
+  later: (typeof resume.experience)[number],
+): number {
+  return later.start.localeCompare(earlier.start);
 }
