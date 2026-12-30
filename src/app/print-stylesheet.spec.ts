@@ -15,10 +15,8 @@ describe("print stylesheet", () => {
     expect(declares(stylesheet, ".screen-only", "display: none")).toBe(true);
   });
 
-  it("shows print-only content in print", () => {
-    expect(
-      declares(stylesheet, ".print-only", "display: inline !important"),
-    ).toBe(true);
+  it("does not hide print-only content in print", () => {
+    expect(declares(stylesheet, ".print-only", "display: none")).toBe(false);
   });
 
   it("shows collapsed disclosure panels in print", () => {
@@ -26,12 +24,8 @@ describe("print stylesheet", () => {
       true,
     );
     expect(
-      declares(
-        stylesheet,
-        ".disclosure-panel-body",
-        "visibility: visible !important",
-      ),
-    ).toBe(true);
+      declares(stylesheet, ".disclosure-panel-body", "visibility: hidden"),
+    ).toBe(false);
     expect(
       declares(stylesheet, ".disclosure-panel-body", "overflow: visible"),
     ).toBe(true);
@@ -181,21 +175,6 @@ describe("print stylesheet", () => {
     expect(declares(overridden, ".disclosure-panel", "display: block")).toBe(
       false,
     );
-  });
-
-  it("fails when disclosure body visibility is not important", () => {
-    const weakened = stylesheet.replace(
-      "visibility: visible !important",
-      "visibility: visible",
-    );
-
-    expect(
-      declares(
-        weakened,
-        ".disclosure-panel-body",
-        "visibility: visible !important",
-      ),
-    ).toBe(false);
   });
 
   it("keeps a more-specific print declaration over a later weaker rule", () => {

@@ -39,9 +39,5 @@ function EmailLink({ email }: EmailLinkProps) {
 }
 
 function PrintOnlyPhone({ phone }: PrintOnlyPhoneProps) {
-  return (
-    <span className="print-only" style={{ display: "none" }}>
-      {phone}
-    </span>
-  );
+  return <span className="print-only">{phone}</span>;
 }
