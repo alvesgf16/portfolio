@@ -90,13 +90,23 @@ describe("SkillGroupsList", () => {
     expect(ariaHidden).toEqual(["true", "true"]);
   });
 
-  it("exposes each logo's brand colour for hover", () => {
-    const container = renderSkillGroupsList();
-    const brandColors = renderedLogos(container).map((logo) =>
-      logo.style.getPropertyValue("--brand-color"),
+  it("keeps logos in the badge text colour", () => {
+    const logos = renderedLogos(renderSkillGroupsList());
+
+    expect(
+      logos.map((logo) => logo.classList.contains("fill-current")),
+    ).toEqual([true, true]);
+  });
+
+  it("gives every skill toggle a current-colour border", () => {
+    const toggles = renderSkillGroupsList(allGroupFixtures).querySelectorAll(
+      "button[aria-pressed]",
+    );
+    const bordered = [...toggles].map((toggle) =>
+      toggle.classList.contains("border-current"),
     );
 
-    expect(brandColors).toEqual(["#3178C6", "#F7DF1E"]);
+    expect(bordered).toEqual(skillsInOrder(allGroupFixtures).map(() => true));
   });
 
   it("renders every badge as a toggle button and no links", () => {
