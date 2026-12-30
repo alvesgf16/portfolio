@@ -25,15 +25,28 @@ type PhonePrintStyling = {
   header: string[];
   footer: string[];
   riskyAround: string[];
+  hiddenByMarkup: string[];
 };
 
 type DisclosurePrintStyling = {
   panels: string[][];
   bodies: string[][];
   riskyAround: string[];
+  hiddenByMarkup: string[];
 };
 
 type SafeValue = (value: string) => boolean;
+
+type MarkupChange = (container: HTMLElement) => void;
+
+// Markup that browsers keep out of the rendered page by default.
+const HIDING_MARKUP = [
+  "[hidden]",
+  "[popover]",
+  "dialog:not([open])",
+  "details:not([open])",
+  "datalist, noscript, template, rp, area, base, link, meta, param, script, style, title",
+].join(", ");
 
 const GROUPING_AT_RULES = new Set(["media", "supports", "layer", "container"]);
 
@@ -70,8 +83,11 @@ const safeAround: [RegExp, SafeValue][] = [
   [/^max-width$/, (value) => value === "none" || positiveLength(value)],
 ];
 
-export function phonePrintStyling(stylesheet: string): PhonePrintStyling {
-  return withHome(stylesheet, (container, rules) => {
+export function phonePrintStyling(
+  stylesheet: string,
+  changeMarkup?: MarkupChange,
+): PhonePrintStyling {
+  return withHome(stylesheet, changeMarkup, (container, rules) => {
     const header = phoneIn(container, "header");
     const footer = phoneIn(container, "footer");
 
@@ -82,14 +98,16 @@ export function phonePrintStyling(stylesheet: string): PhonePrintStyling {
         [header, footer].flatMap(ancestorsOf),
         rules,
       ),
+      hiddenByMarkup: hiddenByMarkupIn([header, footer].flatMap(pathThrough)),
     };
   });
 }
 
 export function disclosurePrintStyling(
   stylesheet: string,
+  changeMarkup?: MarkupChange,
 ): DisclosurePrintStyling {
-  return withHome(stylesheet, (container, rules) => {
+  return withHome(stylesheet, changeMarkup, (container, rules) => {
     const panels = collapsedPanelsIn(container);
     const bodies = panels.map(bodyOf);
     const declarationsOn = (element: Element) =>
@@ -103,18 +121,35 @@ export function disclosurePrintStyling(
       panels: distinctLists(panels.map(declarationsOn)),
       bodies: distinctLists(bodies.map(declarationsOn)),
       riskyAround: riskyDeclarationsOn(around, rules),
+      hiddenByMarkup: hiddenByMarkupIn(panels.flatMap(pathThrough)),
     };
   });
 }
 
+export function hidePhoneMarkup(container: HTMLElement) {
+  phoneIn(container, "header").setAttribute("hidden", "");
+  phoneIn(container, "footer").parentElement?.setAttribute("popover", "");
+}
+
+export function hideDisclosureMarkup(container: HTMLElement) {
+  const [panel] = collapsedPanelsIn(container) as [Element];
+
+  panel.setAttribute("hidden", "until-found");
+  descendantsOf(bodyOf(panel)).at(-1)?.setAttribute("hidden", "");
+  container.querySelector("main")?.setAttribute("popover", "");
+}
+
 function withHome<Styling>(
   stylesheet: string,
+  changeMarkup: MarkupChange | undefined,
   stylingOf: (container: HTMLElement, rules: PrintRule[]) => Styling,
 ): Styling {
   const rules = rulesThatMayApplyInPrint(postcss.parse(stylesheet).nodes);
   const { container, unmount } = render(<Home />);
 
   try {
+    changeMarkup?.(container);
+
     return stylingOf(container, rules);
   } finally {
     unmount();
@@ -241,6 +276,20 @@ function ancestorsOf(element: Element): Element[] {
 
 function descendantsOf(element: Element): Element[] {
   return [...element.querySelectorAll("*")];
+}
+
+function pathThrough(element: Element): Element[] {
+  return [...ancestorsOf(element), element, ...descendantsOf(element)];
+}
+
+function hiddenByMarkupIn(elements: Element[]): string[] {
+  const isHidden = (element: Element) => element.matches(HIDING_MARKUP);
+  const describe = (element: Element) =>
+    ["hidden", "popover"]
+      .filter((name) => element.hasAttribute(name))
+      .reduce((label, name) => `${label}[${name}]`, element.localName);
+
+  return [...new Set(elements)].filter(isHidden).map(describe);
 }
 
 function declarationTextsOn(element: Element, rules: PrintRule[]): string[] {

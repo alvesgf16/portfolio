@@ -11,13 +11,19 @@ describe("PrintButton", () => {
     vi.restoreAllMocks();
   });
 
-  it("opens the browser print dialog", () => {
+  it("opens the browser print dialog once per click", () => {
     const print = vi.spyOn(window, "print").mockImplementation(() => {});
     const container = renderPrintButton();
+
+    expect(print).not.toHaveBeenCalled();
 
     clickPrintButton(container);
 
     expect(print).toHaveBeenCalledOnce();
+
+    clickPrintButton(container);
+
+    expect(print).toHaveBeenCalledTimes(2);
   });
 
   it("marks the button screen-only so print hides it", () => {

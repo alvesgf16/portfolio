@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { declares, printStylesheet } from "@/app/print-stylesheet.harness";
 import {
   disclosurePrintStyling,
+  hideDisclosureMarkup,
+  hidePhoneMarkup,
   phonePrintStyling,
 } from "@/app/print-visibility.harness";
 
@@ -24,6 +26,7 @@ describe("print stylesheet", () => {
       header: [],
       footer: [],
       riskyAround: [],
+      hiddenByMarkup: [],
     });
   });
 
@@ -32,6 +35,7 @@ describe("print stylesheet", () => {
       panels: [["display: block"]],
       bodies: [["overflow: visible"]],
       riskyAround: [],
+      hiddenByMarkup: [],
     });
   });
 
@@ -207,6 +211,7 @@ describe("print stylesheet", () => {
       header: injected,
       footer: injected,
       riskyAround: [],
+      hiddenByMarkup: [],
     });
   });
 
@@ -226,6 +231,7 @@ describe("print stylesheet", () => {
       panels: [["display: block", "visibility: collapse"]],
       bodies: [["overflow: visible", "display: none"]],
       riskyAround: [],
+      hiddenByMarkup: [],
     });
   });
 
@@ -239,11 +245,13 @@ describe("print stylesheet", () => {
       header: ["display: none"],
       footer: ["display: none"],
       riskyAround: [],
+      hiddenByMarkup: [],
     };
     const escapedDisclosure = {
       panels: [["display: block"]],
       bodies: [["visibility: hidden", "overflow: visible"]],
       riskyAround: [],
+      hiddenByMarkup: [],
     };
 
     expect(phonePrintStyling(unscoped)).toEqual(escapedPhone);
@@ -276,11 +284,28 @@ describe("print stylesheet", () => {
       header: [],
       footer: [],
       riskyAround: ["display: none", "visibility: hidden"],
+      hiddenByMarkup: [],
     });
     expect(disclosurePrintStyling(hidden)).toEqual({
       panels: [["display: block"]],
       bodies: [["overflow: visible"]],
       riskyAround: ["content-visibility: hidden", "opacity: 0"],
+      hiddenByMarkup: [],
+    });
+  });
+
+  it("catches markup that hides printed content", () => {
+    expect(phonePrintStyling(stylesheet, hidePhoneMarkup)).toEqual({
+      header: [],
+      footer: [],
+      riskyAround: [],
+      hiddenByMarkup: ["span[hidden]", "p[popover]"],
+    });
+    expect(disclosurePrintStyling(stylesheet, hideDisclosureMarkup)).toEqual({
+      panels: [["display: block"]],
+      bodies: [["overflow: visible"]],
+      riskyAround: [],
+      hiddenByMarkup: ["main[popover]", "div[hidden]", "li[hidden]"],
     });
   });
 
