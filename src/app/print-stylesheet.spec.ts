@@ -260,6 +260,73 @@ describe("print stylesheet", () => {
     expect(disclosurePrintStyling(allMedia)).toEqual(escapedDisclosure);
   });
 
+  it("ignores media queries that cannot apply in print", () => {
+    const excluded = `${stylesheet}
+@media screen and (min-width: 40em) {
+  .print-only, .disclosure-panel-body { opacity: 0; }
+}
+@media only screen {
+  .print-only, .disclosure-panel-body { opacity: 0; }
+}
+@media not print {
+  .print-only, .disclosure-panel-body { opacity: 0; }
+}
+@media not all {
+  .print-only, .disclosure-panel-body { opacity: 0; }
+}
+@media screen, not print {
+  .print-only, .disclosure-panel-body { opacity: 0; }
+}`;
+
+    expect(phonePrintStyling(excluded)).toEqual({
+      header: [],
+      footer: [],
+      riskyAround: [],
+      hiddenByMarkup: [],
+    });
+    expect(disclosurePrintStyling(excluded)).toEqual({
+      panels: [["display: block"]],
+      bodies: [["overflow: visible"]],
+      riskyAround: [],
+      hiddenByMarkup: [],
+    });
+  });
+
+  it("catches rules in media queries that may apply in print", () => {
+    const included = `${stylesheet}
+@media print and (orientation: portrait) {
+  .print-only, .disclosure-panel-body { opacity: 0.1; }
+}
+@media not screen {
+  .print-only, .disclosure-panel-body { opacity: 0.2; }
+}
+@media not print and (color) {
+  .print-only, .disclosure-panel-body { opacity: 0.3; }
+}
+@media screen, print {
+  .print-only, .disclosure-panel-body { opacity: 0.4; }
+}
+@media (min-width: 40em) {
+  .print-only, .disclosure-panel-body { opacity: 0.5; }
+}`;
+    const injected = [0.1, 0.2, 0.3, 0.4, 0.5].map(
+      (opacity) => `opacity: ${opacity}`,
+    );
+
+    expect(phonePrintStyling(included)).toEqual({
+      header: injected,
+      footer: injected,
+      riskyAround: [],
+      hiddenByMarkup: [],
+    });
+    expect(disclosurePrintStyling(included)).toEqual({
+      panels: [["display: block"]],
+      bodies: [["overflow: visible", ...injected]],
+      riskyAround: [],
+      hiddenByMarkup: [],
+    });
+  });
+
   it("catches hiding declarations around printed content", () => {
     const hidden = `${stylesheet}
 @media print {

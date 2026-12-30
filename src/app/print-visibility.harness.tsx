@@ -49,6 +49,9 @@ const HIDING_MARKUP = [
 ].join(", ");
 
 const GROUPING_AT_RULES = new Set(["media", "supports", "layer", "container"]);
+const TYPED_MEDIA_QUERY =
+  /^(?:(not|only)\s+)?([a-z][\w-]*)(\s+and\s*\([\s\S]*\))?$/;
+const PRINT_MEDIA_TYPES = new Set(["print", "all"]);
 
 const anyValue: SafeValue = () => true;
 const positiveLength: SafeValue = (value) =>
@@ -179,7 +182,7 @@ function rulesFromNode(node: ChildNode): PrintRule[] {
 function rulesFromAtRule(atRule: AtRule): PrintRule[] {
   const name = atRule.name.toLowerCase();
 
-  if (name === "page" || isScreenOnly(atRule)) {
+  if (name === "page" || neverAppliesInPrint(atRule)) {
     return [];
   }
 
@@ -190,11 +193,29 @@ function rulesFromAtRule(atRule: AtRule): PrintRule[] {
   throw new Error(`Unsupported at-rule in print stylesheet: @${atRule.name}`);
 }
 
-function isScreenOnly(atRule: AtRule): boolean {
+function neverAppliesInPrint(atRule: AtRule): boolean {
   return (
     atRule.name.toLowerCase() === "media" &&
-    atRule.params.trim().toLowerCase() === "screen"
+    !atRule.params.split(",").some(mediaQueryMayApplyInPrint)
   );
+}
+
+// Queries without a media type, or in a shape not parsed here, may apply.
+function mediaQueryMayApplyInPrint(query: string): boolean {
+  const typed = TYPED_MEDIA_QUERY.exec(query.trim().toLowerCase());
+
+  if (typed === null) {
+    return true;
+  }
+
+  const [, modifier, mediaType = "", conditions] = typed;
+  const includesPrint = PRINT_MEDIA_TYPES.has(mediaType);
+
+  if (modifier === "not") {
+    return !includesPrint || conditions !== undefined;
+  }
+
+  return includesPrint;
 }
 
 function printRuleFrom(rule: Rule): PrintRule {
