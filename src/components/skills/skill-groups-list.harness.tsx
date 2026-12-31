@@ -239,6 +239,93 @@ export function renderedLogos(container: HTMLElement): SVGSVGElement[] {
   ];
 }
 
+export function logoComputedColours(container: HTMLElement): string[] {
+  return renderedLogos(container).map(renderedLogoColour);
+}
+
+export function badgeComputedColoursForLogos(container: HTMLElement): string[] {
+  return renderedLogos(container).map((logo) =>
+    computedColour(badgeForLogo(logo)),
+  );
+}
+
+export function logoBrandColours(container: HTMLElement): string[] {
+  return renderedLogos(container).map(brandColourOf);
+}
+
+export function logoColoursOnHover(container: HTMLElement): string[] {
+  return renderedLogos(container).map(colourWhileHovered);
+}
+
+export function logoColoursOnFocus(container: HTMLElement): string[] {
+  return renderedLogos(container).map(colourWhileFocused);
+}
+
+function colourWhileHovered(logo: SVGSVGElement): string {
+  const badge = badgeForLogo(logo);
+
+  badge.setAttribute("data-hovered", "");
+
+  const colour = renderedLogoColour(logo);
+
+  badge.removeAttribute("data-hovered");
+
+  return colour;
+}
+
+function colourWhileFocused(logo: SVGSVGElement): string {
+  const badge = badgeForLogo(logo);
+
+  badge.focus();
+
+  const colour = renderedLogoColour(logo);
+
+  badge.blur();
+
+  return colour;
+}
+
+function brandColourOf(logo: SVGSVGElement): string {
+  return computedColourFromValue(logo.style.getPropertyValue("--brand-color"));
+}
+
+function computedColourFromValue(value: string): string {
+  const probe = document.createElement("span");
+
+  probe.style.color = value;
+  document.body.append(probe);
+
+  const colour = computedColour(probe);
+
+  probe.remove();
+
+  return colour;
+}
+
+function renderedLogoColour(logo: SVGSVGElement): string {
+  const style = getComputedStyle(logo);
+
+  return resolvedFill(style.fill, style.color);
+}
+
+function resolvedFill(fill: string, color: string): string {
+  return fill === "currentcolor" ? color : fill;
+}
+
+function computedColour(element: Element): string {
+  return getComputedStyle(element).color;
+}
+
+function badgeForLogo(logo: SVGSVGElement): HTMLButtonElement {
+  const badge = logo.parentElement;
+
+  if (!(badge instanceof HTMLButtonElement)) {
+    throw new Error("Missing skill badge for logo");
+  }
+
+  return badge;
+}
+
 function renderedBadges(container: HTMLElement): Element[] {
   return [...container.querySelectorAll("ul > li > ul > li")];
 }

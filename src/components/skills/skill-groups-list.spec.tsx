@@ -3,12 +3,17 @@ import { describe, expect, it } from "vitest";
 
 import {
   allGroupFixtures,
+  badgeComputedColoursForLogos,
   badgeTonesByGroup,
   clickSkills,
   everyBadgeListWraps,
   expectedBadgeTonesByGroup,
   groupLabelsKeptForPrint,
   languagesFixture,
+  logoBrandColours,
+  logoColoursOnFocus,
+  logoColoursOnHover,
+  logoComputedColours,
   practicesFixture,
   pressedSkills,
   printHiddenGroupLabels,
@@ -90,6 +95,15 @@ describe("SkillGroupsList", () => {
     expect(ariaHidden).toEqual(["true", "true"]);
   });
 
+  it("keeps logos in the badge text colour until hover or focus", () => {
+    const container = renderSkillGroupsList();
+
+    expect(renderedLogos(container).length).toBeGreaterThan(0);
+    expect(logoComputedColours(container)).toEqual(
+      badgeComputedColoursForLogos(container),
+    );
+  });
+
   it("exposes each logo's brand colour for hover and focus", () => {
     const container = renderSkillGroupsList();
     const brandColors = renderedLogos(container).map((logo) =>
@@ -100,15 +114,12 @@ describe("SkillGroupsList", () => {
   });
 
   it("paints logos with the brand colour on badge hover and keyboard focus", () => {
-    const logos = renderedLogos(renderSkillGroupsList());
-    const brandedOnInteraction = logos.map(
-      (logo) =>
-        logo.classList.contains("group-hover:text-(--brand-color)") &&
-        logo.classList.contains("group-focus-visible:text-(--brand-color)") &&
-        logo.parentElement?.classList.contains("group") === true,
-    );
+    const container = renderSkillGroupsList();
+    const brandColours = logoBrandColours(container);
 
-    expect(brandedOnInteraction).toEqual([true, true]);
+    expect(renderedLogos(container).length).toBeGreaterThan(0);
+    expect(logoColoursOnHover(container)).toEqual(brandColours);
+    expect(logoColoursOnFocus(container)).toEqual(brandColours);
   });
 
   it("gives every skill toggle a current-colour border", () => {
