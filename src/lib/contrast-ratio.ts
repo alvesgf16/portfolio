@@ -1,4 +1,21 @@
-const hexColorPattern = /^#[0-9a-fA-F]{6}$/;
+const hexDigitCount = 6;
+const hexColorPattern = new RegExp(`^#[0-9a-fA-F]{${hexDigitCount}}$`);
+
+const wcagFlare = 0.05;
+const redLuminanceWeight = 0.2126;
+const greenLuminanceWeight = 0.7152;
+const blueLuminanceWeight = 0.0722;
+const channelMaximum = 255;
+const srgbLinearCutoff = 0.04045;
+const srgbLinearDivisor = 12.92;
+const srgbGammaOffset = 0.055;
+const srgbGammaScale = 1.055;
+const srgbGamma = 2.4;
+const hexRadix = 16;
+const hexByteWidth = 2;
+const redByteStart = 1;
+const greenByteStart = 3;
+const blueByteStart = 5;
 
 export function contrastRatio(foreground: string, background: string): number {
   const lighter = Math.max(
@@ -10,16 +27,16 @@ export function contrastRatio(foreground: string, background: string): number {
     relativeLuminance(background),
   );
 
-  return (lighter + 0.05) / (darker + 0.05);
+  return (lighter + wcagFlare) / (darker + wcagFlare);
 }
 
 function relativeLuminance(hex: string): number {
   const [red, green, blue] = channelsOf(hex);
 
   return (
-    0.2126 * linearChannel(red) +
-    0.7152 * linearChannel(green) +
-    0.0722 * linearChannel(blue)
+    redLuminanceWeight * linearChannel(red) +
+    greenLuminanceWeight * linearChannel(green) +
+    blueLuminanceWeight * linearChannel(blue)
   );
 }
 
@@ -29,13 +46,19 @@ function channelsOf(hex: string): [number, number, number] {
   }
 
   const channelAt = (start: number) =>
-    Number.parseInt(hex.slice(start, start + 2), 16);
+    Number.parseInt(hex.slice(start, start + hexByteWidth), hexRadix);
 
-  return [channelAt(1), channelAt(3), channelAt(5)];
+  return [
+    channelAt(redByteStart),
+    channelAt(greenByteStart),
+    channelAt(blueByteStart),
+  ];
 }
 
 function linearChannel(channel: number): number {
-  const scaled = channel / 255;
+  const scaled = channel / channelMaximum;
 
-  return scaled <= 0.04045 ? scaled / 12.92 : ((scaled + 0.055) / 1.055) ** 2.4;
+  return scaled <= srgbLinearCutoff
+    ? scaled / srgbLinearDivisor
+    : ((scaled + srgbGammaOffset) / srgbGammaScale) ** srgbGamma;
 }

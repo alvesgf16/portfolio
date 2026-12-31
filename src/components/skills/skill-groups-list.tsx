@@ -106,7 +106,7 @@ function BadgeToggle({
         type="button"
         aria-pressed={selected}
         onClick={onToggle}
-        className={`${toneClassName} text-nav aria-pressed:ring-foreground inline-flex cursor-pointer items-center gap-1.5 border border-current px-2 py-0.5 aria-pressed:font-semibold aria-pressed:ring-2 aria-pressed:ring-inset`}
+        className={`${toneClassName} text-nav group aria-pressed:ring-foreground inline-flex cursor-pointer items-center gap-1.5 border border-current px-2 py-0.5 aria-pressed:font-semibold aria-pressed:ring-2 aria-pressed:ring-inset`}
       >
         {children}
       </button>
