@@ -5,6 +5,7 @@ import { renderHome } from "@/app/page.harness";
 export function renderFilterHome() {
   const page = within(renderHome());
   const skillToggle = (name: string) => page.getByRole("button", { name });
+  const status = () => page.getByRole("status");
   const click = (name: string) => {
     fireEvent.click(skillToggle(name));
   };
@@ -15,5 +16,5 @@ export function renderFilterHome() {
     fireEvent.click(control);
   };
 
-  return { click, focusAndClick, page, skillToggle };
+  return { click, focusAndClick, page, skillToggle, status };
 }

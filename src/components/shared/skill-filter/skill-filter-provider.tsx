@@ -18,20 +18,21 @@ const noSkills: ReadonlySet<string> = new Set();
 export function SkillFilterProvider(props: SkillFilterProviderProps) {
   const { children, entriesBySectionId = {} } = props;
   const [selectedSkills, setSelectedSkills] = useState(noSkills);
-  const [announcement, setAnnouncement] = useState("");
+  const [hasFilterChange, setHasFilterChange] = useState(false);
   const hiddenSectionIds = sectionIdsWithoutMatches(
     entriesBySectionId,
     selectedSkills,
   );
+  const announcement = hasFilterChange
+    ? filterAnnouncement(entriesBySectionId, selectedSkills)
+    : "";
   const toggleSkill = (skill: string) => {
-    const nextSkills = withSkillToggled(selectedSkills, skill);
-
-    setSelectedSkills(nextSkills);
-    setAnnouncement(filterAnnouncement(entriesBySectionId, nextSkills));
+    setSelectedSkills((current) => withSkillToggled(current, skill));
+    setHasFilterChange(true);
   };
   const clearSkills = () => {
     setSelectedSkills(noSkills);
-    setAnnouncement(filterAnnouncement(entriesBySectionId, noSkills));
+    setHasFilterChange(true);
   };
 
   return (

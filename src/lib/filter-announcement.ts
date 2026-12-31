@@ -12,7 +12,11 @@ export function filterAnnouncement(
     return "Filters cleared.";
   }
 
-  return matchSummary(entriesBySectionId, selectedSkills);
+  return `${selectionPhrase(selectedSkills)}. ${matchSummary(entriesBySectionId, selectedSkills)}`;
+}
+
+function selectionPhrase(selectedSkills: ReadonlySet<string>): string {
+  return `Selected ${[...selectedSkills].join(", ")}`;
 }
 
 function matchSummary(
