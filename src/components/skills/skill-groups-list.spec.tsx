@@ -90,6 +90,14 @@ describe("SkillGroupsList", () => {
     expect(ariaHidden).toEqual(["true", "true"]);
   });
 
+  it("keeps logos in the badge text colour until hover or focus", () => {
+    const logos = renderedLogos(renderSkillGroupsList());
+
+    expect(
+      logos.map((logo) => logo.classList.contains("fill-current")),
+    ).toEqual([true, true]);
+  });
+
   it("exposes each logo's brand colour for hover and focus", () => {
     const container = renderSkillGroupsList();
     const brandColors = renderedLogos(container).map((logo) =>
