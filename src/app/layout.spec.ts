@@ -15,4 +15,15 @@ describe("root layout metadata", () => {
       `${resume.intro.title} based in ${resume.intro.location}.`,
     );
   });
+
+  it("points metadataBase, canonical, and Open Graph URLs at the public site", () => {
+    expect(metadata.metadataBase).toEqual(new URL("https://alvesgf.com"));
+    expect(metadata.alternates).toEqual({ canonical: "/" });
+    expect(metadata.openGraph).toEqual({
+      title: `${resume.intro.name} · ${resume.intro.title}`,
+      description: `${resume.intro.title} based in ${resume.intro.location}.`,
+      type: "website",
+      url: "/",
+    });
+  });
 });

@@ -29,14 +29,20 @@ const sourceSerif = localFont({
 });
 
 const documentMetadata = documentMetadataFromIntro(resume.intro);
+const publicSiteUrl = "https://alvesgf.com";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(publicSiteUrl),
   title: documentMetadata.title,
   description: documentMetadata.description,
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     title: documentMetadata.title,
     description: documentMetadata.description,
     type: "website",
+    url: "/",
   },
 };
 

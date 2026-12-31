@@ -2,6 +2,8 @@
 
 Single-page interactive resume built with Next.js (static export).
 
+The public site is [https://alvesgf.com](https://alvesgf.com).
+
 ## Getting Started
 
 ```bash
