@@ -99,6 +99,17 @@ describe("SkillGroupsList", () => {
     expect(brandColors).toEqual(["#3178C6", "#F7DF1E"]);
   });
 
+  it("gives every skill toggle a current-colour border", () => {
+    const toggles = renderSkillGroupsList(allGroupFixtures).querySelectorAll(
+      "button[aria-pressed]",
+    );
+    const bordered = [...toggles].map((toggle) =>
+      toggle.classList.contains("border-current"),
+    );
+
+    expect(bordered).toEqual(skillsInOrder(allGroupFixtures).map(() => true));
+  });
+
   it("renders every badge as a toggle button and no links", () => {
     const container = renderSkillGroupsList(allGroupFixtures);
 
