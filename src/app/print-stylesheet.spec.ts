@@ -110,6 +110,16 @@ describe("print stylesheet", () => {
     expect(declares(stylesheet, "button", "box-shadow: none")).toBe(true);
   });
 
+  it("keeps a current-colour border on printed skill badges", () => {
+    expect(
+      declares(
+        stylesheet,
+        "button[aria-pressed]",
+        "border: 1px solid currentColor",
+      ),
+    ).toBe(true);
+  });
+
   it("prints pressed skill badges as plain chips", () => {
     expect(
       declares(

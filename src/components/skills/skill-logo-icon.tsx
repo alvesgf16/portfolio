@@ -15,7 +15,7 @@ export function SkillLogoIcon({ logo }: SkillLogoIconProps) {
       focusable="false"
       viewBox="0 0 24 24"
       style={brandColorStyle}
-      className="size-3.5 shrink-0 fill-current transition-colors group-hover:text-(--brand-color) motion-reduce:transition-none"
+      className="size-3.5 shrink-0 fill-current transition-colors group-hover:text-(--brand-color) group-focus-visible:text-(--brand-color) motion-reduce:transition-none"
     >
       <path d={logo.svgPath} />
     </svg>

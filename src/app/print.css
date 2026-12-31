@@ -127,6 +127,10 @@
     box-shadow: none;
   }
 
+  button[aria-pressed] {
+    border: 1px solid currentColor;
+  }
+
   .bg-spotlight,
   header,
   li {
